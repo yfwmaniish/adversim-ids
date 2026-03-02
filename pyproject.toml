@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "adversim-ids"
+version = "1.0.0"
+description = "Adversarial attack gym for ML-based intrusion detection systems"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+authors = [{name = "Ishan Kumar"}]
+
+dependencies = [
+    # Pinned exactly (not >=) as of 2026-08-05. JSMA's saliency-selection
+    # behaviour has demonstrably drifted between ART minor versions in this
+    # project's own history (results/DISCREPANCIES.md #1-2) with no prior
+    # version pin to explain it -- floors alone let that recur silently.
+    "gymnasium==1.3.0",
+    "stable-baselines3==2.9.0",
+    "adversarial-robustness-toolbox==1.20.1",
+    "torch==2.13.0",
+    "scikit-learn==1.9.0",
+    "pandas==3.0.5",
+    "numpy==2.4.6",
+    "matplotlib==3.11.1",
+    "seaborn==0.13.2",
+    "pyyaml==6.0.3",
+    "click==8.4.2",
+    "joblib==1.5.3",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4",
+    "pytest-cov>=4.1",
+]
+
+[project.scripts]
+adversim = "adversim.cli.main:cli"
+
+[tool.setuptools.packages.find]
+include = ["adversim*"]

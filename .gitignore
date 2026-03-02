@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Data (too large for git)
+data/processed/
+Datasets/
+
+# Trained models
+models/saved/
+
+# Results: CSVs, .md reports, diagnostics/ and figures/ are tracked (they
+# represent ~20 hours of compute and are the paper's only provenance trail.
+# Only the large per-sample binary arrays (.npz, ~42MB) stay
+# excluded; results/*.csv, results/*.md, results/diagnostics/** and
+# results/figures/** are NOT covered by the patterns below.
+results/per_sample/
+results/per_sample_ratio_sweep/
+results/per_sample_ablation/
+results/per_sample_multi_model_sweep/
+results/per_sample_query_budget/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Not for public repo
+.agent/
+*.docx
+projectplan.html
+*.pcap
