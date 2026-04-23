@@ -1,0 +1,38 @@
+# Full overnight benchmark configuration
+# Expected runtime: 2-4 hours depending on hardware
+# Start before sleep, results ready in the morning
+
+dataset: nsl-kdd         # nsl-kdd | cicids2017 | cicids2017-corrected
+split: random            # random | official
+                         #   random   = stratified 80/20 of the training file
+                         #   official = the dataset's shipped test partition
+                         #              (NSL-KDD KDDTest+). CICIDS2017 ships no
+                         #              official partition, so it is random-only.
+n_samples: 1000          # 10x more than quick run
+models: [rf, mlp]
+
+attacks:
+  fgsm:
+    eps: 0.1
+
+  pgd:
+    eps: 0.1
+    max_iter: 100
+
+  jsma:
+    theta: 0.1
+    gamma: 1.0
+
+  zoo:
+    max_iter: 200
+    nb_parallel: 5        # speeds up ZOO significantly
+
+  nes:
+    iterations: 200
+    sigma: 0.01
+
+  ppo:
+    timesteps: 150000
+
+  dqn:
+    timesteps: 150000

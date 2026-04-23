@@ -1,0 +1,39 @@
+# NSL-KDD under the official KDDTest+ protocol.
+#
+# KDDTest+ contains 17 attack types absent from KDDTrain+, so accuracy here is
+# far below the random-split figure. That gap is the measurement, not a defect
+# to be tuned away.
+#
+#   python scripts/run_baselines.py    --dataset nsl-kdd --split official --seeds 5
+#   python scripts/run_attack_suite.py --dataset nsl-kdd --split official --seeds 5
+
+dataset: nsl-kdd
+split: official
+n_samples: 1000
+models: [rf, mlp]
+
+attacks:
+  fgsm:
+    eps: 0.1
+
+  pgd:
+    eps: 0.1
+    max_iter: 100
+
+  jsma:
+    theta: 0.1
+    gamma: 1.0
+
+  zoo:
+    max_iter: 50
+    nb_parallel: 1
+
+  nes:
+    iterations: 200
+    sigma: 0.01
+
+  ppo:
+    timesteps: 150000
+
+  dqn:
+    timesteps: 50000
