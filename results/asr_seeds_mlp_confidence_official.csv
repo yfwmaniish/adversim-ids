@@ -1,0 +1,2 @@
+dataset,split,target,attack,seed,asr,asr_conditional,n_detected_pre_attack,pre_attack_detection_rate,l2,linf,n,n_success,queries_total,queries_per_sample,queries_per_success,rl_steps,transfer_to,transfer_asr,secs,status
+nsl-kdd,official,mlp,no_attack,det,0.314,0.0,686,0.686,0.0,0.0,1000,314,,,,,rf,0.364,0.0,ok

@@ -1,0 +1,10 @@
+dataset,split,target,attack,seed,asr,asr_conditional,n_detected_pre_attack,pre_attack_detection_rate,l2,linf,n,rl_steps,transfer_to,transfer_asr,secs,status
+cicids2017-corrected,random,mlp,no_attack,det,0.002,0.0,499,0.998,0.0,0.0,500,,rf,0.0,0.0,ok
+cicids2017-corrected,random,mlp,fgsm,det,0.996,0.997996,499,0.998,0.411035,0.0998,500,,rf,0.98,0.0,ok
+cicids2017-corrected,random,mlp,pgd,det,0.996,0.997996,499,0.998,0.336687,0.0998,500,,rf,0.766,1.9,ok
+cicids2017-corrected,random,mlp,jsma,det,0.364,0.362725,499,0.998,0.03918,0.0386,500,,rf,0.0,0.8,ok
+cicids2017-corrected,random,mlp,nes,0,0.986,0.985972,499,0.998,0.178063,0.094519,500,,rf,0.606,2.3,ok
+cicids2017-corrected,random,mlp,nes,1,0.988,0.987976,499,0.998,0.17561,0.095319,500,,rf,0.58,2.3,ok
+cicids2017-corrected,random,mlp,nes,2,0.988,0.987976,499,0.998,0.179275,0.094801,500,,rf,0.58,2.4,ok
+cicids2017-corrected,random,mlp,nes,3,0.99,0.98998,499,0.998,0.181367,0.096458,500,,rf,0.632,2.2,ok
+cicids2017-corrected,random,mlp,nes,4,0.988,0.987976,499,0.998,0.175783,0.095774,500,,rf,0.572,2.1,ok

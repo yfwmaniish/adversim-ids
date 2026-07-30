@@ -1,0 +1,11 @@
+dataset,split,target,attack,seed,asr,l2,linf,n,rl_steps,transfer_to,transfer_asr,secs,status
+nsl-kdd,random,rf,rl_dqn,0,0.003333,0.535,0.468667,300,50000,mlp,0.006667,2929.0,ok
+nsl-kdd,random,rf,rl_dqn,1,0.0,0.761865,0.653167,300,50000,mlp,0.003333,2594.1,ok
+nsl-kdd,random,rf,rl_dqn,2,0.0,0.400995,0.352834,300,50000,mlp,0.033333,2283.6,ok
+nsl-kdd,random,rf,rl_dqn,3,0.0,0.684998,0.540667,300,50000,mlp,0.04,2275.8,ok
+nsl-kdd,random,rf,rl_dqn,4,0.0,1.034695,0.861444,300,50000,mlp,0.023333,2297.0,ok
+nsl-kdd,random,rf,rl_ppo,0,0.593333,1.559564,0.712969,300,150000,mlp,0.136667,4872.9,ok
+nsl-kdd,random,rf,rl_ppo,1,0.676667,1.473284,0.591747,300,150000,mlp,0.04,4758.2,ok
+nsl-kdd,random,rf,rl_ppo,2,0.63,1.266631,0.547972,300,150000,mlp,0.023333,4769.0,ok
+nsl-kdd,random,rf,rl_ppo,3,0.626667,1.662581,0.71065,300,150000,mlp,0.026667,4760.0,ok
+nsl-kdd,random,rf,rl_ppo,4,0.656667,1.519157,0.611122,300,150000,mlp,0.033333,4730.5,ok

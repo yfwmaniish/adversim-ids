@@ -1,0 +1,6 @@
+split,seed,asr,asr_conditional,n,n_detected_pre_attack,checkpoint
+official,0,0.157,0.00715307582260372,1000,699,models\saved\mlp_nslkdd_official_round3_seed0.pt
+official,1,0.112,0.0014727540500736377,1000,679,models\saved\mlp_nslkdd_official_round3_seed1.pt
+official,2,0.069,0.01443001443001443,1000,693,models\saved\mlp_nslkdd_official_round3_seed2.pt
+official,3,0.109,0.004322766570605188,1000,694,models\saved\mlp_nslkdd_official_round3_seed3.pt
+official,4,0.134,0.0014204545454545455,1000,704,models\saved\mlp_nslkdd_official_round3_seed4.pt

@@ -1,0 +1,16 @@
+dataset,split,target,attack,seed,asr,asr_conditional,n_detected_pre_attack,pre_attack_detection_rate,l2,linf,n,n_success,queries_total,queries_per_sample,queries_per_success,rl_steps,transfer_to,transfer_asr,secs,status
+cicids2017-corrected,random,mlp,no_attack,det,0.002,0.0,499,0.998,0.0,0.0,500,1,,,,,rf,0.0,0.0,ok
+cicids2017-corrected,random,mlp,fgsm,det,0.996,0.997996,499,0.998,0.411035,0.0998,500,498,,,,,rf,0.98,0.0,ok
+cicids2017-corrected,random,mlp,pgd,det,0.996,0.997996,499,0.998,0.336687,0.0998,500,498,,,,,rf,0.766,1.9,ok
+cicids2017-corrected,random,mlp,jsma,det,0.364,0.362725,499,0.998,0.03918,0.0386,500,182,,,,,rf,0.0,0.8,ok
+cicids2017-corrected,random,mlp,nes,0,0.986,0.985972,499,0.998,0.178063,0.094519,500,493,292597,585.19,593.5,,rf,0.606,2.4,ok
+cicids2017-corrected,random,mlp,nes,1,0.988,0.987976,499,0.998,0.17561,0.095319,500,494,292900,585.8,592.91,,rf,0.58,2.4,ok
+cicids2017-corrected,random,mlp,nes,2,0.988,0.987976,499,0.998,0.179275,0.094801,500,494,287042,574.08,581.06,,rf,0.58,2.4,ok
+cicids2017-corrected,random,mlp,nes,3,0.99,0.98998,499,0.998,0.181367,0.096458,500,495,274215,548.43,553.97,,rf,0.632,2.3,ok
+cicids2017-corrected,random,mlp,nes,4,0.988,0.987976,499,0.998,0.175783,0.095774,500,494,266236,532.47,538.94,,rf,0.572,2.2,ok
+cicids2017-corrected,random,rf,no_attack,det,0.0,0.0,300,1.0,0.0,0.0,300,0,,,,,mlp,0.0,0.0,ok
+cicids2017-corrected,random,rf,nes,0,0.993333,0.993333,300,1.0,0.05623,0.029012,300,298,104838,349.46,351.81,,mlp,0.206667,50.7,ok
+cicids2017-corrected,random,rf,nes,1,0.996667,0.996667,300,1.0,0.056491,0.029137,300,299,97061,323.54,324.62,,mlp,0.166667,48.7,ok
+cicids2017-corrected,random,rf,nes,2,0.996667,0.996667,300,1.0,0.056592,0.029058,300,299,96253,320.84,321.92,,mlp,0.163333,51.5,ok
+cicids2017-corrected,random,rf,nes,3,0.996667,0.996667,300,1.0,0.054532,0.028178,300,299,88577,295.26,296.24,,mlp,0.143333,60.0,ok
+cicids2017-corrected,random,rf,nes,4,0.996667,0.996667,300,1.0,0.05444,0.027984,300,299,94435,314.78,315.84,,mlp,0.16,68.2,ok

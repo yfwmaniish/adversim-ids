@@ -1,0 +1,17 @@
+dataset,attack,condition,seed,n_mutable,n_total,asr,asr_conditional,l2,linf,n,secs,status
+cicids2017,fgsm,constrained,det,22,78,0.822,0.828221,0.354102,0.0886,500,0.0,ok
+cicids2017,fgsm,unconstrained,det,78,78,0.878,0.883436,0.632345,0.0886,500,0.0,ok
+cicids2017,pgd,constrained,det,22,78,0.82,0.824131,0.302507,0.08826,500,2.2,ok
+cicids2017,pgd,unconstrained,det,78,78,0.872,0.883436,0.586097,0.08826,500,2.1,ok
+cicids2017,jsma,constrained,det,22,78,0.286,0.278119,0.073526,0.0728,500,1.2,ok
+cicids2017,jsma,unconstrained,det,78,78,0.978,1.0,0.192921,0.1344,500,1.2,ok
+cicids2017,nes,constrained,0,22,78,0.686,0.678937,0.147218,0.085031,500,31.3,ok
+cicids2017,nes,constrained,1,22,78,0.686,0.678937,0.149516,0.085672,500,29.5,ok
+cicids2017,nes,constrained,2,22,78,0.686,0.678937,0.149664,0.084348,500,38.7,ok
+cicids2017,nes,constrained,3,22,78,0.684,0.676892,0.150521,0.088437,500,38.4,ok
+cicids2017,nes,constrained,4,22,78,0.686,0.678937,0.149991,0.086256,500,40.4,ok
+cicids2017,nes,unconstrained,0,78,78,0.692,0.685072,0.263162,0.107451,500,28.2,ok
+cicids2017,nes,unconstrained,1,78,78,0.69,0.683027,0.260618,0.108848,500,28.4,ok
+cicids2017,nes,unconstrained,2,78,78,0.69,0.683027,0.260672,0.104852,500,28.0,ok
+cicids2017,nes,unconstrained,3,78,78,0.692,0.685072,0.260304,0.106196,500,30.6,ok
+cicids2017,nes,unconstrained,4,78,78,0.692,0.685072,0.26178,0.106181,500,28.5,ok

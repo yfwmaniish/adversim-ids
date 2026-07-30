@@ -1,0 +1,11 @@
+split,seed,asr,asr_conditional,n,n_detected_pre_attack,checkpoint
+random,0,0.043,0.04321608040201005,1000,995,models\saved\mlp_nslkdd_random_lowsal_seed0.pt
+random,1,0.164,0.16398390342052313,1000,994,models\saved\mlp_nslkdd_random_lowsal_seed1.pt
+random,2,0.059,0.05923694779116466,1000,996,models\saved\mlp_nslkdd_random_lowsal_seed2.pt
+random,3,0.075,0.07530120481927711,1000,996,models\saved\mlp_nslkdd_random_lowsal_seed3.pt
+random,4,0.092,0.09227683049147442,1000,997,models\saved\mlp_nslkdd_random_lowsal_seed4.pt
+official,0,0.202,0.2525399129172714,1000,689,models\saved\mlp_nslkdd_official_lowsal_seed0.pt
+official,1,0.203,0.2720797720797721,1000,702,models\saved\mlp_nslkdd_official_lowsal_seed1.pt
+official,2,0.196,0.24393723252496433,1000,701,models\saved\mlp_nslkdd_official_lowsal_seed2.pt
+official,3,0.234,0.29285714285714287,1000,700,models\saved\mlp_nslkdd_official_lowsal_seed3.pt
+official,4,0.161,0.21151079136690648,1000,695,models\saved\mlp_nslkdd_official_lowsal_seed4.pt
