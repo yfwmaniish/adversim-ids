@@ -1,0 +1,663 @@
+{
+  "nslkdd_feature_lists_identical_across_splits": true,
+  "table1": [
+    {
+      "feature": "duration",
+      "tier": 1,
+      "justification": "existing Tier 1 mutable feature (adversim.data.nslkdd.MUTABLE_RAW_FEATURES)"
+    },
+    {
+      "feature": "src_bytes",
+      "tier": 1,
+      "justification": "existing Tier 1 mutable feature (adversim.data.nslkdd.MUTABLE_RAW_FEATURES)"
+    },
+    {
+      "feature": "dst_bytes",
+      "tier": 1,
+      "justification": "existing Tier 1 mutable feature (adversim.data.nslkdd.MUTABLE_RAW_FEATURES)"
+    },
+    {
+      "feature": "land",
+      "tier": 1,
+      "justification": "existing Tier 1 mutable feature (adversim.data.nslkdd.MUTABLE_RAW_FEATURES)"
+    },
+    {
+      "feature": "wrong_fragment",
+      "tier": 1,
+      "justification": "existing Tier 1 mutable feature (adversim.data.nslkdd.MUTABLE_RAW_FEATURES)"
+    },
+    {
+      "feature": "urgent",
+      "tier": 1,
+      "justification": "existing Tier 1 mutable feature (adversim.data.nslkdd.MUTABLE_RAW_FEATURES)"
+    },
+    {
+      "feature": "hot",
+      "tier": 1,
+      "justification": "existing Tier 1 mutable feature (adversim.data.nslkdd.MUTABLE_RAW_FEATURES)"
+    },
+    {
+      "feature": "num_failed_logins",
+      "tier": 1,
+      "justification": "existing Tier 1 mutable feature (adversim.data.nslkdd.MUTABLE_RAW_FEATURES)"
+    },
+    {
+      "feature": "logged_in",
+      "tier": 1,
+      "justification": "existing Tier 1 mutable feature (adversim.data.nslkdd.MUTABLE_RAW_FEATURES)"
+    },
+    {
+      "feature": "num_compromised",
+      "tier": 1,
+      "justification": "existing Tier 1 mutable feature (adversim.data.nslkdd.MUTABLE_RAW_FEATURES)"
+    },
+    {
+      "feature": "root_shell",
+      "tier": 1,
+      "justification": "existing Tier 1 mutable feature (adversim.data.nslkdd.MUTABLE_RAW_FEATURES)"
+    },
+    {
+      "feature": "su_attempted",
+      "tier": 1,
+      "justification": "existing Tier 1 mutable feature (adversim.data.nslkdd.MUTABLE_RAW_FEATURES)"
+    },
+    {
+      "feature": "num_root",
+      "tier": 1,
+      "justification": "existing Tier 1 mutable feature (adversim.data.nslkdd.MUTABLE_RAW_FEATURES)"
+    },
+    {
+      "feature": "num_file_creations",
+      "tier": 1,
+      "justification": "existing Tier 1 mutable feature (adversim.data.nslkdd.MUTABLE_RAW_FEATURES)"
+    },
+    {
+      "feature": "num_shells",
+      "tier": 1,
+      "justification": "existing Tier 1 mutable feature (adversim.data.nslkdd.MUTABLE_RAW_FEATURES)"
+    },
+    {
+      "feature": "num_access_files",
+      "tier": 1,
+      "justification": "existing Tier 1 mutable feature (adversim.data.nslkdd.MUTABLE_RAW_FEATURES)"
+    },
+    {
+      "feature": "num_outbound_cmds",
+      "tier": 2,
+      "justification": "nominally attacker-issued command count; NSL-KDD's own documentation notes this column is constant/degenerate in the shipped data, so its practical influence is close to nil -- kept here rather than Tier 1 specifically because of that caveat"
+    },
+    {
+      "feature": "is_host_login",
+      "tier": 2,
+      "justification": "attacker chooses which account type to authenticate as"
+    },
+    {
+      "feature": "is_guest_login",
+      "tier": 2,
+      "justification": "attacker chooses which account type to authenticate as"
+    },
+    {
+      "feature": "count",
+      "tier": 2,
+      "justification": "connections to the same host in the past 2s -- driven by the attacker's own scan/flood rate, not by other traffic"
+    },
+    {
+      "feature": "srv_count",
+      "tier": 2,
+      "justification": "connections to the same service in the past 2s -- same reasoning as `count`, service-scoped"
+    },
+    {
+      "feature": "serror_rate",
+      "tier": 2,
+      "justification": "SYN-error rate among this attacker's own recent connections -- a direct consequence of the packet-crafting choice (e.g. SYN flood), not of other hosts' behaviour"
+    },
+    {
+      "feature": "srv_serror_rate",
+      "tier": 2,
+      "justification": "SYN-error rate, service-scoped version of `serror_rate`"
+    },
+    {
+      "feature": "rerror_rate",
+      "tier": 2,
+      "justification": "REJ-error rate among this attacker's own recent connections -- same reasoning as `serror_rate`"
+    },
+    {
+      "feature": "srv_rerror_rate",
+      "tier": 2,
+      "justification": "REJ-error rate, service-scoped version of `rerror_rate`"
+    },
+    {
+      "feature": "same_srv_rate",
+      "tier": 2,
+      "justification": "fraction of the attacker's own recent connections to the same service -- a direct function of the attacker's own targeting choices"
+    },
+    {
+      "feature": "diff_srv_rate",
+      "tier": 2,
+      "justification": "fraction of the attacker's own recent connections to different services -- same reasoning, complementary quantity"
+    },
+    {
+      "feature": "srv_diff_host_rate",
+      "tier": 2,
+      "justification": "fraction of the attacker's own same-service connections that went to different hosts -- still a function of this attacker's own connection pattern"
+    },
+    {
+      "feature": "dst_host_count",
+      "tier": 3,
+      "justification": "aggregated over the last 100 connections to the destination host, which mixes in *other* hosts' traffic, not just this attacker's own -- unlike Tier 2's count/rate features, this is not fully determined by the attacker's own behaviour"
+    },
+    {
+      "feature": "dst_host_srv_count",
+      "tier": 3,
+      "justification": "aggregated over the last 100 connections to the destination host, which mixes in *other* hosts' traffic, not just this attacker's own -- unlike Tier 2's count/rate features, this is not fully determined by the attacker's own behaviour"
+    },
+    {
+      "feature": "dst_host_same_srv_rate",
+      "tier": 3,
+      "justification": "aggregated over the last 100 connections to the destination host, which mixes in *other* hosts' traffic, not just this attacker's own -- unlike Tier 2's count/rate features, this is not fully determined by the attacker's own behaviour"
+    },
+    {
+      "feature": "dst_host_diff_srv_rate",
+      "tier": 3,
+      "justification": "aggregated over the last 100 connections to the destination host, which mixes in *other* hosts' traffic, not just this attacker's own -- unlike Tier 2's count/rate features, this is not fully determined by the attacker's own behaviour"
+    },
+    {
+      "feature": "dst_host_same_src_port_rate",
+      "tier": 3,
+      "justification": "aggregated over the last 100 connections to the destination host, which mixes in *other* hosts' traffic, not just this attacker's own -- unlike Tier 2's count/rate features, this is not fully determined by the attacker's own behaviour"
+    },
+    {
+      "feature": "dst_host_srv_diff_host_rate",
+      "tier": 3,
+      "justification": "aggregated over the last 100 connections to the destination host, which mixes in *other* hosts' traffic, not just this attacker's own -- unlike Tier 2's count/rate features, this is not fully determined by the attacker's own behaviour"
+    },
+    {
+      "feature": "dst_host_serror_rate",
+      "tier": 3,
+      "justification": "aggregated over the last 100 connections to the destination host, which mixes in *other* hosts' traffic, not just this attacker's own -- unlike Tier 2's count/rate features, this is not fully determined by the attacker's own behaviour"
+    },
+    {
+      "feature": "dst_host_srv_serror_rate",
+      "tier": 3,
+      "justification": "aggregated over the last 100 connections to the destination host, which mixes in *other* hosts' traffic, not just this attacker's own -- unlike Tier 2's count/rate features, this is not fully determined by the attacker's own behaviour"
+    },
+    {
+      "feature": "dst_host_rerror_rate",
+      "tier": 3,
+      "justification": "aggregated over the last 100 connections to the destination host, which mixes in *other* hosts' traffic, not just this attacker's own -- unlike Tier 2's count/rate features, this is not fully determined by the attacker's own behaviour"
+    },
+    {
+      "feature": "dst_host_srv_rerror_rate",
+      "tier": 3,
+      "justification": "aggregated over the last 100 connections to the destination host, which mixes in *other* hosts' traffic, not just this attacker's own -- unlike Tier 2's count/rate features, this is not fully determined by the attacker's own behaviour"
+    },
+    {
+      "feature": "protocol_type_icmp",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's protocol) -- perturbing one level in isolation while leaving its sibling levels alone produces an internally inconsistent flow (multiple or zero protocols simultaneously 'active'), which is not a valid attacker action"
+    },
+    {
+      "feature": "protocol_type_tcp",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's protocol) -- perturbing one level in isolation while leaving its sibling levels alone produces an internally inconsistent flow (multiple or zero protocols simultaneously 'active'), which is not a valid attacker action"
+    },
+    {
+      "feature": "protocol_type_udp",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's protocol) -- perturbing one level in isolation while leaving its sibling levels alone produces an internally inconsistent flow (multiple or zero protocols simultaneously 'active'), which is not a valid attacker action"
+    },
+    {
+      "feature": "service_IRC",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_X11",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_Z39_50",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_aol",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_auth",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_bgp",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_courier",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_csnet_ns",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_ctf",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_daytime",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_discard",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_domain",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_domain_u",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_echo",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_eco_i",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_ecr_i",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_efs",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_exec",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_finger",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_ftp",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_ftp_data",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_gopher",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_harvest",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_hostnames",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_http",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_http_2784",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_http_443",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_http_8001",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_imap4",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_iso_tsap",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_klogin",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_kshell",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_ldap",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_link",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_login",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_mtp",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_name",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_netbios_dgm",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_netbios_ns",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_netbios_ssn",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_netstat",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_nnsp",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_nntp",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_ntp_u",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_other",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_pm_dump",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_pop_2",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_pop_3",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_printer",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_private",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_red_i",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_remote_job",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_rje",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_shell",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_smtp",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_sql_net",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_ssh",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_sunrpc",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_supdup",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_systat",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_telnet",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_tftp_u",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_tim_i",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_time",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_urh_i",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_urp_i",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_uucp",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_uucp_path",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_vmnet",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "service_whois",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's target service) -- same inconsistency argument as protocol_type_*; which service is targeted is an attacker choice made once per connection, not a continuously perturbable dial"
+    },
+    {
+      "feature": "flag_OTH",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's TCP flag state) -- same inconsistency argument as protocol_type_*"
+    },
+    {
+      "feature": "flag_REJ",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's TCP flag state) -- same inconsistency argument as protocol_type_*"
+    },
+    {
+      "feature": "flag_RSTO",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's TCP flag state) -- same inconsistency argument as protocol_type_*"
+    },
+    {
+      "feature": "flag_RSTOS0",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's TCP flag state) -- same inconsistency argument as protocol_type_*"
+    },
+    {
+      "feature": "flag_RSTR",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's TCP flag state) -- same inconsistency argument as protocol_type_*"
+    },
+    {
+      "feature": "flag_S0",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's TCP flag state) -- same inconsistency argument as protocol_type_*"
+    },
+    {
+      "feature": "flag_S1",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's TCP flag state) -- same inconsistency argument as protocol_type_*"
+    },
+    {
+      "feature": "flag_S2",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's TCP flag state) -- same inconsistency argument as protocol_type_*"
+    },
+    {
+      "feature": "flag_S3",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's TCP flag state) -- same inconsistency argument as protocol_type_*"
+    },
+    {
+      "feature": "flag_SF",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's TCP flag state) -- same inconsistency argument as protocol_type_*"
+    },
+    {
+      "feature": "flag_SH",
+      "tier": 3,
+      "justification": "one-hot level of a single categorical value (the connection's TCP flag state) -- same inconsistency argument as protocol_type_*"
+    }
+  ],
+  "table1_counts": {
+    "tier1": 16,
+    "tier2": 12,
+    "tier3": 94
+  },
+  "table1_total": 122,
+  "table2": [
+    {
+      "dataset": "nsl-kdd",
+      "split": "random",
+      "train_size": 100778,
+      "test_size": 25195,
+      "total_features": 122,
+      "mutable_features": 16,
+      "mutable_ratio": 0.1311,
+      "test_attack_ratio": 0.4654
+    },
+    {
+      "dataset": "nsl-kdd",
+      "split": "official",
+      "train_size": 125973,
+      "test_size": 22544,
+      "total_features": 122,
+      "mutable_features": 16,
+      "mutable_ratio": 0.1311,
+      "test_attack_ratio": 0.5692
+    },
+    {
+      "dataset": "cicids2017",
+      "split": "original (random)",
+      "train_size": 2263508,
+      "test_size": 565877,
+      "total_features": 78,
+      "mutable_features": 22,
+      "mutable_ratio": 0.2821,
+      "test_attack_ratio": 0.1968
+    },
+    {
+      "dataset": "cicids2017-corrected",
+      "split": "corrected (random)",
+      "train_size": 1679980,
+      "test_size": 419996,
+      "total_features": 82,
+      "mutable_features": 22,
+      "mutable_ratio": 0.2683,
+      "test_attack_ratio": 0.2464
+    }
+  ]
+}

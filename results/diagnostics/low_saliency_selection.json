@@ -1,0 +1,72 @@
+{
+  "tier1_saliency_low_to_high": [
+    {
+      "feature": "root_shell",
+      "saliency": 1.4572546482086182
+    },
+    {
+      "feature": "num_shells",
+      "saliency": 1.5123167037963867
+    },
+    {
+      "feature": "num_failed_logins",
+      "saliency": 2.5326955318450928
+    },
+    {
+      "feature": "num_file_creations",
+      "saliency": 3.289660930633545
+    },
+    {
+      "feature": "land",
+      "saliency": 3.614194393157959
+    },
+    {
+      "feature": "duration",
+      "saliency": 4.673040390014648
+    },
+    {
+      "feature": "urgent",
+      "saliency": 4.762988090515137
+    },
+    {
+      "feature": "su_attempted",
+      "saliency": 4.864694118499756
+    },
+    {
+      "feature": "num_access_files",
+      "saliency": 8.1660737991333
+    },
+    {
+      "feature": "logged_in",
+      "saliency": 9.244001388549805
+    },
+    {
+      "feature": "dst_bytes",
+      "saliency": 9.325155258178711
+    },
+    {
+      "feature": "num_root",
+      "saliency": 11.807385444641113
+    },
+    {
+      "feature": "src_bytes",
+      "saliency": 13.919381141662598
+    },
+    {
+      "feature": "num_compromised",
+      "saliency": 17.93471908569336
+    },
+    {
+      "feature": "wrong_fragment",
+      "saliency": 22.305219650268555
+    },
+    {
+      "feature": "hot",
+      "saliency": 24.54395294189453
+    }
+  ],
+  "selected_low_saliency_pair": [
+    "root_shell",
+    "num_shells"
+  ]
+}
