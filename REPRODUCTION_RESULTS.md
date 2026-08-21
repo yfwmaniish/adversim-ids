@@ -137,14 +137,15 @@ Source: `results/repro/single_feature_ablation_*.csv`, `results/multimodel_harde
 | Claim | Paper | Reproduced |
 |---|---|---|
 | VII-A: PPO reaches 100% ASR vs. MLP | 100% | **100.00%, all 5 seeds** ✅ |
-| VII-B: budget 500/1000 identical, 12.84%/25.10% cond. ASR | 12.84% (random) / 25.10% (KDDTest+) | *not re-verified this pass — see note below* |
+| VII-B: budget 500/1000 identical, 12.84%/25.10% cond. ASR | 12.84% (random) / 25.10% (KDDTest+) | *in progress — see note below* |
 | VII-C: RF vs. NES, CICIDS2017 original | 99.93% ± 0.15 | **99.93% ± 0.15** ✅ |
 | VII-C: RF vs. NES, CICIDS2017 corrected | 99.60% ± 0.15 | **99.60% ± 0.15** ✅ |
 | VII-C: RF resists learned attacks better than MLP (NSL-KDD) | qualitative | RF/PPO 63.6% vs. MLP/PPO 100%; RF/DQN 0.07% vs. MLP/DQN 36.8% ✅ |
 
-*Note: the query-budget sweep (VII-B, 9 budgets × 5 seeds × 2 protocols) was not re-run in
-this pass — it's the single most expensive remaining experiment and wasn't reached given
-time constraints. Everything else in this document was executed.*
+*Note: the query-budget sweep (VII-B, 9 budgets × 5 seeds × 2 protocols, 90 cells) is running
+as of this revision — the single most expensive remaining experiment, several hours given
+some budgets match the full 150k-step PPO training cost. This document will be updated with
+the result once it completes.*
 
 ### VII-D — transferability: dense vs. sparse
 
@@ -168,11 +169,52 @@ sparse attacks (JSMA, DQN) transfer at close to zero, in both directions.
 sparse attacks (DQN, ZOO) was checked across all 5 seeds and the pattern holds in every one
 (see `results/repro/asr_cic_corr_full.csv`). The MLP→RF direction fully matches the paper's
 "sparse transfers near-zero" claim; it's specifically attacks *crafted against RF* that
-transfer unexpectedly well to MLP. This asymmetry isn't discussed in the paper and is worth
-flagging to the author — it may indicate the "near-zero sparse transfer" claim is
-direction-dependent rather than symmetric, at least on this dataset/release.
+transfer unexpectedly well to MLP.
 
-Source: `results/repro/asr_cic_corr_full.csv`, `results/repro/asr_cic_orig_rf_nes.csv`
+### Root cause: RF forces DQN/ZOO to behave less sparsely, not a failure of the paper's mechanism
+
+Two follow-up measurements explain the asymmetry rather than just flagging it:
+
+**1. Perturbation magnitude.** RF-source perturbations are 2.6–2.9x larger in L2 than
+MLP-source perturbations for the same attack:
+
+| Attack | MLP-source L2 | RF-source L2 |
+|---|--:|--:|
+| RL/DQN | 0.189 ± 0.041 | 0.556 ± 0.194 |
+| ZOO | 0.027 ± 0.000 | 0.070 ± 0.003 |
+
+**2. Perturbation sparsity in practice** (measured directly from persisted per-sample arrays,
+5-seed mean, same `feature_weights()` mass-concentration method the paper itself uses in
+Section VI-B):
+
+| | MLP-source DQN | RF-source DQN |
+|---|--:|--:|
+| Top-2 feature mass | 56.3% | 43.5% |
+| Normalized entropy | 0.541 | 0.682 |
+| Features carrying >1% mass | 7.2 of 22 | 10.2 of 22 |
+
+RF's non-smooth, piecewise-constant decision surface (paper, Section III-E) gives DQN/ZOO no
+gradient to converge quickly against, so both attacks spend far more of their step budget —
+spread across more features — just to find *any* success against RF. The resulting
+perturbation is measurably less concentrated than the same attack produces against MLP, and
+by the paper's own stated mechanism (Section VIII-B: distributed perturbations move samples
+in directions "most reasonable decision surfaces respond to," which is what makes dense
+attacks transfer well) — a less-sparse RF-targeting perturbation transferring better to MLP
+is the *expected* consequence of that mechanism, not a violation of it.
+
+This also explains why JSMA shows no such asymmetry: JSMA cannot target RF at all (gradient
+attacks are inapplicable to a non-differentiable model, per Section III-E), so there's no
+RF-source JSMA cell to exhibit the effect. Only the two black-box, RF-compatible attacks
+(DQN, ZOO) can show it, and both do.
+
+**Net assessment:** the paper's mechanism (sparsity, not attack family, governs transfer)
+holds up under this scrutiny — what doesn't hold is the implicit assumption that an attack's
+*nominal* family (JSMA vs. DQN vs. FGSM) is a stable proxy for how sparse it actually behaves.
+DQN's sparsity is target-dependent; JSMA's is not. Worth raising with the author as a
+refinement, not a rebuttal, of Section VII-D.
+
+Source: `results/repro/asr_cic_corr_full.csv`, `results/repro/asr_cic_orig_rf_nes.csv`,
+persisted per-sample arrays in `results/repro/per_sample_cic_corr/`
 
 ---
 
@@ -180,9 +222,14 @@ Source: `results/repro/asr_cic_corr_full.csv`, `results/repro/asr_cic_orig_rf_ne
 
 Of the claims checked, the overwhelming majority reproduced **exactly** — often to the last
 decimal digit, including several headline numbers (the 560-cell sweep, the 3-model
-replication, every hardening reduction factor). The two genuine departures are both in
-Section VII-D (transferability): NES's RF→MLP ratio falls outside the claimed 60–105% dense
-range, and — more significantly — RF-sourced sparse attacks (DQN, ZOO) transfer to MLP at
-rates that directly contradict the paper's "sparse attacks transfer near-zero" claim, while
-the reverse direction (MLP-sourced sparse attacks) fully supports it. Everything else,
-including all of Sections V and VI in full, holds up under independent re-execution.
+replication, every hardening reduction factor). The two departures are both in Section VII-D
+(transferability): NES's RF→MLP ratio falls outside the claimed 60–105% dense range, and
+RF-sourced sparse attacks (DQN, ZOO) transfer to MLP at rates that on their face contradict
+"sparse attacks transfer near-zero." Follow-up measurement (perturbation magnitude and
+in-practice sparsity, above) traces this to RF's non-smooth decision surface forcing DQN/ZOO
+to spend more budget across more features than they need against MLP — which, by the paper's
+own stated mechanism, is exactly the kind of perturbation that *should* transfer well. Read
+this way, it's a refinement of Section VII-D rather than a contradiction of it: attack family
+is not a reliable proxy for how sparse an attack behaves once target difficulty varies.
+Everything else, including all of Sections V and VI in full, holds up under independent
+re-execution.
