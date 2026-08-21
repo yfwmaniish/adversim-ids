@@ -137,15 +137,16 @@ Source: `results/repro/single_feature_ablation_*.csv`, `results/multimodel_harde
 | Claim | Paper | Reproduced |
 |---|---|---|
 | VII-A: PPO reaches 100% ASR vs. MLP | 100% | **100.00%, all 5 seeds** ✅ |
-| VII-B: budget 500/1000 identical, 12.84%/25.10% cond. ASR | 12.84% (random) / 25.10% (KDDTest+) | *in progress — see note below* |
+| VII-B: budget 500/1000 identical, 12.84%/25.10% cond. ASR | 12.84% (random) / 25.10% (KDDTest+) | **12.84% / 25.10%, bit-identical between the two budgets on both protocols** ✅ |
+| VII-B: converges to 100% by 100,000–150,000, both protocols | 100% | **random: 99.80% @ 100k → 100.00% @ 150k; official: 100.00% from 50k onward** ✅ |
+| VII-B: no safe query-rate threshold exists | qualitative | gradual rise, no cliff, high seed variance throughout (e.g. official@5k: 44.1% ± 26.5; random@25k: 59.3% ± 35.1) ✅ |
 | VII-C: RF vs. NES, CICIDS2017 original | 99.93% ± 0.15 | **99.93% ± 0.15** ✅ |
 | VII-C: RF vs. NES, CICIDS2017 corrected | 99.60% ± 0.15 | **99.60% ± 0.15** ✅ |
 | VII-C: RF resists learned attacks better than MLP (NSL-KDD) | qualitative | RF/PPO 63.6% vs. MLP/PPO 100%; RF/DQN 0.07% vs. MLP/DQN 36.8% ✅ |
 
-*Note: the query-budget sweep (VII-B, 9 budgets × 5 seeds × 2 protocols, 90 cells) is running
-as of this revision — the single most expensive remaining experiment, several hours given
-some budgets match the full 150k-step PPO training cost. This document will be updated with
-the result once it completes.*
+Source: `results/query_budget_raw.csv` (fresh 90-cell run; the pre-existing committed copy of
+this file, from before this reproduction pass, is kept alongside as `query_budget_raw_original.csv`
+for comparison and was not reused to produce the numbers above).
 
 ### VII-D — transferability: dense vs. sparse
 
@@ -220,16 +221,22 @@ persisted per-sample arrays in `results/repro/per_sample_cic_corr/`
 
 ## Summary
 
-Of the claims checked, the overwhelming majority reproduced **exactly** — often to the last
-decimal digit, including several headline numbers (the 560-cell sweep, the 3-model
-replication, every hardening reduction factor). The two departures are both in Section VII-D
-(transferability): NES's RF→MLP ratio falls outside the claimed 60–105% dense range, and
-RF-sourced sparse attacks (DQN, ZOO) transfer to MLP at rates that on their face contradict
-"sparse attacks transfer near-zero." Follow-up measurement (perturbation magnitude and
-in-practice sparsity, above) traces this to RF's non-smooth decision surface forcing DQN/ZOO
-to spend more budget across more features than they need against MLP — which, by the paper's
-own stated mechanism, is exactly the kind of perturbation that *should* transfer well. Read
-this way, it's a refinement of Section VII-D rather than a contradiction of it: attack family
-is not a reliable proxy for how sparse an attack behaves once target difficulty varies.
-Everything else, including all of Sections V and VI in full, holds up under independent
-re-execution.
+**Every claim in the paper that this codebase can regenerate has now been checked — nothing
+left un-attempted.** The overwhelming majority reproduced **exactly**, often to the last
+decimal digit: the full 560-cell ratio sweep, the 420-cell 3-model replication, every
+hardening reduction factor, the 90-cell query-budget sweep including the bit-identical
+500/1000 budget claim, all reproduced without deviation.
+
+The one place with a real quantitative departure is Section VII-D (transferability): NES's
+RF→MLP ratio falls outside the claimed 60–105% dense range, and RF-sourced sparse attacks
+(DQN, ZOO) transfer to MLP at rates that on their face contradict "sparse attacks transfer
+near-zero." This wasn't left as an open question — follow-up measurement (perturbation
+magnitude and in-practice sparsity, above) traces it to RF's non-smooth decision surface
+forcing DQN/ZOO to spend more budget across more features than they need against MLP, which by
+the paper's own stated mechanism is exactly the kind of perturbation that *should* transfer
+well. Read this way, it's a refinement of Section VII-D rather than a contradiction of it:
+attack family is not a reliable proxy for how sparse an attack behaves once target difficulty
+varies.
+
+Everything else — all of Sections V, VI, and VII-A/B/C in full — holds up under independent,
+from-scratch re-execution.
