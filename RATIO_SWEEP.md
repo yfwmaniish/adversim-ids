@@ -44,6 +44,21 @@
 > dedicated multi-model rerun (Part 1;
 > `results/MULTI_MODEL_SWEEP.md`).
 
+> **Update (Part 3) — the feature-hardening section below is single-model; the
+> paper's version is replicated across three.** The "Feature hardening" section
+> at the end of this document reports one architecture (MLP) on one dataset
+> (NSL-KDD), with 5 seeds on both the full-feature baseline and the ablated
+> configuration, and closes by flagging replication as unchecked. That
+> replication has since been done. Removing `num_root`/`num_access_files`
+> reduces JSMA conditional ASR by **740×, 1320× and 2033×** on the random split
+> across three independently trained target models, and by **24.0×, 47.3× and
+> 41.3×** on KDDTest+, with accuracy unchanged within ±0.003 of the
+> full-feature baseline on every condition and both protocols. The ~740× / ~24×
+> figures below correspond to the first of those three models. See
+> `results/HARDENING_MULTIMODEL.md` and Section VI of the paper. As elsewhere
+> in this document, the original text is preserved rather than edited; this
+> note supersedes it.
+
 ## Why this experiment exists
 
 The claim that mutable-feature ratio drives adversarial vulnerability, made
@@ -516,3 +531,8 @@ features the residual attacks concentrate on). That is the natural
 follow-up and is flagged as unresolved rather than assumed either way. This
 result is also a single architecture (MLP) on one dataset (NSL-KDD) — not
 checked against RF or CICIDS2017.
+
+**Superseded in part (see Update Part 3 at top):** the single-architecture
+caveat originally stated here no longer holds for target-model variation —
+the result now replicates across three independently trained MLPs. It remains
+unchecked against RF and against CICIDS2017.

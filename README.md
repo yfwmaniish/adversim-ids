@@ -4,6 +4,14 @@
 
 AdverSim-IDS benchmarks seven adversarial attack strategies — gradient, black-box, and reinforcement-learning — against ML-based intrusion detectors **under realistic protocol constraints**. Unlike prior benchmarks that perturb physically immutable flow features (and thereby overstate attack success), AdverSim-IDS enforces a per-dataset *feature constraint mask* so that every adversarial example remains a semantically valid network flow.
 
+## Paper
+
+**What Actually Governs Adversarial Vulnerability in ML-Based Network Intrusion
+Detection.** Manish Tiwari, Department of Computer Science and Engineering,
+GD Goenka University.
+
+arXiv: _preprint pending — link to be added_
+
 ## Key features
 
 - **Feature constraint mask** — only attacker-controllable features are perturbed; immutable features are provably never modified (enforced + unit-tested).
