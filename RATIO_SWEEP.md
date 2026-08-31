@@ -52,8 +52,9 @@
 > replication has since been done. Removing `num_root`/`num_access_files`
 > reduces JSMA conditional ASR by **740×, 1320× and 2033×** on the random split
 > across three independently trained target models, and by **24.0×, 47.3× and
-> 41.3×** on KDDTest+, with accuracy unchanged within ±0.003 of the
-> full-feature baseline on every condition and both protocols. The ~740× / ~24×
+> 41.3×** on KDDTest+, with accuracy, precision, recall, F1 and FPR unchanged
+> within noise on every condition and both protocols (largest deviation in any
+> metric: 0.002). The ~740× / ~24×
 > figures below correspond to the first of those three models. See
 > `results/HARDENING_MULTIMODEL.md` and Section VI of the paper. As elsewhere
 > in this document, the original text is preserved rather than edited; this
