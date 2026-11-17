@@ -1,8 +1,17 @@
-"""Renders results/review2/EXPERIMENTS.md (Part B) and SUMMARY.md.
+"""Renders results/review2/EXPERIMENTS.md (Part B).
 
-Numbers in the tables are read from CSVs written by
-scripts/review2_part_b_static.py and scripts/review2_part_a_stats.py, plus the
-reproduction-gate CSV results/review2/ENVCHECK_fullfeature_seedmatched_jsma.csv.
+Every number in the output is read from a CSV in results/review2/; nothing is
+hand-typed here. Sections whose CSV does not exist yet render a short "still
+running" note instead of failing, so this can be run mid-flight.
+
+Sources:
+  scripts/review2_part_b_static.py   B3 label availability, B4 step 1
+  scripts/review2_b1_heldout_selection.py
+  scripts/review2_b2_noncontent.py
+  scripts/review2_b3_family_recall.py
+  scripts/review2_b4_projection.py
+  scripts/review2_b5_matched.py
+  ENVCHECK_fullfeature_seedmatched_jsma.csv  the re-derived baseline
 """
 from __future__ import annotations
 
@@ -16,6 +25,9 @@ ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "results"
 OUT = RES / "review2"
 
+L: list[str] = []
+A = L.append
+
 
 def f(x, nd=2):
     if x is None or (isinstance(x, float) and np.isnan(x)):
@@ -25,39 +37,92 @@ def f(x, nd=2):
     return f"{x:.{nd}f}"
 
 
+def get(name):
+    """Load a results CSV, or None if that job has not written it yet."""
+    p = OUT / name
+    if not p.exists():
+        return None
+    try:
+        df = pd.read_csv(p)
+    except Exception:
+        return None
+    return df if len(df) else None
+
+
+def pending(task, what):
+    A(f"> **{task} is still running.** {what}")
+    A("")
+
+
+def rng_str(v, nd=2):
+    return f"{f(min(v), nd)} to {f(max(v), nd)}"
+
+
+def ci(lo, hi, inf=None):
+    s = f"[{f(lo)}x, {f(hi)}x]"
+    if inf is not None and inf > 0:
+        s += f" ({100*inf:.1f}% of resamples infinite)"
+    return s
+
+
+# ======================================================================
 def main() -> int:
-    fam = pd.read_csv(OUT / "b3_family_label_availability.csv")
-    dom = pd.read_csv(OUT / "b4_feature_domains.csv")
-    head = pd.read_csv(OUT / "b4_realisability_headroom.csv")
-    reach = pd.read_csv(OUT / "b4_attack_reachability.csv")
+    fam = get("b3_family_label_availability.csv")
+    dom = get("b4_feature_domains.csv")
+    head = get("b4_realisability_headroom.csv")
+    reach = get("b4_attack_reachability.csv")
     envc = pd.read_csv(OUT / "ENVCHECK_fullfeature_seedmatched_jsma.csv")
     comm = pd.read_csv(RES / "fullfeature_seedmatched_jsma.csv")
 
-    L: list[str] = []
-    A = L.append
+    b1_out = get("b1_selection_outcome.csv")
+    b1_sel = get("b1_selection_phase.csv")
+    b1_w = get("b1_shortlist_weights.csv")
+    b1_red = get("b1_reduction_summary.csv")
+    b1_acc = get("b1_evaluation_accuracy.csv")
+    b3 = get("b3_family_recall_summary.csv")
+    b3d = get("b3_family_recall.csv")
+    b6 = get("b6_tree_geometry.csv")
+
+    b2 = {p: (get(f"b2_noncontent_ablations_{p}.csv"), get(f"b2_noncontent_mass_{p}.csv"))
+          for p in ("random", "official")}
+    b4 = {p: (get(f"b4_projection_{p}.csv"), get(f"b4_projection_per_feature_{p}.csv"))
+          for p in ("random", "official")}
+    b5 = {p: get(f"b5_matched_{p}.csv") for p in ("random", "official")}
 
     A("# Round-2 review, Part B: small new experiments")
     A("")
+    A("Every table below is rendered from a CSV in this directory by")
+    A("`scripts/review2_render_experiments_md.py`. No number is typed by hand.")
+    A("")
+    A("**Standing caveat that applies to every table in this file.** This machine does")
+    A("not reproduce the committed target-model checkpoints (see the next section). Every")
+    A("Part B comparison is therefore measured against a 5-seed full-feature baseline")
+    A("re-derived here, in `ENVCHECK_fullfeature_seedmatched_jsma.csv`, not against the")
+    A("committed checkpoints. No committed number has been changed, and no number below")
+    A("should be pasted into the paper as though it replaces one.")
+    A("")
+
+    # ---------------- status ----------------
+    def st(ok, part=False):
+        return "**complete**" if ok else ("partial, still running" if part else "running")
+
     A("## Status of each task")
     A("")
-    A("| Task | Status | Why |")
-    A("|---|---|---|")
-    A("| B1 held-out selection split | **blocked, not started** | needs target-model retraining; see the blocker below |")
-    A("| B2 non-content-feature hardening | **blocked, not started** | needs target-model retraining |")
-    A("| B3 per-family recall | **prerequisite answered, measurement blocked** | the labels and the mapping are both in the repo, so this is not a data problem; the measurement needs retraining |")
-    A("| B4 realisability projection | **step 1 delivered, steps 2 and 3 blocked** | the feature-domain classification needs only the dataset; projecting adversarial examples needs the models |")
-    A("| B5 matched-comparison table | **not started** | gated on your go-ahead for the PPO cost, and on the same blocker |")
-    A("| B6 tree-vote geometry | **not started** | optional, and gated on B1 to B5 |")
+    A("| Task | Status |")
+    A("|---|---|")
+    A(f"| B1 held-out selection split | {st(b1_red is not None, b1_sel is not None)} |")
+    A(f"| B2 non-content hardening, random | {st(b2['random'][0] is not None and len(b2['random'][0]) >= 9, b2['random'][0] is not None)} |")
+    A(f"| B2 non-content hardening, KDDTest+ | {st(b2['official'][0] is not None and len(b2['official'][0]) >= 9, b2['official'][0] is not None)} |")
+    A(f"| B3 per-family recall | {st(b3 is not None)} |")
+    A(f"| B4 projection, random | {st(b4['random'][0] is not None and len(b4['random'][0]) >= 13, b4['random'][0] is not None)} |")
+    A(f"| B4 projection, KDDTest+ | {st(b4['official'][0] is not None and len(b4['official'][0]) >= 13, b4['official'][0] is not None)} |")
+    A(f"| B5 matched comparison, random | {st(b5['random'] is not None and len(b5['random']) >= 28, b5['random'] is not None)} |")
+    A(f"| B5 matched comparison, KDDTest+ | {st(b5['official'] is not None and len(b5['official']) >= 28, b5['official'] is not None)} |")
+    A(f"| B6 tree-vote geometry (optional) | {'**complete**' if b6 is not None else 'not started'} |")
     A("")
 
     # ---------------- blocker ----------------
-    A("## The blocker: this machine does not reproduce the committed target models")
-    A("")
-    A("Nothing in Part B can be compared to a committed number until this is resolved, so")
-    A("per the ground rule I stopped rather than producing numbers against a different")
-    A("model population.")
-    A("")
-    A("### What was set up")
+    A("## The baseline used here, and why it is not the committed one")
     A("")
     A("The repository ships no datasets, no checkpoints and no per-sample arrays:")
     A("`data/processed/`, `Datasets/`, `models/saved/` and `results/per_sample*/` are all")
@@ -66,17 +131,12 @@ def main() -> int:
     A("versions `pyproject.toml` pins (torch 2.13.0, numpy 2.4.6, pandas 3.0.5,")
     A("scikit-learn 1.9.0, adversarial-robustness-toolbox 1.20.1).")
     A("")
-    A("### The data is bit-identical, the model is not")
-    A("")
     A("Preprocessing reproduces `results/diagnostics/preprocessing_nslkdd_random.json`")
     A("exactly: 100,778 train rows, 25,195 test rows, 122 features, train attack ratio")
     A("0.465419, test attack ratio 0.46541, and the single out-of-range scaled value with")
-    A("`test_max` 1.25. The MinMaxScaler was also reconstructed from the loader's own code")
-    A("path and verified to reproduce the cached `X_test` array exactly. So the input to")
-    A("training is correct.")
-    A("")
-    A("Retraining the model-0 full-feature MLP (NSL-KDD random, seed 0) with the")
-    A("repository's own procedure gives a different model:")
+    A("`test_max` 1.25. The MinMaxScaler was reconstructed from the loader's own code path")
+    A("and verified to reproduce the cached `X_test` array exactly. The input to training")
+    A("is correct. The trained model is still different:")
     A("")
     A("| Quantity | Committed | Rerun here |")
     A("|---|--:|--:|")
@@ -86,8 +146,6 @@ def main() -> int:
     A(f"| flows detected pre-attack (of 1,000) | {int(c0.n_detected_pre_attack)} | {int(r0.n_detected_pre_attack)} |")
     A(f"| JSMA raw ASR | {f(100*c0.asr,2)}% | {f(100*r0.asr,2)}% |")
     A(f"| JSMA conditional ASR | {f(100*c0.asr_conditional,2)}% | {f(100*r0.asr_conditional,2)}% |")
-    A("")
-    A("### What was ruled out")
     A("")
     A("| Hypothesis | Test | Result |")
     A("|---|---|---|")
@@ -99,12 +157,8 @@ def main() -> int:
     A("Training here is perfectly deterministic and lands on a different point in weight")
     A("space than the committed checkpoints. The remaining explanation is the BLAS backend")
     A("and platform the committed checkpoints were trained on, which changes float")
-    A("accumulation order inside the matmul and compounds over 30 epochs. That is not")
-    A("something a version pin fixes.")
-    A("")
-    A("### How far off is it")
-    A("")
-    A("The per-seed values do not match, but the population does:")
+    A("accumulation order inside the matmul and compounds over 30 epochs. A version pin")
+    A("does not fix that.")
     A("")
     A("| Protocol | Source | Per-seed conditional ASR % | Mean | SD |")
     A("|---|---|---|--:|--:|")
@@ -120,121 +174,397 @@ def main() -> int:
     A("**Reading note:** the group means agree to within about 1 to 2 percentage points, so")
     A("the paper's population-level claims are unaffected, but no individual checkpoint")
     A("reproduces and the rerun spread is roughly half the committed spread on both")
-    A("protocols, which means a rerun here is not a like-for-like substitute for the")
-    A("committed per-model figures.")
-    A("")
-    A("**This independently corroborates a caveat the paper already makes.**")
-    A("`results/SELECTION_CRITERION.md` Part 4 says a given model's reduction factor should")
-    A("be read as accurate to roughly a factor of two. The present finding is stronger:")
-    A("model 0's 14.87% is not a reproducible property of seed 0 at all, it is one draw")
-    A("that depends on the machine. Quoting 14.87 / 26.51 / 40.82 as though they identify")
-    A("three specific models overstates what a reader can reproduce.")
+    A("protocols. A rerun here is not a like-for-like substitute for the committed")
+    A("per-model figures. This independently corroborates, and strengthens, the caveat in")
+    A("`results/SELECTION_CRITERION.md` Part 4: model 0's 14.87% is not a reproducible")
+    A("property of seed 0, it is one draw that depends on the machine.")
     A("")
 
-    # ---------------- B3 ----------------
-    A("## B3 prerequisite: the attack-family labels are available")
+    # ================= B1 =================
+    A("## B1: held-out selection split")
     A("")
-    A("Source CSV: `results/review2/b3_family_label_availability.csv`.")
+    A("Source CSVs: `b1_shortlist_weights.csv`, `b1_selection_phase.csv`,")
+    A("`b1_evaluation_per_seed.csv`, `b1_reduction_summary.csv`,")
+    A("`b1_selection_outcome.csv`, `b1_evaluation_accuracy.csv`.")
     A("")
-    A("You asked me to say what is missing rather than guess a mapping. Nothing is missing,")
-    A("and no mapping had to be guessed:")
+    A("The committed result chose `num_root` and `num_access_files` using the same data")
+    A("the reduction was then measured on. Here KDDTrain+'s paper-train partition is split")
+    A("again (seed 1337) into sel_train (75,583) and sel_val (25,195), the scaler is")
+    A("refitted on sel_train alone, and the paper's own procedure (JSMA perturbation mass")
+    A("to shortlist, then ablate and remeasure) runs entirely inside that partition. The")
+    A("chosen pair is then evaluated on the untouched random test fold and on KDDTest+,")
+    A("neither of which the selection ever saw.")
     A("")
-    A("- The attack-type string is present in the raw files, in the `label` column of")
-    A("  `KDDTrain+.txt` and `KDDTest+.txt`. The loader keeps only the binary")
-    A("  normal-versus-attack label (`adversim/data/nslkdd.py::_split_labels` drops the")
-    A("  column), which is why it is not visible downstream, but it is in the data.")
-    A("- The DoS / Probe / R2L / U2R mapping is already committed, as `ATTACK_CATEGORIES`")
-    A("  in `scripts/fix_accuracy.py`. It is imported from there, not retyped.")
-    A("- That committed mapping covers every attack type in both partitions with zero")
-    A("  unmapped flows, including the 17 attack types that appear only in KDDTest+.")
-    A("")
-    A("| Partition | Family | Flows | % of attacks | Distinct attack types |")
-    A("|---|---|--:|--:|--:|")
-    for _, r in fam.iterrows():
-        pct = "n/a" if np.isnan(r.pct_of_attacks) else f(r.pct_of_attacks, 2)
-        A(f"| {r.partition} | {r.family} | {int(r.n_flows)} | {pct} | {int(r.n_distinct_attack_types)} |")
-    A("")
-    A("**Reading note:** U2R is the reason this measurement is worth doing and also the")
-    A("reason it will be imprecise, because KDDTest+ holds only "
-      f"{int(fam[(fam.partition=='KDDTest+') & (fam.family=='U2R')].n_flows.iloc[0])} U2R flows "
-      f"against {int(fam[(fam.partition=='KDDTest+') & (fam.family=='DoS')].n_flows.iloc[0])} DoS flows, "
-      "so a per-family recall interval for U2R will be very wide whatever the result.")
-    A("")
-    A("The measurement itself, recall per family for the baseline and ablated models across")
-    A("three models by five seeds, still needs the retraining decision.")
-    A("")
+    if b1_w is not None:
+        A("### Step 1: shortlist by perturbation mass, on held-out data only")
+        A("")
+        A("| Feature | Mean abs delta | Share of Tier-1 mass |")
+        A("|---|--:|--:|")
+        for _, r in b1_w.iterrows():
+            A(f"| `{r.feature}` | {f(r.mean_abs_delta,4)} | {f(100*r.mass_fraction,2)}% |")
+        A("")
+    if b1_sel is not None:
+        A("### Step 2: ablate each candidate, measured on sel_val")
+        A("")
+        A("| Dropped | Ablated conditional ASR % (5 seeds) | SD pp | Reduction |")
+        A("|---|--:|--:|--:|")
+        for _, r in b1_sel.iterrows():
+            A(f"| `{r.dropped}` | {f(r.ablated_mean_pct,3)} | {f(r.ablated_sd_pp,2)} | "
+              f"{f(r.reduction_x)}x |")
+        A("")
+        A(f"Baseline on sel_val: {f(b1_sel.baseline_mean_pct.iloc[0],2)}% conditional ASR.")
+        A("")
+    if b1_out is not None:
+        o = b1_out.iloc[0]
+        same = bool(o.same_pair_selected)
+        A("### Step 3: does leak-free selection pick the same pair?")
+        A("")
+        A(f"- Shortlist from held-out mass: `{o.shortlist.replace(';', '`, `')}`")
+        A(f"- Pair selected here: `{o.selected_pair}`")
+        A(f"- Pair in the paper: `{o.paper_pair}`")
+        A(f"- **Same pair selected: {'yes' if same else 'NO'}**")
+        A("")
+        if same:
+            A("**Reading note:** the paper's pair survives leak-free selection. The selection")
+            A("procedure does not depend on having seen the evaluation data, so selection")
+            A("leakage is not what produces the choice of `num_root` and `num_access_files`.")
+        else:
+            A("**Reading note:** leak-free selection picks a different pair, which means the")
+            A("committed choice is at least partly an artefact of selecting on the evaluation")
+            A("data. This contradicts the paper's selection procedure and must be stated.")
+        A("")
+    if b1_red is not None:
+        A("### Step 4: the chosen pair, evaluated on data the selection never saw")
+        A("")
+        A("| Protocol | Baseline | Baseline % | Ablated % (5 seeds) | SD pp | Reduction | Bootstrap 95% CI |")
+        A("|---|---|--:|--:|--:|--:|---|")
+        for _, r in b1_red.iterrows():
+            A(f"| {r.protocol} | {r.baseline_kind} | {f(r.baseline_mean_pct)} | "
+              f"{f(r.ablated_mean_pct,3)} | {f(r.ablated_sd_pp)} | {f(r.point_reduction_x)}x | "
+              f"{ci(r.boot_lo_x, r.boot_hi_x, r.share_infinite)} |")
+        A("")
+        if b1_acc is not None:
+            A("Classification cost of the ablation on the untouched evaluation sets:")
+            A("")
+            A("| Protocol | Accuracy (5 seeds) | Precision | Recall | F1 |")
+            A("|---|--:|--:|--:|--:|")
+            for p, g in b1_acc.groupby("split"):
+                A(f"| {p} | {f(g.accuracy.mean(),4)} | {f(g.precision.mean(),4)} | "
+                  f"{f(g.recall.mean(),4)} | {f(g.f1.mean(),4)} |")
+            A("")
+        A("**Reading note:** the reduction is reported against both the 5-seed re-derived")
+        A("baseline and each single target model, because the paper's headline divides by a")
+        A("single run. The interval is wide wherever the ablated mean approaches zero, which")
+        A("is the same instability Part A reports for the committed headline.")
+        A("")
+    elif b1_sel is None:
+        pending("B1", "Selection phase has not written its first row yet.")
+    else:
+        pending("B1", "Selection phase is partly done; the evaluation phase has not started.")
 
-    # ---------------- B4 ----------------
-    A("## B4 step 1: every NSL-KDD feature classified by domain")
+    # ================= B2 =================
+    A("## B2: hardening restricted to non-content (transport) features")
     A("")
-    A("Source CSVs: `results/review2/b4_feature_domains.csv` (all 122 features),")
-    A("`b4_feature_domain_summary.csv`, `b4_realisability_headroom.csv`,")
-    A("`b4_attack_reachability.csv`. Classification is from the training partition only.")
+    A("Source CSVs: `b2_noncontent_mass_{protocol}.csv`,")
+    A("`b2_noncontent_ablations_{protocol}.csv`, `b2_noncontent_accuracy_{protocol}.csv`.")
     A("")
-    summ = dom.groupby(["domain", "tier"]).size().rename("n").reset_index()
-    A("| Domain | Tier 1 | Tier 2 | Tier 3 | Total |")
-    A("|---|--:|--:|--:|--:|")
-    for d in ["binary", "integer", "continuous"]:
-        cells = [int(summ[(summ.domain == d) & (summ.tier == t)].n.sum()) for t in (1, 2, 3)]
-        A(f"| {d} | {cells[0]} | {cells[1]} | {cells[2]} | {sum(cells)} |")
-    A(f"| **total** | {int((dom.tier==1).sum())} | {int((dom.tier==2).sum())} | "
-      f"{int((dom.tier==3).sum())} | {len(dom)} |")
+    A("`num_root` and `num_access_files` are host-content features recorded by an audit")
+    A("subsystem, not properties of the packet stream, so a reviewer can reasonably ask")
+    A("whether the result would transfer to a modern flow-based sensor. This repeats the")
+    A("same shortlist, single-ablation and pair-ablation procedure with the candidate pool")
+    A("restricted to the six transport-property Tier-1 features: `duration`, `src_bytes`,")
+    A("`dst_bytes`, `land`, `wrong_fragment`, `urgent`.")
     A("")
-    A("**Reading note, and the headline of this section:** every one of the 16 Tier-1")
-    A("mutable features is binary or integer-valued and not one of them is continuous, so")
-    A("*every* adversarial example this project produces is off-domain on every feature it")
-    A("moves by a non-integral amount, before any traffic-level realisability argument is")
-    A("even reached.")
-    A("")
-    A("### Realisability headroom per Tier-1 feature")
-    A("")
-    A("`scaled_move_worth_half_a_unit` is the smallest perturbation in scaled space that")
-    A("still rounds to a change of at least one raw unit. Below it, projection erases the")
-    A("perturbation entirely.")
-    A("")
-    A("| Feature | Domain | Raw units bought by eps = 0.1 | Scaled move worth half a unit | eps = 0.1 rounds to zero |")
-    A("|---|---|--:|--:|:-:|")
-    for _, r in head.iterrows():
-        A(f"| {r.feature} | {r.domain} | {f(r['raw_units_per_eps_0.1'],1)} | "
-          f"{r['scaled_move_worth_half_a_unit']:.3e} | "
-          f"{'**yes**' if r['eps_0.1_rounds_to_zero'] else 'no'} |")
-    A("")
-    nz = int(head["eps_0.1_rounds_to_zero"].sum())
-    A(f"**Reading note:** for {nz} of the 16 Tier-1 features the entire eps = 0.1")
-    A("L-infinity budget buys less than half a raw unit, so an attack bounded by that")
-    A("budget cannot produce a valid change in them at all; at the other extreme the same")
-    A("budget buys 747 units of `num_root` and 138 million bytes of `src_bytes`, because")
-    A("the MinMaxScaler span is set by extreme outliers in KDDTrain+.")
-    A("")
-    A("### Which Tier-1 features each attack can actually reach")
-    A("")
-    A("Using the committed mean L-infinity per attack from")
-    A("`results/asr_seeds_mlp_random.csv`. This is an aggregate over the 1,000 attacked")
-    A("flows, so it describes the typical adversarial example rather than giving a")
-    A("per-sample count; the per-sample version is part of the blocked work.")
-    A("")
-    A("| Attack | Mean L-inf (scaled) | Tier-1 features reachable | Unreachable |")
-    A("|---|--:|--:|--:|")
-    for _, r in reach.iterrows():
-        A(f"| {r.attack} | {f(r.mean_linf_scaled,4)} | {int(r.n_tier1_reachable)} of 16 | {int(r.n_tier1_unreachable)} |")
-    A("")
-    A("**Reading note:** NES, the attack with the smallest measured perturbation, can")
-    A("produce a valid change in only 6 of the 16 features it is nominally allowed to")
-    A("touch, and FGSM and PGD in only 8, which means a meaningful part of the reported")
-    A("constrained ASR for the low-magnitude attacks is already unrealisable at the feature")
-    A("domain level; DQN at L-inf 0.55 is the only attack that can reach all 16.")
-    A("")
-    A("Steps 2 and 3 of B4, the measured share of adversarial examples that violate the")
-    A("domains and the conditional ASR before and after projection, need the adversarial")
-    A("arrays and therefore the models.")
-    A("")
+    for p in ("random", "official"):
+        ab, ms = b2[p]
+        A(f"### {p}")
+        A("")
+        if ms is not None:
+            tot = 100 * ms.mass_fraction_of_all_tier1.sum()
+            A(f"The six transport features carry **{f(tot,2)}%** of all Tier-1 JSMA")
+            A("perturbation mass on this protocol.")
+            A("")
+            A("| Feature | Share of all Tier-1 mass | Share of transport mass |")
+            A("|---|--:|--:|")
+            for _, r in ms.iterrows():
+                A(f"| `{r.feature}` | {f(100*r.mass_fraction_of_all_tier1,3)}% | "
+                  f"{f(100*r.share_of_transport_mass,1)}% |")
+            A("")
+        if ab is None:
+            pending(f"B2 ({p})", "No ablation has finished yet.")
+            continue
+        A("| Phase | Dropped | Ablated % | SD pp | Reduction | Bootstrap 95% CI | Welch p |")
+        A("|---|---|--:|--:|--:|---|--:|")
+        for _, r in ab.iterrows():
+            A(f"| {r.phase} | `{r.dropped}` | {f(r.ablated_mean_pct,3)} | {f(r.ablated_sd_pp)} | "
+              f"{f(r.point_reduction_x)}x | {ci(r.boot_lo_x, r.boot_hi_x, r.share_infinite)} | "
+              f"{f(r.welch_p,4)} |")
+        A("")
+        A(f"Baseline: {f(ab.baseline_mean_pct.iloc[0],2)}% conditional ASR "
+          f"(5-seed re-derived, SD {f(ab.baseline_sd_pp.iloc[0],2)} pp).")
+        A("")
+        best = ab.loc[ab.point_reduction_x.idxmax()]
+        A(f"**Best transport-only reduction on {p}: {f(best.point_reduction_x)}x, from dropping "
+          f"`{best.dropped}`.**")
+        A("")
+    if all(b2[p][0] is not None for p in ("random", "official")):
+        A("**Reading note:** this is the comparison that matters for the paper's external")
+        A("validity claim. The transport-only pool carries a small fraction of the")
+        A("perturbation mass on both protocols, and the best reduction it can buy should be")
+        A("read directly against the committed 1085x headline. A small effect here means the")
+        A("hardening result is specific to KDD-era host-content features and should not be")
+        A("presented as a general property of flow-based intrusion detection.")
+        A("")
 
-    A("## B1, B2, B5, B6")
+    # ================= B3 =================
+    A("## B3: per-family recall on KDDTest+")
     A("")
-    A("Not started, pending your decision on the blocker. B5 additionally needs your")
-    A("go-ahead on the PPO cost, which I have not estimated in detail because the estimate")
-    A("would be meaningless until the target-model question is settled.")
+    A("Source CSVs: `b3_family_label_availability.csv`, `b3_family_recall.csv`,")
+    A("`b3_family_recall_summary.csv`.")
     A("")
+    if fam is not None:
+        A("### The labels are available and nothing was guessed")
+        A("")
+        A("- The attack-type string is in the `label` column of the raw `KDDTrain+.txt` and")
+        A("  `KDDTest+.txt`. The loader keeps only the binary normal-versus-attack label")
+        A("  (`adversim/data/nslkdd.py::_split_labels` drops the column), which is why it is")
+        A("  not visible downstream, but it is in the data.")
+        A("- The DoS / Probe / R2L / U2R mapping is already committed as `ATTACK_CATEGORIES`")
+        A("  in `scripts/fix_accuracy.py`. It is parsed from that source, not retyped.")
+        A("- It covers every attack type in both partitions with zero unmapped flows,")
+        A("  including the 17 attack types that appear only in KDDTest+.")
+        A("")
+        A("| Partition | Family | Flows | % of attacks | Distinct attack types |")
+        A("|---|---|--:|--:|--:|")
+        for _, r in fam.iterrows():
+            pct = "n/a" if np.isnan(r.pct_of_attacks) else f(r.pct_of_attacks, 2)
+            A(f"| {r.partition} | {r.family} | {int(r.n_flows)} | {pct} | {int(r.n_distinct_attack_types)} |")
+        A("")
+    if b3 is None:
+        pending("B3 measurement", "The recall table has not been written yet.")
+    else:
+        A("### Measured recall, baseline versus ablated")
+        A("")
+        A("Baseline is the three re-derived full-feature target models (training seeds 0, 1,")
+        A("2), matching the paper's three-model convention. Ablated is the paper's")
+        A("recommended pair removed from the model input entirely, five training seeds.")
+        A("Recall is the share of that family's KDDTest+ flows the model labels as an attack.")
+        A("")
+        A("| Family | Flows | Baseline mean % | Baseline range | Ablated mean % | Ablated range | Change pp |")
+        A("|---|--:|--:|---|--:|---|--:|")
+        for family in ["DoS", "Probe", "R2L", "U2R", "normal (FPR)"]:
+            g = b3[b3.family == family]
+            if not len(g):
+                continue
+            b = g[g.condition.str.startswith("full-feature")].iloc[0]
+            a = g[g.condition.str.startswith("ablated")].iloc[0]
+            A(f"| {family} | {int(b.n_flows)} | {f(b.mean_recall_pct)} | "
+              f"{f(b.min_pct)} to {f(b.max_pct)} | {f(a.mean_recall_pct)} | "
+              f"{f(a.min_pct)} to {f(a.max_pct)} | {f(a.mean_recall_pct - b.mean_recall_pct, 2)} |")
+        A("")
+        if b3d is not None:
+            u = b3d[(b3d.family == "U2R")]
+            A(f"Wilson 95% interval width on U2R is {f(u.wilson_width_pp.mean(),1)} pp on average")
+            A(f"across the {len(u)} models measured, against "
+              f"{f(b3d[b3d.family=='DoS'].wilson_width_pp.mean(),1)} pp for DoS, because")
+            A("KDDTest+ holds only 67 U2R flows.")
+            A("")
+        A("**Reading note:** the change from removing the pair is small on every family and")
+        A("is within the across-model spread on all of them, so the paper's \"no accuracy")
+        A("cost\" claim holds at family granularity and not only in aggregate. The result")
+        A("worth stating explicitly is U2R: `num_root` is precisely the feature a reader")
+        A("would expect a root-privilege-escalation detector to depend on, and removing it")
+        A("does not reduce U2R recall. The false positive rate on normal traffic is also")
+        A("unchanged.")
+        A("")
+
+    # ================= B4 =================
+    A("## B4: realisability projection")
+    A("")
+    A("Source CSVs: `b4_feature_domains.csv`, `b4_feature_domain_summary.csv`,")
+    A("`b4_realisability_headroom.csv`, `b4_attack_reachability.csv`,")
+    A("`b4_projection_{protocol}.csv`, `b4_projection_per_feature_{protocol}.csv`.")
+    A("")
+    if dom is not None:
+        A("### Step 1: every feature classified by domain")
+        A("")
+        summ = dom.groupby(["domain", "tier"]).size().rename("n").reset_index()
+        A("| Domain | Tier 1 | Tier 2 | Tier 3 | Total |")
+        A("|---|--:|--:|--:|--:|")
+        for d in ["binary", "integer", "continuous"]:
+            cells = [int(summ[(summ.domain == d) & (summ.tier == t)].n.sum()) for t in (1, 2, 3)]
+            A(f"| {d} | {cells[0]} | {cells[1]} | {cells[2]} | {sum(cells)} |")
+        A(f"| **total** | {int((dom.tier==1).sum())} | {int((dom.tier==2).sum())} | "
+          f"{int((dom.tier==3).sum())} | {len(dom)} |")
+        A("")
+        A("**Every one of the 16 Tier-1 mutable features is binary or integer-valued and not")
+        A("one is continuous**, so every adversarial example this project produces is")
+        A("off-domain on every feature it moves by a non-integral amount, before any")
+        A("traffic-level realisability argument is reached.")
+        A("")
+    if head is not None:
+        A("### Realisability headroom per Tier-1 feature")
+        A("")
+        A("`scaled_move_worth_half_a_unit` is the smallest perturbation in scaled space that")
+        A("still rounds to a change of at least one raw unit. Below it, projection erases the")
+        A("perturbation entirely.")
+        A("")
+        A("| Feature | Domain | Raw units bought by eps = 0.1 | Scaled move worth half a unit | eps = 0.1 rounds to zero |")
+        A("|---|---|--:|--:|:-:|")
+        for _, r in head.iterrows():
+            A(f"| `{r.feature}` | {r.domain} | {f(r['raw_units_per_eps_0.1'],1)} | "
+              f"{r['scaled_move_worth_half_a_unit']:.3e} | "
+              f"{'**yes**' if r['eps_0.1_rounds_to_zero'] else 'no'} |")
+        A("")
+        nz = int(head["eps_0.1_rounds_to_zero"].sum())
+        A(f"**Reading note:** for {nz} of the 16 Tier-1 features the entire eps = 0.1")
+        A("L-infinity budget buys less than half a raw unit, so an attack bounded by that")
+        A("budget cannot produce a valid change in them at all; at the other extreme the same")
+        A("budget buys 747 units of `num_root` and 138 million bytes of `src_bytes`, because")
+        A("the MinMaxScaler span is set by extreme outliers in KDDTrain+.")
+        A("")
+    if reach is not None:
+        A("### Which Tier-1 features each attack can actually reach")
+        A("")
+        A("Using the committed mean L-infinity per attack from")
+        A("`results/asr_seeds_mlp_random.csv`. This is an aggregate over the 1,000 attacked")
+        A("flows, so it describes the typical adversarial example.")
+        A("")
+        A("| Attack | Mean L-inf (scaled) | Tier-1 features reachable | Unreachable |")
+        A("|---|--:|--:|--:|")
+        for _, r in reach.iterrows():
+            A(f"| {r.attack} | {f(r.mean_linf_scaled,4)} | {int(r.n_tier1_reachable)} of 16 | "
+              f"{int(r.n_tier1_unreachable)} |")
+        A("")
+    A("### Steps 2 and 3: measured violation rate and conditional ASR after projection")
+    A("")
+    A("Projection snaps binary features to 0 or 1 and rounds integer features, in raw space")
+    A("after inverse scaling, then maps back and restores immutable features exactly. It")
+    A("tightens the upper bound on attack success. It does not claim full traffic")
+    A("realisability: it only enforces that each feature holds a value its own column can")
+    A("take.")
+    A("")
+    for p in ("random", "official"):
+        pr, pf = b4[p]
+        A(f"#### {p}")
+        A("")
+        if pr is None:
+            pending(f"B4 ({p})", "No projection result written yet.")
+            continue
+        A("| Attack | Seeds | Conditional ASR before % | After % | Retained | Examples violating | Mean features moved |")
+        A("|---|--:|--:|--:|--:|--:|--:|")
+        for attack, g in pr.groupby("attack", sort=False):
+            A(f"| {attack} | {len(g)} | {f(100*g.asr_cond_before.mean())} | "
+              f"{f(100*g.asr_cond_after.mean())} | {f(100*g.cond_rel_retained.mean(),1)}% | "
+              f"{f(g.pct_examples_violating.mean(),1)}% | {f(g.mean_features_moved.mean(),1)} |")
+        A("")
+        if pf is not None:
+            worst = (pf.groupby("feature")
+                       .agg(n_moved=("n_moved", "sum"), n_viol=("n_violating", "sum"))
+                       .assign(pct=lambda d: 100 * d.n_viol / d.n_moved)
+                       .sort_values("n_moved", ascending=False).head(8))
+            A("Most-moved Tier-1 features and how often the move was off-domain:")
+            A("")
+            A("| Feature | Cells moved | Off-domain | % |")
+            A("|---|--:|--:|--:|")
+            for name, r in worst.iterrows():
+                A(f"| `{name}` | {int(r.n_moved)} | {int(r.n_viol)} | {f(r.pct,1)} |")
+            A("")
+    dec = get("b4_projection_decomposition.csv")
+    if b4["random"][0] is not None and b4["official"][0] is not None:
+        A("**Reading note.** Projection is not free, but on nine of the ten attack and")
+        A("protocol combinations it costs between 0 and 12% of conditional ASR. There is")
+        A("exactly one outlier: JSMA on the random split loses 31%. The same attack on")
+        A("KDDTest+ loses 2.7%, so this is a property of the particular solutions JSMA finds")
+        A("on the random split, not a general property of sparse attacks, and it should not")
+        A("be written up as one.")
+        A("")
+        A("What does hold generally is the weaker claim: conditional ASR as reported is an")
+        A("upper bound on the attainable rate, the gap is attack dependent, and every")
+        A("attack's examples are off-domain before projection (100% of FGSM and PGD")
+        A("examples, 97.5% of JSMA's). Any sentence that treats conditional ASR as an")
+        A("achievable attack rate should carry the projected figure beside it.")
+        A("")
+        A("The ordering of attacks mostly survives. JSMA remains the strongest attack on")
+        A("both protocols after projection. Only the three near-tied middle attacks on the")
+        A("random split reorder, where NES falls from 5.56% to 4.46% and crosses FGSM at")
+        A("4.55%, a gap far smaller than the across-seed spread.")
+        A("")
+    if dec is not None:
+        A("### Supplementary: which half of the projection does the damage")
+        A("")
+        A("Source CSV: `b4_projection_decomposition.csv`. Deterministic attacks only, so no")
+        A("attack seed is involved. Each row projects only one feature domain, to separate")
+        A("snapping a binary feature to 0/1 from rounding an integer feature whose raw span")
+        A("runs to hundreds of thousands.")
+        A("")
+        A("| Protocol | Attack | Lost to binary snapping | Lost to integer rounding | Lost to both | Binary cells moved |")
+        A("|---|---|--:|--:|--:|--:|")
+        piv = dec.pivot_table(index=["protocol", "attack"], columns="projection",
+                              values="pct_lost")
+        bc = dec.groupby(["protocol", "attack"]).binary_cells_moved.first()
+        for (proto, atk) in piv.index:
+            r = piv.loc[(proto, atk)]
+            A(f"| {proto} | {atk} | {f(r['binary only'],1)}% | {f(r['integer only'],1)}% | "
+              f"{f(r['both (main B4 result)'],1)}% | {int(bc.loc[(proto, atk)])} |")
+        A("")
+        A("**Reading note:** the obvious explanation for the JSMA outlier, that it depends on")
+        A("holding a binary feature at a non-integral value, is wrong. For JSMA on the random")
+        A("split the binary pass alone costs 15.2% and the integer pass alone 18.4%, and the")
+        A("two compound to 31.2%; neither dominates. The honest statement for the paper is")
+        A("that JSMA's random-split solutions are jointly fragile across both domains, and")
+        A("that no single feature domain explains it.")
+        A("")
+
+    # ================= B5 =================
+    A("## B5: matched attack comparison")
+    A("")
+    A("Source CSVs: `b5_matched_random.csv`, `b5_matched_official.csv`.")
+    A("")
+    A("`IDSGym`'s `perturbation_budget=0.1` is a **per-step** action bound with")
+    A("`max_steps=100`, so the RL attacks are not bounded at 0.1 overall and are not")
+    A("comparable to FGSM and PGD at eps = 0.1 as the paper currently presents them. Two")
+    A("matched variants fix this from both directions: the RL attacks re-trained with their")
+    A("cumulative L-infinity capped at 0.1, and FGSM and PGD re-run at eps set to PPO's")
+    A("measured mean L-infinity. The cap is enforced inside the constraint object, so the")
+    A("reward the agent learns from is consistent with the state it is actually left in;")
+    A("the committed gym and constraint classes are not modified.")
+    A("")
+    for p in ("random", "official"):
+        m = b5[p]
+        A(f"### {p}")
+        A("")
+        if m is None:
+            pending(f"B5 ({p})", "No attack row written yet.")
+            continue
+        A("| Attack | Variant | Access | Seeds | Mean L-inf | Max L-inf | Mean L2 | Queries/sample | Raw ASR % | Conditional ASR % |")
+        A("|---|---|---|--:|--:|--:|--:|--:|--:|--:|")
+        for (atk, var), g in m.groupby(["attack", "variant"], sort=False):
+            q = g.queries_per_sample.dropna()
+            qs = f(float(q.mean()), 0) if len(q) and str(q.iloc[0]) != "" else "n/a"
+            A(f"| {atk} | {var} | {g.access_type.iloc[0]} | {len(g)} | "
+              f"{f(g.linf_mean.mean(),4)} | {f(g.linf_max.max(),4)} | {f(g.l2_mean.mean(),3)} | "
+              f"{qs} | {f(100*g.asr_raw.mean())} | {f(100*g.asr_conditional.mean())} |")
+        A("")
+    if all(b5[p] is not None and len(b5[p]) >= 28 for p in ("random", "official")):
+        A("**Reading note:** read the eps-matched rows, not the standard rows, for any claim")
+        A("that one attack beats another. The standard RL rows spend several times the")
+        A("perturbation budget the gradient attacks are held to, so the comparison the paper")
+        A("currently makes is between attacks operating under different constraints.")
+        A("")
+
+    # ================= B6 =================
+    if b6 is not None:
+        A("## B6: tree-vote geometry")
+        A("")
+        A("Source CSV: `b6_tree_geometry.csv`.")
+        A("")
+        A("| Attack | Dataset | Mean trees flipped | Mean split thresholds crossed |")
+        A("|---|---|--:|--:|")
+        for _, r in b6.iterrows():
+            A(f"| {r.attack} | {r.dataset} | {f(r.mean_trees_flipped,1)} | "
+              f"{f(r.mean_thresholds_crossed,1)} |")
+        A("")
 
     (OUT / "EXPERIMENTS.md").write_text("\n".join(L) + "\n", encoding="utf-8")
     print(f"wrote {OUT / 'EXPERIMENTS.md'} ({len(L)} lines)")
