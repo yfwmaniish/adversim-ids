@@ -1,0 +1,83 @@
+index,feature,tier,in_loader_mutable_mask,justification
+0,Destination Port,3,False,"paper-2 Tier 3: not in Tier 1 or Tier 2. Backward-direction, bidirectional-aggregate, Active/Idle timing or structural quantity, not set by the attacker alone"
+1,Flow Duration,1,True,existing Tier 1 mutable feature (adversim.data.cicids2017.MUTABLE_RAW_FEATURES)
+2,Total Fwd Packets,1,True,existing Tier 1 mutable feature (adversim.data.cicids2017.MUTABLE_RAW_FEATURES)
+3,Total Backward Packets,1,True,existing Tier 1 mutable feature (adversim.data.cicids2017.MUTABLE_RAW_FEATURES)
+4,Total Length of Fwd Packets,1,True,existing Tier 1 mutable feature (adversim.data.cicids2017.MUTABLE_RAW_FEATURES)
+5,Total Length of Bwd Packets,1,True,existing Tier 1 mutable feature (adversim.data.cicids2017.MUTABLE_RAW_FEATURES)
+6,Fwd Packet Length Max,1,True,existing Tier 1 mutable feature (adversim.data.cicids2017.MUTABLE_RAW_FEATURES)
+7,Fwd Packet Length Min,1,True,existing Tier 1 mutable feature (adversim.data.cicids2017.MUTABLE_RAW_FEATURES)
+8,Fwd Packet Length Mean,1,True,existing Tier 1 mutable feature (adversim.data.cicids2017.MUTABLE_RAW_FEATURES)
+9,Fwd Packet Length Std,1,True,existing Tier 1 mutable feature (adversim.data.cicids2017.MUTABLE_RAW_FEATURES)
+10,Bwd Packet Length Max,1,True,existing Tier 1 mutable feature (adversim.data.cicids2017.MUTABLE_RAW_FEATURES)
+11,Bwd Packet Length Min,1,True,existing Tier 1 mutable feature (adversim.data.cicids2017.MUTABLE_RAW_FEATURES)
+12,Bwd Packet Length Mean,1,True,existing Tier 1 mutable feature (adversim.data.cicids2017.MUTABLE_RAW_FEATURES)
+13,Bwd Packet Length Std,1,True,existing Tier 1 mutable feature (adversim.data.cicids2017.MUTABLE_RAW_FEATURES)
+14,Flow Bytes/s,1,True,existing Tier 1 mutable feature (adversim.data.cicids2017.MUTABLE_RAW_FEATURES)
+15,Flow Packets/s,1,True,existing Tier 1 mutable feature (adversim.data.cicids2017.MUTABLE_RAW_FEATURES)
+16,Flow IAT Mean,1,True,existing Tier 1 mutable feature (adversim.data.cicids2017.MUTABLE_RAW_FEATURES)
+17,Flow IAT Std,1,True,existing Tier 1 mutable feature (adversim.data.cicids2017.MUTABLE_RAW_FEATURES)
+18,Flow IAT Max,1,True,existing Tier 1 mutable feature (adversim.data.cicids2017.MUTABLE_RAW_FEATURES)
+19,Flow IAT Min,1,True,existing Tier 1 mutable feature (adversim.data.cicids2017.MUTABLE_RAW_FEATURES)
+20,Fwd IAT Total,1,True,existing Tier 1 mutable feature (adversim.data.cicids2017.MUTABLE_RAW_FEATURES)
+21,Fwd IAT Mean,1,True,existing Tier 1 mutable feature (adversim.data.cicids2017.MUTABLE_RAW_FEATURES)
+22,Fwd IAT Std,1,True,existing Tier 1 mutable feature (adversim.data.cicids2017.MUTABLE_RAW_FEATURES)
+23,Fwd IAT Max,2,False,"paper-2 Tier 2: forward-direction or subflow quantity driven by the attacker's own sending behaviour, one step removed from a directly settable per-packet value"
+24,Fwd IAT Min,2,False,"paper-2 Tier 2: forward-direction or subflow quantity driven by the attacker's own sending behaviour, one step removed from a directly settable per-packet value"
+25,Bwd IAT Total,3,False,"paper-2 Tier 3: not in Tier 1 or Tier 2. Backward-direction, bidirectional-aggregate, Active/Idle timing or structural quantity, not set by the attacker alone"
+26,Bwd IAT Mean,3,False,"paper-2 Tier 3: not in Tier 1 or Tier 2. Backward-direction, bidirectional-aggregate, Active/Idle timing or structural quantity, not set by the attacker alone"
+27,Bwd IAT Std,3,False,"paper-2 Tier 3: not in Tier 1 or Tier 2. Backward-direction, bidirectional-aggregate, Active/Idle timing or structural quantity, not set by the attacker alone"
+28,Bwd IAT Max,3,False,"paper-2 Tier 3: not in Tier 1 or Tier 2. Backward-direction, bidirectional-aggregate, Active/Idle timing or structural quantity, not set by the attacker alone"
+29,Bwd IAT Min,3,False,"paper-2 Tier 3: not in Tier 1 or Tier 2. Backward-direction, bidirectional-aggregate, Active/Idle timing or structural quantity, not set by the attacker alone"
+30,Fwd PSH Flags,2,False,"paper-2 Tier 2: forward-direction or subflow quantity driven by the attacker's own sending behaviour, one step removed from a directly settable per-packet value"
+31,Bwd PSH Flags,3,False,"paper-2 Tier 3: not in Tier 1 or Tier 2. Backward-direction, bidirectional-aggregate, Active/Idle timing or structural quantity, not set by the attacker alone"
+32,Fwd URG Flags,2,False,"paper-2 Tier 2: forward-direction or subflow quantity driven by the attacker's own sending behaviour, one step removed from a directly settable per-packet value"
+33,Bwd URG Flags,3,False,"paper-2 Tier 3: not in Tier 1 or Tier 2. Backward-direction, bidirectional-aggregate, Active/Idle timing or structural quantity, not set by the attacker alone"
+34,Fwd RST Flags,2,False,"paper-2 Tier 2: forward-direction or subflow quantity driven by the attacker's own sending behaviour, one step removed from a directly settable per-packet value"
+35,Bwd RST Flags,3,False,"paper-2 Tier 3: not in Tier 1 or Tier 2. Backward-direction, bidirectional-aggregate, Active/Idle timing or structural quantity, not set by the attacker alone"
+36,Fwd Header Length,2,False,"paper-2 Tier 2: forward-direction or subflow quantity driven by the attacker's own sending behaviour, one step removed from a directly settable per-packet value"
+37,Bwd Header Length,3,False,"paper-2 Tier 3: not in Tier 1 or Tier 2. Backward-direction, bidirectional-aggregate, Active/Idle timing or structural quantity, not set by the attacker alone"
+38,Fwd Packets/s,2,False,"paper-2 Tier 2: forward-direction or subflow quantity driven by the attacker's own sending behaviour, one step removed from a directly settable per-packet value"
+39,Bwd Packets/s,3,False,"paper-2 Tier 3: not in Tier 1 or Tier 2. Backward-direction, bidirectional-aggregate, Active/Idle timing or structural quantity, not set by the attacker alone"
+40,Min Packet Length,3,False,"paper-2 Tier 3: not in Tier 1 or Tier 2. Backward-direction, bidirectional-aggregate, Active/Idle timing or structural quantity, not set by the attacker alone"
+41,Max Packet Length,3,False,"paper-2 Tier 3: not in Tier 1 or Tier 2. Backward-direction, bidirectional-aggregate, Active/Idle timing or structural quantity, not set by the attacker alone"
+42,Packet Length Mean,3,False,"paper-2 Tier 3: not in Tier 1 or Tier 2. Backward-direction, bidirectional-aggregate, Active/Idle timing or structural quantity, not set by the attacker alone"
+43,Packet Length Std,3,False,"paper-2 Tier 3: not in Tier 1 or Tier 2. Backward-direction, bidirectional-aggregate, Active/Idle timing or structural quantity, not set by the attacker alone"
+44,Packet Length Variance,3,False,"paper-2 Tier 3: not in Tier 1 or Tier 2. Backward-direction, bidirectional-aggregate, Active/Idle timing or structural quantity, not set by the attacker alone"
+45,FIN Flag Count,3,False,"paper-2 Tier 3: not in Tier 1 or Tier 2. Backward-direction, bidirectional-aggregate, Active/Idle timing or structural quantity, not set by the attacker alone"
+46,SYN Flag Count,3,False,"paper-2 Tier 3: not in Tier 1 or Tier 2. Backward-direction, bidirectional-aggregate, Active/Idle timing or structural quantity, not set by the attacker alone"
+47,RST Flag Count,3,False,"paper-2 Tier 3: not in Tier 1 or Tier 2. Backward-direction, bidirectional-aggregate, Active/Idle timing or structural quantity, not set by the attacker alone"
+48,PSH Flag Count,3,False,"paper-2 Tier 3: not in Tier 1 or Tier 2. Backward-direction, bidirectional-aggregate, Active/Idle timing or structural quantity, not set by the attacker alone"
+49,ACK Flag Count,3,False,"paper-2 Tier 3: not in Tier 1 or Tier 2. Backward-direction, bidirectional-aggregate, Active/Idle timing or structural quantity, not set by the attacker alone"
+50,URG Flag Count,3,False,"paper-2 Tier 3: not in Tier 1 or Tier 2. Backward-direction, bidirectional-aggregate, Active/Idle timing or structural quantity, not set by the attacker alone"
+51,CWE Flag Count,3,False,"paper-2 Tier 3: not in Tier 1 or Tier 2. Backward-direction, bidirectional-aggregate, Active/Idle timing or structural quantity, not set by the attacker alone"
+52,ECE Flag Count,3,False,"paper-2 Tier 3: not in Tier 1 or Tier 2. Backward-direction, bidirectional-aggregate, Active/Idle timing or structural quantity, not set by the attacker alone"
+53,Down/Up Ratio,3,False,"paper-2 Tier 3: not in Tier 1 or Tier 2. Backward-direction, bidirectional-aggregate, Active/Idle timing or structural quantity, not set by the attacker alone"
+54,Average Packet Size,3,False,"paper-2 Tier 3: not in Tier 1 or Tier 2. Backward-direction, bidirectional-aggregate, Active/Idle timing or structural quantity, not set by the attacker alone"
+55,Avg Fwd Segment Size,2,False,"paper-2 Tier 2: forward-direction or subflow quantity driven by the attacker's own sending behaviour, one step removed from a directly settable per-packet value"
+56,Avg Bwd Segment Size,3,False,"paper-2 Tier 3: not in Tier 1 or Tier 2. Backward-direction, bidirectional-aggregate, Active/Idle timing or structural quantity, not set by the attacker alone"
+57,Fwd Avg Bytes/Bulk,2,False,"paper-2 Tier 2: forward-direction or subflow quantity driven by the attacker's own sending behaviour, one step removed from a directly settable per-packet value"
+58,Fwd Avg Packets/Bulk,2,False,"paper-2 Tier 2: forward-direction or subflow quantity driven by the attacker's own sending behaviour, one step removed from a directly settable per-packet value"
+59,Fwd Avg Bulk Rate,2,False,"paper-2 Tier 2: forward-direction or subflow quantity driven by the attacker's own sending behaviour, one step removed from a directly settable per-packet value"
+60,Bwd Avg Bytes/Bulk,3,False,"paper-2 Tier 3: not in Tier 1 or Tier 2. Backward-direction, bidirectional-aggregate, Active/Idle timing or structural quantity, not set by the attacker alone"
+61,Bwd Avg Packets/Bulk,3,False,"paper-2 Tier 3: not in Tier 1 or Tier 2. Backward-direction, bidirectional-aggregate, Active/Idle timing or structural quantity, not set by the attacker alone"
+62,Bwd Avg Bulk Rate,3,False,"paper-2 Tier 3: not in Tier 1 or Tier 2. Backward-direction, bidirectional-aggregate, Active/Idle timing or structural quantity, not set by the attacker alone"
+63,Subflow Fwd Packets,2,False,"paper-2 Tier 2: forward-direction or subflow quantity driven by the attacker's own sending behaviour, one step removed from a directly settable per-packet value"
+64,Subflow Fwd Bytes,2,False,"paper-2 Tier 2: forward-direction or subflow quantity driven by the attacker's own sending behaviour, one step removed from a directly settable per-packet value"
+65,Subflow Bwd Packets,3,False,"paper-2 Tier 3: not in Tier 1 or Tier 2. Backward-direction, bidirectional-aggregate, Active/Idle timing or structural quantity, not set by the attacker alone"
+66,Subflow Bwd Bytes,3,False,"paper-2 Tier 3: not in Tier 1 or Tier 2. Backward-direction, bidirectional-aggregate, Active/Idle timing or structural quantity, not set by the attacker alone"
+67,Init_Win_bytes_forward,2,False,"paper-2 Tier 2: forward-direction or subflow quantity driven by the attacker's own sending behaviour, one step removed from a directly settable per-packet value"
+68,Init_Win_bytes_backward,3,False,"paper-2 Tier 3: not in Tier 1 or Tier 2. Backward-direction, bidirectional-aggregate, Active/Idle timing or structural quantity, not set by the attacker alone"
+69,act_data_pkt_fwd,2,False,"paper-2 Tier 2: forward-direction or subflow quantity driven by the attacker's own sending behaviour, one step removed from a directly settable per-packet value"
+70,min_seg_size_forward,2,False,"paper-2 Tier 2: forward-direction or subflow quantity driven by the attacker's own sending behaviour, one step removed from a directly settable per-packet value"
+71,Active Mean,3,False,"paper-2 Tier 3: not in Tier 1 or Tier 2. Backward-direction, bidirectional-aggregate, Active/Idle timing or structural quantity, not set by the attacker alone"
+72,Active Std,3,False,"paper-2 Tier 3: not in Tier 1 or Tier 2. Backward-direction, bidirectional-aggregate, Active/Idle timing or structural quantity, not set by the attacker alone"
+73,Active Max,3,False,"paper-2 Tier 3: not in Tier 1 or Tier 2. Backward-direction, bidirectional-aggregate, Active/Idle timing or structural quantity, not set by the attacker alone"
+74,Active Min,3,False,"paper-2 Tier 3: not in Tier 1 or Tier 2. Backward-direction, bidirectional-aggregate, Active/Idle timing or structural quantity, not set by the attacker alone"
+75,Idle Mean,3,False,"paper-2 Tier 3: not in Tier 1 or Tier 2. Backward-direction, bidirectional-aggregate, Active/Idle timing or structural quantity, not set by the attacker alone"
+76,Idle Std,3,False,"paper-2 Tier 3: not in Tier 1 or Tier 2. Backward-direction, bidirectional-aggregate, Active/Idle timing or structural quantity, not set by the attacker alone"
+77,Idle Max,3,False,"paper-2 Tier 3: not in Tier 1 or Tier 2. Backward-direction, bidirectional-aggregate, Active/Idle timing or structural quantity, not set by the attacker alone"
+78,Idle Min,3,False,"paper-2 Tier 3: not in Tier 1 or Tier 2. Backward-direction, bidirectional-aggregate, Active/Idle timing or structural quantity, not set by the attacker alone"
+79,ICMP Code,3,False,"paper-2 Tier 3: not in Tier 1 or Tier 2. Backward-direction, bidirectional-aggregate, Active/Idle timing or structural quantity, not set by the attacker alone"
+80,ICMP Type,3,False,"paper-2 Tier 3: not in Tier 1 or Tier 2. Backward-direction, bidirectional-aggregate, Active/Idle timing or structural quantity, not set by the attacker alone"
+81,Total TCP Flow Time,3,False,"paper-2 Tier 3: not in Tier 1 or Tier 2. Backward-direction, bidirectional-aggregate, Active/Idle timing or structural quantity, not set by the attacker alone"

@@ -1,0 +1,7 @@
+file,bytes,sha256,source_url
+CICIDS2017_improved.zip,343549013,97fdb91d339e2d8cf5627f981b831e5e7e400b981c58181c451a38fd03c48883,https://intrusion-detection.distrinet-research.be/CNS2022/Datasets/CICIDS2017_improved.zip
+cicids2017_improved/friday.csv,285188226,ebd499e6f23bd59f9cb81bec28178491b02b925fa5640a24215c9437d79482d0,https://intrusion-detection.distrinet-research.be/CNS2022/Datasets/CICIDS2017_improved.zip
+cicids2017_improved/monday.csv,207875155,51fe5dc962626efb4ae70dce0303072fb780da0932822b651202ee9c2fbc1aff,https://intrusion-detection.distrinet-research.be/CNS2022/Datasets/CICIDS2017_improved.zip
+cicids2017_improved/thursday.csv,189519159,78a4d11eaf473d099e30e71ddb01e0f38218e844c0a9cdd36602145d674af482,https://intrusion-detection.distrinet-research.be/CNS2022/Datasets/CICIDS2017_improved.zip
+cicids2017_improved/tuesday.csv,178397720,e2a0a5b631dfc6b455cc9f9a88b944110637d70a7f74171473925f76f38b6b0c,https://intrusion-detection.distrinet-research.be/CNS2022/Datasets/CICIDS2017_improved.zip
+cicids2017_improved/wednesday.csv,291290505,bf46c5f3c792e8817381f724511229569606918eaf07ac986d7a2592b6341bc2,https://intrusion-detection.distrinet-research.be/CNS2022/Datasets/CICIDS2017_improved.zip
