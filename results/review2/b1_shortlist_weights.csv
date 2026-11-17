@@ -1,0 +1,17 @@
+phase,partition,model_seed,baseline_cond_asr,baseline_raw_asr,n_detected_pre_attack,feature,mean_abs_delta,mass_fraction
+shortlist,sel_val,0,0.567703109327984,0.566,997,num_root,0.4189,0.50312
+shortlist,sel_val,0,0.567703109327984,0.566,997,num_access_files,0.4127,0.49568
+shortlist,sel_val,0,0.567703109327984,0.566,997,su_attempted,0.0005,0.0006
+shortlist,sel_val,0,0.567703109327984,0.566,997,hot,0.0002,0.00024
+shortlist,sel_val,0,0.567703109327984,0.566,997,duration,0.0001,0.00012
+shortlist,sel_val,0,0.567703109327984,0.566,997,src_bytes,0.0001,0.00012
+shortlist,sel_val,0,0.567703109327984,0.566,997,num_compromised,0.0001,0.00012
+shortlist,sel_val,0,0.567703109327984,0.566,997,num_file_creations,0.0,0.0
+shortlist,sel_val,0,0.567703109327984,0.566,997,logged_in,0.0,0.0
+shortlist,sel_val,0,0.567703109327984,0.566,997,root_shell,0.0,0.0
+shortlist,sel_val,0,0.567703109327984,0.566,997,num_shells,0.0,0.0
+shortlist,sel_val,0,0.567703109327984,0.566,997,num_failed_logins,0.0,0.0
+shortlist,sel_val,0,0.567703109327984,0.566,997,wrong_fragment,0.0,0.0
+shortlist,sel_val,0,0.567703109327984,0.566,997,urgent,0.0,0.0
+shortlist,sel_val,0,0.567703109327984,0.566,997,dst_bytes,0.0,0.0
+shortlist,sel_val,0,0.567703109327984,0.566,997,land,0.0,0.0
