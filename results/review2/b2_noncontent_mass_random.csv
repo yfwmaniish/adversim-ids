@@ -1,0 +1,7 @@
+protocol,feature,mass_fraction_of_all_tier1,mean_abs_delta,share_of_transport_mass
+random,duration,0.0132,0.012,0.9375
+random,dst_bytes,0.00044,0.0004,0.03125
+random,land,0.00022,0.0002,0.015625
+random,src_bytes,0.00011,0.0001,0.0078125
+random,wrong_fragment,0.00011,0.0001,0.0078125
+random,urgent,0.0,0.0,0.0

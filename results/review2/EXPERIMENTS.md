@@ -14,9 +14,9 @@ should be pasted into the paper as though it replaces one.
 
 | Task | Status |
 |---|---|
-| B1 held-out selection split | partial, still running |
-| B2 non-content hardening, random | partial, still running |
-| B2 non-content hardening, KDDTest+ | partial, still running |
+| B1 held-out selection split | **complete** |
+| B2 non-content hardening, random | **complete** |
+| B2 non-content hardening, KDDTest+ | **complete** |
 | B3 per-family recall | **complete** |
 | B4 projection, random | **complete** |
 | B4 projection, KDDTest+ | **complete** |
@@ -120,10 +120,74 @@ neither of which the selection ever saw.
 | `num_root` | 0.803 | 0.35 | 53.64x |
 | `num_access_files` | 11.406 | 2.86 | 3.78x |
 | `su_attempted` | 69.875 | 15.23 | 0.62x |
+| `num_root+num_access_files` | 0.000 | 0.00 | infx |
+| `num_root+su_attempted` | 0.743 | 0.42 | 57.99x |
+| `num_access_files+su_attempted` | 13.574 | 5.96 | 3.17x |
 
 Baseline on sel_val: 43.09% conditional ASR.
 
-> **B1 is still running.** Selection phase is partly done; the evaluation phase has not started.
+### Step 3: does leak-free selection pick the same pair?
+
+- Shortlist from held-out mass: `num_root`, `num_access_files`, `su_attempted`
+- Pair selected here: `num_root+num_access_files`
+- Pair in the paper: `num_root+num_access_files`
+- **Same pair selected: yes**
+
+**Reading note:** the paper's pair survives leak-free selection. The selection
+procedure does not depend on having seen the evaluation data, so selection
+leakage is not what produces the choice of `num_root` and `num_access_files`.
+
+### Step 4: the chosen pair, evaluated on data the selection never saw
+
+| Protocol | Baseline | Baseline % | Ablated % (5 seeds) | SD pp | Reduction | Bootstrap 95% CI |
+|---|---|--:|--:|--:|--:|---|
+| random | 5-seed re-derived | 22.16 | 0.121 | 0.13 | 183.67x | [89.56x, 828.00x] (0.9% of resamples infinite) |
+| random | target model 0 (single run) | 25.86 | 0.121 | 0.13 | 214.30x | [116.78x, 1287.76x] (1.0% of resamples infinite) |
+| random | target model 1 (single run) | 31.12 | 0.121 | 0.13 | 257.94x | [140.56x, 775.00x] (1.0% of resamples infinite) |
+| random | target model 2 (single run) | 24.85 | 0.121 | 0.13 | 205.94x | [112.22x, 1237.52x] (1.0% of resamples infinite) |
+| official | 5-seed re-derived | 31.10 | 1.207 | 0.84 | 25.77x | [15.88x, 52.22x] |
+| official | target model 0 (single run) | 26.00 | 1.207 | 0.84 | 21.55x | [14.04x, 43.59x] |
+| official | target model 1 (single run) | 31.91 | 1.207 | 0.84 | 26.45x | [17.31x, 53.51x] |
+| official | target model 2 (single run) | 40.96 | 1.207 | 0.84 | 33.94x | [22.21x, 68.66x] |
+
+Successful evasions behind those ablated rates, which is what the reduction
+factor is actually dividing by:
+
+| Protocol | Successes per seed | Total | Detected flows |
+|---|---|--:|--:|
+| official | 3, 10, 17, 9, 3 | 42 | 3495 |
+| random | 0, 2, 3, 0, 1 | 6 | 4975 |
+
+Classification cost of the ablation on the untouched evaluation sets:
+
+| Protocol | Accuracy (5 seeds) | Precision | Recall | F1 |
+|---|--:|--:|--:|--:|
+| official | 0.8097 | 0.9669 | 0.6892 | 0.8048 |
+| random | 0.9954 | 0.9956 | 0.9946 | 0.9951 |
+
+**Reading note. The leakage objection does not hold, and that is the main
+result of B1.** Repeating the paper's own selection procedure on a partition
+disjoint from every evaluation set picks the same pair, so the choice of
+`num_root` and `num_access_files` is not an artefact of selecting on the data the
+effect was then measured on. The hardening survives the objection.
+
+**The magnitude does not transfer as cleanly.** Evaluated on untouched data the
+reduction is 183.67x on the random split and 25.77x on KDDTest+, against committed
+figures of 1080.06x and 32.74x. The KDDTest+ result replicates: the committed
+32.74x sits inside the bootstrap interval [15.9x, 52.2x]. The random-split result
+does not: 1080.06x is above the interval [89.6x, 828.0x].
+
+The reason is the one Part A already identified. On the random split the whole
+factor is set by a handful of successful evasions in roughly 5,000 flows, and that
+count moves between environments: 1 success in the committed run against 6 here.
+A sixfold change in a single-digit numerator moves the headline from 1080x to
+184x while changing nothing anyone would call a different result. This is why the
+defensible claim is "over two orders of magnitude" rather than any point value.
+
+The reduction is reported against both the 5-seed baseline and each single target
+model because the paper's headline divides by a single run; the spread across
+those four denominators on the random split is 184x to 258x, entirely from the
+choice of denominator.
 
 ## B2: hardening restricted to non-content (transport) features
 
@@ -139,35 +203,104 @@ restricted to the six transport-property Tier-1 features: `duration`, `src_bytes
 
 ### random
 
+The six transport features carry **1.41%** of all Tier-1 JSMA
+perturbation mass on this protocol.
+
+| Feature | Share of all Tier-1 mass | Share of transport mass |
+|---|--:|--:|
+| `duration` | 1.320% | 93.8% |
+| `dst_bytes` | 0.044% | 3.1% |
+| `land` | 0.022% | 1.6% |
+| `src_bytes` | 0.011% | 0.8% |
+| `wrong_fragment` | 0.011% | 0.8% |
+| `urgent` | 0.000% | 0.0% |
+
 | Phase | Dropped | Ablated % | SD pp | Reduction | Bootstrap 95% CI | Welch p |
 |---|---|--:|--:|--:|---|--:|
 | single | `duration` | 34.601 | 17.53 | 0.64x | [0.40x, 1.05x] | 0.1999 |
 | single | `dst_bytes` | 23.331 | 14.58 | 0.95x | [0.57x, 1.86x] | 0.8785 |
 | single | `land` | 29.682 | 17.33 | 0.75x | [0.46x, 1.45x] | 0.4105 |
 | single | `src_bytes` | 28.771 | 22.09 | 0.77x | [0.43x, 1.55x] | 0.5547 |
+| single | `wrong_fragment` | 24.300 | 14.42 | 0.91x | [0.55x, 1.66x] | 0.7783 |
+| single | `urgent` | 27.604 | 18.10 | 0.80x | [0.47x, 1.58x] | 0.5599 |
+| pair | `dst_bytes+wrong_fragment` | 40.702 | 20.85 | 0.54x | [0.35x, 0.93x] | 0.1200 |
+| pair | `dst_bytes+urgent` | 46.381 | 16.70 | 0.48x | [0.32x, 0.70x] | 0.0278 |
+| pair | `wrong_fragment+urgent` | 41.847 | 23.44 | 0.53x | [0.32x, 0.94x] | 0.1360 |
 
 Baseline: 22.16% conditional ASR (5-seed re-derived, SD 7.46 pp).
 
-**Best transport-only reduction on random: 0.95x, from dropping `dst_bytes`.**
+**Best transport-only reduction on random: 0.95x, from dropping `dst_bytes`.** For comparison the committed host-content pair reports
+1080x on the random split and 32.74x on KDDTest+.
+
+9 of the 9 ablations have a reduction factor below 1.0, meaning the
+ablated model is *more* vulnerable than the full-feature baseline, not less.
 
 ### official
+
+The six transport features carry **6.18%** of all Tier-1 JSMA
+perturbation mass on this protocol.
+
+| Feature | Share of all Tier-1 mass | Share of transport mass |
+|---|--:|--:|
+| `dst_bytes` | 4.049% | 65.5% |
+| `src_bytes` | 1.267% | 20.5% |
+| `wrong_fragment` | 0.556% | 9.0% |
+| `duration` | 0.309% | 5.0% |
+| `land` | 0.000% | 0.0% |
+| `urgent` | 0.000% | 0.0% |
 
 | Phase | Dropped | Ablated % | SD pp | Reduction | Bootstrap 95% CI | Welch p |
 |---|---|--:|--:|--:|---|--:|
 | single | `dst_bytes` | 29.918 | 8.50 | 1.04x | [0.81x, 1.40x] | 0.8060 |
 | single | `src_bytes` | 28.556 | 6.35 | 1.09x | [0.88x, 1.39x] | 0.5306 |
 | single | `wrong_fragment` | 30.207 | 11.39 | 1.03x | [0.76x, 1.47x] | 0.8817 |
+| single | `duration` | 25.074 | 5.86 | 1.24x | [0.99x, 1.56x] | 0.1441 |
+| single | `land` | 27.034 | 8.08 | 1.15x | [0.89x, 1.53x] | 0.3927 |
+| single | `urgent` | 24.105 | 5.30 | 1.29x | [1.04x, 1.62x] | 0.0847 |
+| pair | `urgent+duration` | 37.758 | 5.14 | 0.82x | [0.69x, 0.99x] | 0.0943 |
+| pair | `urgent+land` | 37.705 | 9.17 | 0.82x | [0.66x, 1.07x] | 0.2186 |
+| pair | `duration+land` | 33.319 | 8.91 | 0.93x | [0.72x, 1.21x] | 0.6565 |
 
 Baseline: 31.10% conditional ASR (5-seed re-derived, SD 5.90 pp).
 
-**Best transport-only reduction on official: 1.09x, from dropping `src_bytes`.**
+**Best transport-only reduction on official: 1.29x, from dropping `urgent`.** For comparison the committed host-content pair reports
+1080x on the random split and 32.74x on KDDTest+.
 
-**Reading note:** this is the comparison that matters for the paper's external
-validity claim. The transport-only pool carries a small fraction of the
-perturbation mass on both protocols, and the best reduction it can buy should be
-read directly against the committed 1085x headline. A small effect here means the
-hardening result is specific to KDD-era host-content features and should not be
-presented as a general property of flow-based intrusion detection.
+3 of the 9 ablations have a reduction factor below 1.0, meaning the
+ablated model is *more* vulnerable than the full-feature baseline, not less.
+
+### Multiple-comparison correction within the B2 family
+
+Source CSV: `b2_noncontent_multiplicity.csv`. B2 runs 9 comparisons per protocol,
+so the same Holm discipline Part A applies to Table VIII is applied here rather
+than quoting raw p-values. Families stated explicitly: within one protocol
+(m = 9) and both protocols together (m = 18).
+
+| Protocol | Dropped | Direction | Welch raw | Welch Holm (m=9) | MWU raw | MWU Holm (m=9) |
+|---|---|---|--:|--:|--:|--:|
+| random | `dst_bytes+urgent` | HARMFUL (ablated higher) | 0.0278 | 0.250 | 0.0159 | 0.143 |
+
+1 of 18 comparisons are below 0.05 raw; 
+0 survive Holm within protocol and 
+0 survive Holm across both.
+
+**Reading note, and this is the clearest negative result in Part B.** Restricting
+the candidate pool to transport-property features does not produce hardening at
+all. Not a weaker version of the committed effect: no version of it. The best
+reduction any transport ablation achieves is below or near 1.0x against a
+committed headline of 1080x, and most ablations leave the model *more* vulnerable,
+which is the expected consequence of deleting features a detector was using
+without removing anything the attacker depends on.
+
+No transport result survives multiple-comparison correction in either direction,
+so the harm should be reported as unproven rather than as a finding. The null on
+hardening does not need a significance test: it is visible in the point estimates.
+
+**What this means for the paper.** The hardening result is specific to KDD-era
+host-content features recorded by an audit subsystem. It is not a general property
+of flow-based intrusion detection and must not be presented as one. The mass
+figures say why: the six transport features carry only a small share of Tier-1
+JSMA perturbation mass, so there is nothing there for an ablation to remove.
 
 ## B3: per-family recall on KDDTest+
 
@@ -410,7 +543,9 @@ the committed gym and constraint classes are not modified.
 | pgd | standard | white-box (gradients) | 1 | 0.1000 | 0.1000 | 0.239 | n/a | 4.90 | 4.95 |
 | jsma | standard | white-box (gradients) | 1 | 0.5167 | 1.0000 | 0.623 | n/a | 25.60 | 25.86 |
 | zoo | standard | black-box (score queries) | 5 | 0.1486 | 0.7496 | 0.171 | n/a | 1.24 | 0.36 |
-| nes | standard | black-box (score queries) | 3 | 0.0072 | 0.2781 | 0.010 | 18956 | 6.50 | 5.56 |
+| nes | standard | black-box (score queries) | 5 | 0.0072 | 0.2781 | 0.010 | 18955 | 6.50 | 5.56 |
+| rl_ppo | standard | black-box (score queries, learned) | 5 | 0.4072 | 0.8000 | 1.078 | 334 | 100.00 | 100.00 |
+| rl_ppo_eps0.1 | eps0.1 cumulative clip | black-box (score queries, learned) | 1 | 0.1000 | 0.1000 | 0.294 | 505 | 0.30 | 0.10 |
 
 ### official
 
@@ -421,4 +556,6 @@ the committed gym and constraint classes are not modified.
 | jsma | standard | white-box (gradients) | 1 | 0.2541 | 0.8000 | 0.274 | n/a | 20.90 | 26.00 |
 | zoo | standard | black-box (score queries) | 5 | 0.1070 | 0.6637 | 0.121 | n/a | 29.92 | 0.63 |
 | nes | standard | black-box (score queries) | 5 | 0.0225 | 0.3905 | 0.031 | 11379 | 45.40 | 22.00 |
+| rl_ppo | standard | black-box (score queries, learned) | 5 | 0.2650 | 0.7000 | 0.659 | 344 | 100.00 | 100.00 |
+| rl_ppo_eps0.1 | eps0.1 cumulative clip | black-box (score queries, learned) | 2 | 0.1000 | 0.1000 | 0.260 | 429 | 39.45 | 14.93 |
 
