@@ -20,8 +20,8 @@ should be pasted into the paper as though it replaces one.
 | B3 per-family recall | **complete** |
 | B4 projection, random | **complete** |
 | B4 projection, KDDTest+ | **complete** |
-| B5 matched comparison, random | partial, still running |
-| B5 matched comparison, KDDTest+ | partial, still running |
+| B5 matched comparison, random | **complete** |
+| B5 matched comparison, KDDTest+ | **complete** |
 | B6 tree-vote geometry (optional) | not started |
 
 ## The baseline used here, and why it is not the committed one
@@ -545,7 +545,11 @@ the committed gym and constraint classes are not modified.
 | zoo | standard | black-box (score queries) | 5 | 0.1486 | 0.7496 | 0.171 | n/a | 1.24 | 0.36 |
 | nes | standard | black-box (score queries) | 5 | 0.0072 | 0.2781 | 0.010 | 18955 | 6.50 | 5.56 |
 | rl_ppo | standard | black-box (score queries, learned) | 5 | 0.4072 | 0.8000 | 1.078 | 334 | 100.00 | 100.00 |
-| rl_ppo_eps0.1 | eps0.1 cumulative clip | black-box (score queries, learned) | 1 | 0.1000 | 0.1000 | 0.294 | 505 | 0.30 | 0.10 |
+| rl_ppo_eps0.1 | eps0.1 cumulative clip | black-box (score queries, learned) | 5 | 0.1000 | 0.1000 | 0.269 | 502 | 1.72 | 1.21 |
+| rl_dqn | standard | black-box (score queries, learned) | 5 | 0.5862 | 1.0000 | 0.647 | 227 | 40.60 | 40.00 |
+| rl_dqn_eps0.1 | eps0.1 cumulative clip | black-box (score queries, learned) | 5 | 0.0478 | 0.1000 | 0.049 | 295 | 3.36 | 2.42 |
+| fgsm_at_ppo_linf | eps matched to PPO mean L-inf = 0.4072 | white-box (gradients) | 1 | 0.4072 | 0.4072 | 1.184 | n/a | 39.00 | 39.39 |
+| pgd_at_ppo_linf | eps matched to PPO mean L-inf = 0.4072 | white-box (gradients) | 1 | 0.4072 | 0.4072 | 0.827 | n/a | 29.10 | 29.39 |
 
 ### official
 
@@ -557,5 +561,48 @@ the committed gym and constraint classes are not modified.
 | zoo | standard | black-box (score queries) | 5 | 0.1070 | 0.6637 | 0.121 | n/a | 29.92 | 0.63 |
 | nes | standard | black-box (score queries) | 5 | 0.0225 | 0.3905 | 0.031 | 11379 | 45.40 | 22.00 |
 | rl_ppo | standard | black-box (score queries, learned) | 5 | 0.2650 | 0.7000 | 0.659 | 344 | 100.00 | 100.00 |
-| rl_ppo_eps0.1 | eps0.1 cumulative clip | black-box (score queries, learned) | 2 | 0.1000 | 0.1000 | 0.260 | 429 | 39.45 | 14.93 |
+| rl_ppo_eps0.1 | eps0.1 cumulative clip | black-box (score queries, learned) | 5 | 0.1000 | 0.1000 | 0.262 | 432 | 37.62 | 13.34 |
+| rl_dqn | standard | black-box (score queries, learned) | 5 | 0.3632 | 1.0000 | 0.409 | 186 | 60.10 | 43.00 |
+| rl_dqn_eps0.1 | eps0.1 cumulative clip | black-box (score queries, learned) | 5 | 0.0573 | 0.1000 | 0.060 | 230 | 36.30 | 9.11 |
+| fgsm_at_ppo_linf | eps matched to PPO mean L-inf = 0.2650 | white-box (gradients) | 1 | 0.2650 | 0.2650 | 0.764 | n/a | 27.20 | 38.86 |
+| pgd_at_ppo_linf | eps matched to PPO mean L-inf = 0.2650 | white-box (gradients) | 1 | 0.2650 | 0.2650 | 0.650 | n/a | 27.20 | 38.86 |
+
+**Reading note. The answer depends on which budget you match, and that is itself
+the finding.** Three comparisons are available in the table above and they do not
+agree:
+
+1. *As the paper currently reports it, unmatched.* PPO reaches 100% conditional
+   ASR and leads every other attack. But it spends mean L-infinity 0.27 to 0.41
+   against the 0.10 FGSM and PGD are held to, so this is not a comparison between
+   attacks, it is a comparison between budgets.
+2. *Matched at a strict bound of 0.1, identical for every sample.* PPO falls below
+   both gradient attacks on both protocols. This is the only comparison in which
+   every attack operates under exactly the same constraint on every flow.
+3. *Matched at PPO's own mean L-infinity.* FGSM and PGD improve substantially but
+   still trail PPO. This comparison is not clean either: PPO's perturbation is
+   heterogeneous across flows (mean 0.27, max 0.70 on KDDTest+) while FGSM and PGD
+   are capped uniformly, so PPO keeps an advantage on the flows where it spends
+   more than the mean.
+
+The defensible summary is that PPO's reported dominance is substantially, but not
+entirely, an artefact of an unmatched budget. Under an identical per-flow
+constraint it is the weaker attack; given a comparable average budget it is still
+the stronger one. The paper should say which constraint it means.
+
+One caveat stated rather than hidden: the eps-clipped RL agents were retrained
+under the tighter cap at the same 150k (PPO) and 50k (DQN) timesteps, so part of
+their weaker showing may be optimisation difficulty rather than a hard limit of
+the method. The clipped DQN does not even saturate its budget, which is consistent
+with under-training.
+
+**Where the RL attacks win unambiguously is query cost**, and this does not depend
+on the budget question. On KDDTest+ PPO reaches 100% in about 344 queries per
+flow while NES reaches 22% in about 11,379, roughly 33 times the queries for a
+fraction of the result. That is a defensible claim for the paper and it is
+currently understated.
+
+**A note on raw versus conditional ASR in this table.** ZOO on KDDTest+ shows 29.9%
+raw against 0.6% conditional, because most of its apparent successes are flows the
+model never detected in the first place. The gap is the clearest argument in the
+data for the paper's choice of conditional ASR as the primary metric.
 
