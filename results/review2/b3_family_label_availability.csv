@@ -1,0 +1,13 @@
+partition,family,n_flows,pct_of_attacks,pct_of_partition,n_distinct_attack_types,attack_types
+KDDTrain+,DoS,45927,78.3336,36.4578,6,back;land;neptune;pod;smurf;teardrop
+KDDTrain+,Probe,11656,19.8806,9.2528,4,ipsweep;nmap;portsweep;satan
+KDDTrain+,R2L,995,1.6971,0.7899,8,ftp_write;guess_passwd;imap;multihop;phf;spy;warezclient;warezmaster
+KDDTrain+,U2R,52,0.0887,0.0413,4,buffer_overflow;loadmodule;perl;rootkit
+KDDTrain+,normal,67343,,53.4583,0,
+KDDTrain+,UNMAPPED,0,0.0,0.0,0,
+KDDTest+,DoS,7458,58.1158,33.082,10,apache2;back;land;mailbomb;neptune;pod;processtable;smurf;teardrop;udpstorm
+KDDTest+,Probe,2421,18.8654,10.739,6,ipsweep;mscan;nmap;portsweep;saint;satan
+KDDTest+,R2L,2887,22.4967,12.8061,14,ftp_write;guess_passwd;httptunnel;imap;multihop;named;phf;sendmail;snmpgetattack;snmpguess;warezmaster;worm;xlock;xsnoop
+KDDTest+,U2R,67,0.5221,0.2972,7,buffer_overflow;loadmodule;perl;ps;rootkit;sqlattack;xterm
+KDDTest+,normal,9711,,43.0758,0,
+KDDTest+,UNMAPPED,0,0.0,0.0,0,

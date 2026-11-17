@@ -1,0 +1,17 @@
+feature,domain,raw_span,raw_units_per_eps_0.1,raw_units_per_jsma_theta_0.1,scaled_move_worth_half_a_unit,eps_0.1_rounds_to_zero,binary_snap_required,note
+duration,integer,42908.0,4290.8,4290.8,1.1652838631490632e-05,False,False,integer: the perturbation must round to a whole number of units
+src_bytes,integer,1379963888.0,137996388.8,137996388.8,3.6232832202925007e-10,False,False,integer: the perturbation must round to a whole number of units
+dst_bytes,integer,1309937401.0,130993740.10000001,130993740.10000001,3.8169762892356715e-10,False,False,integer: the perturbation must round to a whole number of units
+land,binary,1.0,0.1,0.1,0.5,True,True,"binary: only 0 or 1 is valid, so any intermediate scaled value is off-domain and snapping can erase or double the perturbation"
+wrong_fragment,integer,3.0,0.30000000000000004,0.30000000000000004,0.16666666666666666,True,False,integer: the perturbation must round to a whole number of units
+urgent,integer,3.0,0.30000000000000004,0.30000000000000004,0.16666666666666666,True,False,integer: the perturbation must round to a whole number of units
+hot,integer,77.0,7.7,7.7,0.006493506493506494,False,False,integer: the perturbation must round to a whole number of units
+num_failed_logins,integer,4.0,0.4,0.4,0.125,True,False,integer: the perturbation must round to a whole number of units
+logged_in,binary,1.0,0.1,0.1,0.5,True,True,"binary: only 0 or 1 is valid, so any intermediate scaled value is off-domain and snapping can erase or double the perturbation"
+num_compromised,integer,7479.0,747.9000000000001,747.9000000000001,6.685385746757588e-05,False,False,integer: the perturbation must round to a whole number of units
+root_shell,binary,1.0,0.1,0.1,0.5,True,True,"binary: only 0 or 1 is valid, so any intermediate scaled value is off-domain and snapping can erase or double the perturbation"
+su_attempted,integer,2.0,0.2,0.2,0.25,True,False,integer: the perturbation must round to a whole number of units
+num_root,integer,7468.0,746.8000000000001,746.8000000000001,6.695232994108195e-05,False,False,integer: the perturbation must round to a whole number of units
+num_file_creations,integer,43.0,4.3,4.3,0.011627906976744186,False,False,integer: the perturbation must round to a whole number of units
+num_shells,integer,2.0,0.2,0.2,0.25,True,False,integer: the perturbation must round to a whole number of units
+num_access_files,integer,9.0,0.9,0.9,0.05555555555555555,False,False,integer: the perturbation must round to a whole number of units
