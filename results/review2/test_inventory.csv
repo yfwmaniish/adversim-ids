@@ -1,0 +1,66 @@
+comparison,protocol,n_a,n_b,test,raw_p,statistic,metric,source
+num_root alone,random,5,5,Welch two-sample t (unequal variance),0.021937497107765793,,JSMA conditional ASR (%),single_feature_ablation_jsma.csv vs fullfeature_seedmatched_jsma.csv
+num_root alone,random,5,5,Mann-Whitney U (two-sided),0.007936507936507936,,JSMA conditional ASR (%),single_feature_ablation_jsma.csv vs fullfeature_seedmatched_jsma.csv
+num_access_files alone,random,5,5,Welch two-sample t (unequal variance),0.053946219820138655,,JSMA conditional ASR (%),single_feature_ablation_jsma.csv vs fullfeature_seedmatched_jsma.csv
+num_access_files alone,random,5,5,Mann-Whitney U (two-sided),0.031746031746031744,,JSMA conditional ASR (%),single_feature_ablation_jsma.csv vs fullfeature_seedmatched_jsma.csv
+logged_in alone,random,5,5,Welch two-sample t (unequal variance),0.37770817985048016,,JSMA conditional ASR (%),single_feature_ablation_jsma.csv vs fullfeature_seedmatched_jsma.csv
+logged_in alone,random,5,5,Mann-Whitney U (two-sided),0.42063492063492064,,JSMA conditional ASR (%),single_feature_ablation_jsma.csv vs fullfeature_seedmatched_jsma.csv
+no num_root (naf+logged_in),random,5,5,Welch two-sample t (unequal variance),0.2972375076454713,,JSMA conditional ASR (%),noroot_pair_ablation_jsma.csv vs fullfeature_seedmatched_jsma.csv
+no num_root (naf+logged_in),random,5,5,Mann-Whitney U (two-sided),0.30952380952380953,,JSMA conditional ASR (%),noroot_pair_ablation_jsma.csv vs fullfeature_seedmatched_jsma.csv
+pair A (num_root+logged_in),random,5,5,Welch two-sample t (unequal variance),0.024113006482159024,,JSMA conditional ASR (%),multimodel_hardening_jsma.csv vs fullfeature_seedmatched_jsma.csv
+pair A (num_root+logged_in),random,5,5,Mann-Whitney U (two-sided),0.007936507936507936,,JSMA conditional ASR (%),multimodel_hardening_jsma.csv vs fullfeature_seedmatched_jsma.csv
+pair B (num_root+num_access_files),random,5,5,Welch two-sample t (unequal variance),0.01864101551387414,,JSMA conditional ASR (%),multimodel_hardening_jsma.csv vs fullfeature_seedmatched_jsma.csv
+pair B (num_root+num_access_files),random,5,5,Mann-Whitney U (two-sided),0.009700785068229596,,JSMA conditional ASR (%),multimodel_hardening_jsma.csv vs fullfeature_seedmatched_jsma.csv
+num_root alone,official,5,5,Welch two-sample t (unequal variance),0.004658419906874587,,JSMA conditional ASR (%),single_feature_ablation_jsma.csv vs fullfeature_seedmatched_jsma.csv
+num_root alone,official,5,5,Mann-Whitney U (two-sided),0.007936507936507936,,JSMA conditional ASR (%),single_feature_ablation_jsma.csv vs fullfeature_seedmatched_jsma.csv
+num_access_files alone,official,5,5,Welch two-sample t (unequal variance),0.2464413204731969,,JSMA conditional ASR (%),single_feature_ablation_jsma.csv vs fullfeature_seedmatched_jsma.csv
+num_access_files alone,official,5,5,Mann-Whitney U (two-sided),0.30952380952380953,,JSMA conditional ASR (%),single_feature_ablation_jsma.csv vs fullfeature_seedmatched_jsma.csv
+logged_in alone,official,5,5,Welch two-sample t (unequal variance),0.6240772628623786,,JSMA conditional ASR (%),single_feature_ablation_jsma.csv vs fullfeature_seedmatched_jsma.csv
+logged_in alone,official,5,5,Mann-Whitney U (two-sided),0.5476190476190477,,JSMA conditional ASR (%),single_feature_ablation_jsma.csv vs fullfeature_seedmatched_jsma.csv
+no num_root (naf+logged_in),official,5,5,Welch two-sample t (unequal variance),0.03977055181869232,,JSMA conditional ASR (%),noroot_pair_ablation_jsma.csv vs fullfeature_seedmatched_jsma.csv
+no num_root (naf+logged_in),official,5,5,Mann-Whitney U (two-sided),0.031746031746031744,,JSMA conditional ASR (%),noroot_pair_ablation_jsma.csv vs fullfeature_seedmatched_jsma.csv
+pair A (num_root+logged_in),official,5,5,Welch two-sample t (unequal variance),0.0036691719133293546,,JSMA conditional ASR (%),multimodel_hardening_jsma.csv vs fullfeature_seedmatched_jsma.csv
+pair A (num_root+logged_in),official,5,5,Mann-Whitney U (two-sided),0.007936507936507936,,JSMA conditional ASR (%),multimodel_hardening_jsma.csv vs fullfeature_seedmatched_jsma.csv
+pair B (num_root+num_access_files),official,5,5,Welch two-sample t (unequal variance),0.0032182915999082137,,JSMA conditional ASR (%),multimodel_hardening_jsma.csv vs fullfeature_seedmatched_jsma.csv
+pair B (num_root+num_access_files),official,5,5,Mann-Whitney U (two-sided),0.011925233593017602,,JSMA conditional ASR (%),multimodel_hardening_jsma.csv vs fullfeature_seedmatched_jsma.csv
+accuracy: pair_A_num_root_logged_in vs full-feature,random,5,5,Welch two-sample t (unequal variance),0.384616867825306,,test accuracy,multimodel_hardening_accuracy.csv vs baselines_seeds.csv
+accuracy: pair_A_num_root_logged_in vs full-feature,random,5,5,Mann-Whitney U (two-sided),0.42063492063492064,,test accuracy,multimodel_hardening_accuracy.csv vs baselines_seeds.csv
+accuracy: pair_A_num_root_logged_in vs full-feature,official,5,5,Welch two-sample t (unequal variance),0.5611361879927642,,test accuracy,multimodel_hardening_accuracy.csv vs baselines_seeds.csv
+accuracy: pair_A_num_root_logged_in vs full-feature,official,5,5,Mann-Whitney U (two-sided),0.6904761904761905,,test accuracy,multimodel_hardening_accuracy.csv vs baselines_seeds.csv
+accuracy: pair_B_num_root_num_access_files vs full-feature,random,5,5,Welch two-sample t (unequal variance),0.0534384760178497,,test accuracy,multimodel_hardening_accuracy.csv vs baselines_seeds.csv
+accuracy: pair_B_num_root_num_access_files vs full-feature,random,5,5,Mann-Whitney U (two-sided),0.059327060946523506,,test accuracy,multimodel_hardening_accuracy.csv vs baselines_seeds.csv
+accuracy: pair_B_num_root_num_access_files vs full-feature,official,5,5,Welch two-sample t (unequal variance),0.6838281650313586,,test accuracy,multimodel_hardening_accuracy.csv vs baselines_seeds.csv
+accuracy: pair_B_num_root_num_access_files vs full-feature,official,5,5,Mann-Whitney U (two-sided),0.8412698412698413,,test accuracy,multimodel_hardening_accuracy.csv vs baselines_seeds.csv
+Spearman: JSMA perturbation mass vs single-feature reduction,random,3,3,"Spearman rho, exact permutation p (n=3 features)",1.0,0.5,rank correlation,SELECTION_CRITERION.md Part 2 / multimodel_saliency.csv
+Spearman: JSMA perturbation mass vs single-feature reduction,official,3,3,"Spearman rho, exact permutation p (n=3 features)",1.0,0.5,rank correlation,SELECTION_CRITERION.md Part 2 / multimodel_saliency.csv
+"Spearman: nested-arm monotonicity, FGSM, single model, sizes 4-48",random,7,7,"Spearman rho, exact permutation p (n=7 mask sizes)",0.0003968253968253968,1.0,rank correlation,ratio_sweep_nested_clean.csv
+"Spearman: nested-arm monotonicity, PGD, single model, sizes 4-48",random,7,7,"Spearman rho, exact permutation p (n=7 mask sizes)",0.0003968253968253968,1.0,rank correlation,ratio_sweep_nested_clean.csv
+"Spearman: nested-arm monotonicity, JSMA, single model, sizes 4-48",random,7,7,"Spearman rho, exact permutation p (n=7 mask sizes)",0.0003968253968253968,1.0,rank correlation,ratio_sweep_nested_clean.csv
+"Spearman: nested-arm monotonicity, NES, single model, sizes 4-48",random,7,7,"Spearman rho, exact permutation p (n=7 mask sizes)",0.0003968253968253968,1.0,rank correlation,ratio_sweep_nested_clean.csv
+"Spearman: nested-arm monotonicity, FGSM, target model 0, sizes 4-24",random,5,5,"Spearman rho, exact permutation p (n=5 mask sizes)",0.016666666666666666,0.9999999999999999,rank correlation,multi_model_nested_sweep.csv
+"Spearman: nested-arm monotonicity, FGSM, target model 0, sizes 4-48",random,7,7,"Spearman rho, exact permutation p (n=7 mask sizes)",0.0003968253968253968,1.0,rank correlation,multi_model_nested_sweep.csv
+"Spearman: nested-arm monotonicity, FGSM, target model 1, sizes 4-24",random,5,5,"Spearman rho, exact permutation p (n=5 mask sizes)",0.016666666666666666,0.9999999999999999,rank correlation,multi_model_nested_sweep.csv
+"Spearman: nested-arm monotonicity, FGSM, target model 1, sizes 4-48",random,7,7,"Spearman rho, exact permutation p (n=7 mask sizes)",0.0003968253968253968,1.0,rank correlation,multi_model_nested_sweep.csv
+"Spearman: nested-arm monotonicity, FGSM, target model 2, sizes 4-24",random,5,5,"Spearman rho, exact permutation p (n=5 mask sizes)",0.016666666666666666,0.9999999999999999,rank correlation,multi_model_nested_sweep.csv
+"Spearman: nested-arm monotonicity, FGSM, target model 2, sizes 4-48",random,7,7,"Spearman rho, exact permutation p (n=7 mask sizes)",0.0003968253968253968,1.0,rank correlation,multi_model_nested_sweep.csv
+"Spearman: nested-arm monotonicity, PGD, target model 0, sizes 4-24",random,5,5,"Spearman rho, exact permutation p (n=5 mask sizes)",0.016666666666666666,0.9999999999999999,rank correlation,multi_model_nested_sweep.csv
+"Spearman: nested-arm monotonicity, PGD, target model 0, sizes 4-48",random,7,7,"Spearman rho, exact permutation p (n=7 mask sizes)",0.0003968253968253968,1.0,rank correlation,multi_model_nested_sweep.csv
+"Spearman: nested-arm monotonicity, PGD, target model 1, sizes 4-24",random,5,5,"Spearman rho, exact permutation p (n=5 mask sizes)",0.016666666666666666,0.9999999999999999,rank correlation,multi_model_nested_sweep.csv
+"Spearman: nested-arm monotonicity, PGD, target model 1, sizes 4-48",random,7,7,"Spearman rho, exact permutation p (n=7 mask sizes)",0.0003968253968253968,1.0,rank correlation,multi_model_nested_sweep.csv
+"Spearman: nested-arm monotonicity, PGD, target model 2, sizes 4-24",random,5,5,"Spearman rho, exact permutation p (n=5 mask sizes)",0.016666666666666666,0.9999999999999999,rank correlation,multi_model_nested_sweep.csv
+"Spearman: nested-arm monotonicity, PGD, target model 2, sizes 4-48",random,7,7,"Spearman rho, exact permutation p (n=7 mask sizes)",0.0003968253968253968,1.0,rank correlation,multi_model_nested_sweep.csv
+"Spearman: nested-arm monotonicity, JSMA, target model 0, sizes 4-24",random,5,5,"Spearman rho, exact permutation p (n=5 mask sizes)",0.016666666666666666,0.9999999999999999,rank correlation,multi_model_nested_sweep.csv
+"Spearman: nested-arm monotonicity, JSMA, target model 0, sizes 4-48",random,7,7,"Spearman rho, exact permutation p (n=7 mask sizes)",0.0003968253968253968,1.0,rank correlation,multi_model_nested_sweep.csv
+"Spearman: nested-arm monotonicity, JSMA, target model 1, sizes 4-24",random,5,5,"Spearman rho, exact permutation p (n=5 mask sizes)",0.016666666666666666,0.9999999999999999,rank correlation,multi_model_nested_sweep.csv
+"Spearman: nested-arm monotonicity, JSMA, target model 1, sizes 4-48",random,7,7,"Spearman rho, exact permutation p (n=7 mask sizes)",0.0003968253968253968,1.0,rank correlation,multi_model_nested_sweep.csv
+"Spearman: nested-arm monotonicity, JSMA, target model 2, sizes 4-24",random,5,5,"Spearman rho, exact permutation p (n=5 mask sizes)",0.016666666666666666,0.9999999999999999,rank correlation,multi_model_nested_sweep.csv
+"Spearman: nested-arm monotonicity, JSMA, target model 2, sizes 4-48",random,7,7,"Spearman rho, exact permutation p (n=7 mask sizes)",0.0003968253968253968,1.0,rank correlation,multi_model_nested_sweep.csv
+"Spearman: nested-arm monotonicity, NES, target model 0, sizes 4-24",random,5,5,"Spearman rho, exact permutation p (n=5 mask sizes)",0.016666666666666666,0.9999999999999999,rank correlation,multi_model_nested_sweep.csv
+"Spearman: nested-arm monotonicity, NES, target model 0, sizes 4-48",random,7,7,"Spearman rho, exact permutation p (n=7 mask sizes)",0.0003968253968253968,1.0,rank correlation,multi_model_nested_sweep.csv
+"Spearman: nested-arm monotonicity, NES, target model 1, sizes 4-24",random,5,5,"Spearman rho, exact permutation p (n=5 mask sizes)",0.016666666666666666,0.9999999999999999,rank correlation,multi_model_nested_sweep.csv
+"Spearman: nested-arm monotonicity, NES, target model 1, sizes 4-48",random,7,7,"Spearman rho, exact permutation p (n=7 mask sizes)",0.0003968253968253968,1.0,rank correlation,multi_model_nested_sweep.csv
+"Spearman: nested-arm monotonicity, NES, target model 2, sizes 4-24",random,5,5,"Spearman rho, exact permutation p (n=5 mask sizes)",0.016666666666666666,0.9999999999999999,rank correlation,multi_model_nested_sweep.csv
+"Spearman: nested-arm monotonicity, NES, target model 2, sizes 4-48",random,7,7,"Spearman rho, exact permutation p (n=7 mask sizes)",0.0007936507936507937,0.9910312089651149,rank correlation,multi_model_nested_sweep.csv
+"Target-model spread, JSMA size-16 nested, conditional ASR (14.87/26.51/40.82)",random,3,0,"none -- descriptive, n=3 target models",,,descriptive,multi_model_nested_sweep.csv
+Per-model hardening reduction factors (single-run baseline / 5-seed ablated mean),random,1,5,"none -- ratio of a single run to a 5-seed mean, no test performed",,,descriptive,HARDENING_MULTIMODEL.md / fullfeature_seedmatched_jsma.csv
+Per-model hardening reduction factors (single-run baseline / 5-seed ablated mean),official,1,5,"none -- ratio of a single run to a 5-seed mean, no test performed",,,descriptive,HARDENING_MULTIMODEL.md / fullfeature_seedmatched_jsma.csv

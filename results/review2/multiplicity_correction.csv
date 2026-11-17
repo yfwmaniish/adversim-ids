@@ -1,0 +1,81 @@
+family,family_member_set,family_size_m,test,comparison,protocol,raw_p,holm_p,bh_q,raw_sig_05,holm_sig_05,bh_sig_05,status_change
+"A: within protocol, Table VIII only",random,6,Welch t,num_root alone,random,0.021937497107765793,0.11184609308324485,0.04822601296431805,True,False,True,LOST under Holm
+"A: within protocol, Table VIII only",random,6,Welch t,num_access_files alone,random,0.053946219820138655,0.16183865946041598,0.08091932973020799,False,False,False,was never significant
+"A: within protocol, Table VIII only",random,6,Welch t,logged_in alone,random,0.37770817985048016,0.5944750152909426,0.37770817985048016,False,False,False,was never significant
+"A: within protocol, Table VIII only",random,6,Welch t,no num_root (naf+logged_in),random,0.2972375076454713,0.5944750152909426,0.3566850091745656,False,False,False,was never significant
+"A: within protocol, Table VIII only",random,6,Welch t,pair A (num_root+logged_in),random,0.024113006482159024,0.11184609308324485,0.04822601296431805,True,False,True,LOST under Holm
+"A: within protocol, Table VIII only",random,6,Welch t,pair B (num_root+num_access_files),random,0.01864101551387414,0.11184609308324485,0.04822601296431805,True,False,True,LOST under Holm
+"A: within protocol, Table VIII only",random,6,Mann-Whitney U,num_root alone,random,0.007936507936507936,0.047619047619047616,0.01940157013645919,True,True,True,survives
+"A: within protocol, Table VIII only",random,6,Mann-Whitney U,num_access_files alone,random,0.031746031746031744,0.09523809523809523,0.047619047619047616,True,False,True,LOST under Holm
+"A: within protocol, Table VIII only",random,6,Mann-Whitney U,logged_in alone,random,0.42063492063492064,0.6190476190476191,0.42063492063492064,False,False,False,was never significant
+"A: within protocol, Table VIII only",random,6,Mann-Whitney U,no num_root (naf+logged_in),random,0.30952380952380953,0.6190476190476191,0.37142857142857144,False,False,False,was never significant
+"A: within protocol, Table VIII only",random,6,Mann-Whitney U,pair A (num_root+logged_in),random,0.007936507936507936,0.047619047619047616,0.01940157013645919,True,True,True,survives
+"A: within protocol, Table VIII only",random,6,Mann-Whitney U,pair B (num_root+num_access_files),random,0.009700785068229596,0.047619047619047616,0.01940157013645919,True,True,True,survives
+"A: within protocol, Table VIII only",official,6,Welch t,num_root alone,official,0.004658419906874587,0.019309749599449283,0.009316839813749174,True,True,True,survives
+"A: within protocol, Table VIII only",official,6,Welch t,num_access_files alone,official,0.2464413204731969,0.4928826409463938,0.29572958456783627,False,False,False,was never significant
+"A: within protocol, Table VIII only",official,6,Welch t,logged_in alone,official,0.6240772628623786,0.6240772628623786,0.6240772628623786,False,False,False,was never significant
+"A: within protocol, Table VIII only",official,6,Welch t,no num_root (naf+logged_in),official,0.03977055181869232,0.11931165545607694,0.05965582772803847,True,False,False,LOST under Holm
+"A: within protocol, Table VIII only",official,6,Welch t,pair A (num_root+logged_in),official,0.0036691719133293546,0.019309749599449283,0.009316839813749174,True,True,True,survives
+"A: within protocol, Table VIII only",official,6,Welch t,pair B (num_root+num_access_files),official,0.0032182915999082137,0.019309749599449283,0.009316839813749174,True,True,True,survives
+"A: within protocol, Table VIII only",official,6,Mann-Whitney U,num_root alone,official,0.007936507936507936,0.047619047619047616,0.023809523809523808,True,True,True,survives
+"A: within protocol, Table VIII only",official,6,Mann-Whitney U,num_access_files alone,official,0.30952380952380953,0.6190476190476191,0.37142857142857144,False,False,False,was never significant
+"A: within protocol, Table VIII only",official,6,Mann-Whitney U,logged_in alone,official,0.5476190476190477,0.6190476190476191,0.5476190476190477,False,False,False,was never significant
+"A: within protocol, Table VIII only",official,6,Mann-Whitney U,no num_root (naf+logged_in),official,0.031746031746031744,0.09523809523809523,0.047619047619047616,True,False,True,LOST under Holm
+"A: within protocol, Table VIII only",official,6,Mann-Whitney U,pair A (num_root+logged_in),official,0.007936507936507936,0.047619047619047616,0.023809523809523808,True,True,True,survives
+"A: within protocol, Table VIII only",official,6,Mann-Whitney U,pair B (num_root+num_access_files),official,0.011925233593017602,0.04770093437207041,0.023850467186035205,True,True,True,survives
+"B: whole paper, Table VIII only",all,12,Welch t,num_root alone,random,0.021937497107765793,0.17549997686212634,0.04822601296431805,True,False,True,LOST under Holm
+"B: whole paper, Table VIII only",all,12,Welch t,num_access_files alone,random,0.053946219820138655,0.26973109910069326,0.08091932973020799,False,False,False,was never significant
+"B: whole paper, Table VIII only",all,12,Welch t,logged_in alone,random,0.37770817985048016,0.9857652818927876,0.4120452871096147,False,False,False,was never significant
+"B: whole paper, Table VIII only",all,12,Welch t,no num_root (naf+logged_in),random,0.2972375076454713,0.9857652818927876,0.3566850091745656,False,False,False,was never significant
+"B: whole paper, Table VIII only",all,12,Welch t,pair A (num_root+logged_in),random,0.024113006482159024,0.17549997686212634,0.04822601296431805,True,False,True,LOST under Holm
+"B: whole paper, Table VIII only",all,12,Welch t,pair B (num_root+num_access_files),random,0.01864101551387414,0.16776913962486728,0.04822601296431805,True,False,True,LOST under Holm
+"B: whole paper, Table VIII only",all,12,Welch t,num_root alone,official,0.004658419906874587,0.04658419906874587,0.01863367962749835,True,True,True,survives
+"B: whole paper, Table VIII only",all,12,Welch t,num_access_files alone,official,0.2464413204731969,0.9857652818927876,0.32858842729759585,False,False,False,was never significant
+"B: whole paper, Table VIII only",all,12,Welch t,logged_in alone,official,0.6240772628623786,0.9857652818927876,0.6240772628623786,False,False,False,was never significant
+"B: whole paper, Table VIII only",all,12,Welch t,no num_root (naf+logged_in),official,0.03977055181869232,0.23862331091215389,0.06817808883204397,True,False,False,LOST under Holm
+"B: whole paper, Table VIII only",all,12,Welch t,pair A (num_root+logged_in),official,0.0036691719133293546,0.0403608910466229,0.01863367962749835,True,True,True,survives
+"B: whole paper, Table VIII only",all,12,Welch t,pair B (num_root+num_access_files),official,0.0032182915999082137,0.038619499198898566,0.01863367962749835,True,True,True,survives
+"B: whole paper, Table VIII only",all,12,Mann-Whitney U,num_root alone,random,0.007936507936507936,0.09523809523809523,0.02328188416375103,True,False,True,LOST under Holm
+"B: whole paper, Table VIII only",all,12,Mann-Whitney U,num_access_files alone,random,0.031746031746031744,0.19047619047619047,0.047619047619047616,True,False,True,LOST under Holm
+"B: whole paper, Table VIII only",all,12,Mann-Whitney U,logged_in alone,random,0.42063492063492064,1.0,0.4588744588744589,False,False,False,was never significant
+"B: whole paper, Table VIII only",all,12,Mann-Whitney U,no num_root (naf+logged_in),random,0.30952380952380953,1.0,0.37142857142857144,False,False,False,was never significant
+"B: whole paper, Table VIII only",all,12,Mann-Whitney U,pair A (num_root+logged_in),random,0.007936507936507936,0.09523809523809523,0.02328188416375103,True,False,True,LOST under Holm
+"B: whole paper, Table VIII only",all,12,Mann-Whitney U,pair B (num_root+num_access_files),random,0.009700785068229596,0.09523809523809523,0.02328188416375103,True,False,True,LOST under Holm
+"B: whole paper, Table VIII only",all,12,Mann-Whitney U,num_root alone,official,0.007936507936507936,0.09523809523809523,0.02328188416375103,True,False,True,LOST under Holm
+"B: whole paper, Table VIII only",all,12,Mann-Whitney U,num_access_files alone,official,0.30952380952380953,1.0,0.37142857142857144,False,False,False,was never significant
+"B: whole paper, Table VIII only",all,12,Mann-Whitney U,logged_in alone,official,0.5476190476190477,1.0,0.5476190476190477,False,False,False,was never significant
+"B: whole paper, Table VIII only",all,12,Mann-Whitney U,no num_root (naf+logged_in),official,0.031746031746031744,0.19047619047619047,0.047619047619047616,True,False,True,LOST under Holm
+"B: whole paper, Table VIII only",all,12,Mann-Whitney U,pair A (num_root+logged_in),official,0.007936507936507936,0.09523809523809523,0.02328188416375103,True,False,True,LOST under Holm
+"B: whole paper, Table VIII only",all,12,Mann-Whitney U,pair B (num_root+num_access_files),official,0.011925233593017602,0.09523809523809523,0.023850467186035205,True,False,True,LOST under Holm
+"C: whole paper, Table VIII + accuracy nulls",all,16,Welch t,num_root alone,random,0.021937497107765793,0.2632499652931895,0.06430135061909073,True,False,False,LOST under Holm
+"C: whole paper, Table VIII + accuracy nulls",all,16,Welch t,num_access_files alone,random,0.053946219820138655,0.4809462841606473,0.09590439079135761,False,False,False,was never significant
+"C: whole paper, Table VIII + accuracy nulls",all,16,Welch t,logged_in alone,random,0.37770817985048016,1.0,0.4733746065542228,False,False,False,was never significant
+"C: whole paper, Table VIII + accuracy nulls",all,16,Welch t,no num_root (naf+logged_in),random,0.2972375076454713,1.0,0.43234546566614007,False,False,False,was never significant
+"C: whole paper, Table VIII + accuracy nulls",all,16,Welch t,pair A (num_root+logged_in),random,0.024113006482159024,0.26524307130374924,0.06430135061909073,True,False,False,LOST under Holm
+"C: whole paper, Table VIII + accuracy nulls",all,16,Welch t,pair B (num_root+num_access_files),random,0.01864101551387414,0.24233320168036385,0.06430135061909073,True,False,False,LOST under Holm
+"C: whole paper, Table VIII + accuracy nulls",all,16,Welch t,num_root alone,official,0.004658419906874587,0.06521787869624422,0.024844906169997797,True,False,True,LOST under Holm
+"C: whole paper, Table VIII + accuracy nulls",all,16,Welch t,num_access_files alone,official,0.2464413204731969,1.0,0.394306112757115,False,False,False,was never significant
+"C: whole paper, Table VIII + accuracy nulls",all,16,Welch t,logged_in alone,official,0.6240772628623786,1.0,0.6656824137198706,False,False,False,was never significant
+"C: whole paper, Table VIII + accuracy nulls",all,16,Welch t,no num_root (naf+logged_in),official,0.03977055181869232,0.3977055181869232,0.09090411844272529,True,False,False,LOST under Holm
+"C: whole paper, Table VIII + accuracy nulls",all,16,Welch t,pair A (num_root+logged_in),official,0.0036691719133293546,0.05503757869994032,0.024844906169997797,True,False,True,LOST under Holm
+"C: whole paper, Table VIII + accuracy nulls",all,16,Welch t,pair B (num_root+num_access_files),official,0.0032182915999082137,0.05149266559853142,0.024844906169997797,True,False,True,LOST under Holm
+"C: whole paper, Table VIII + accuracy nulls",all,16,Welch t,accuracy: pair_A_num_root_logged_in vs full-feature,random,0.384616867825306,1.0,0.4733746065542228,False,False,False,was never significant
+"C: whole paper, Table VIII + accuracy nulls",all,16,Welch t,accuracy: pair_A_num_root_logged_in vs full-feature,official,0.5611361879927642,1.0,0.6412985005631591,False,False,False,was never significant
+"C: whole paper, Table VIII + accuracy nulls",all,16,Welch t,accuracy: pair_B_num_root_num_access_files vs full-feature,random,0.0534384760178497,0.4809462841606473,0.09590439079135761,False,False,False,was never significant
+"C: whole paper, Table VIII + accuracy nulls",all,16,Welch t,accuracy: pair_B_num_root_num_access_files vs full-feature,official,0.6838281650313586,1.0,0.6838281650313586,False,False,False,was never significant
+"C: whole paper, Table VIII + accuracy nulls",all,16,Mann-Whitney U,num_root alone,random,0.007936507936507936,0.12698412698412698,0.031042512218334706,True,False,True,LOST under Holm
+"C: whole paper, Table VIII + accuracy nulls",all,16,Mann-Whitney U,num_access_files alone,random,0.031746031746031744,0.31746031746031744,0.06349206349206349,True,False,False,LOST under Holm
+"C: whole paper, Table VIII + accuracy nulls",all,16,Mann-Whitney U,logged_in alone,random,0.42063492063492064,1.0,0.5177045177045178,False,False,False,was never significant
+"C: whole paper, Table VIII + accuracy nulls",all,16,Mann-Whitney U,no num_root (naf+logged_in),random,0.30952380952380953,1.0,0.45021645021645024,False,False,False,was never significant
+"C: whole paper, Table VIII + accuracy nulls",all,16,Mann-Whitney U,pair A (num_root+logged_in),random,0.007936507936507936,0.12698412698412698,0.031042512218334706,True,False,True,LOST under Holm
+"C: whole paper, Table VIII + accuracy nulls",all,16,Mann-Whitney U,pair B (num_root+num_access_files),random,0.009700785068229596,0.12698412698412698,0.031042512218334706,True,False,True,LOST under Holm
+"C: whole paper, Table VIII + accuracy nulls",all,16,Mann-Whitney U,num_root alone,official,0.007936507936507936,0.12698412698412698,0.031042512218334706,True,False,True,LOST under Holm
+"C: whole paper, Table VIII + accuracy nulls",all,16,Mann-Whitney U,num_access_files alone,official,0.30952380952380953,1.0,0.45021645021645024,False,False,False,was never significant
+"C: whole paper, Table VIII + accuracy nulls",all,16,Mann-Whitney U,logged_in alone,official,0.5476190476190477,1.0,0.6258503401360545,False,False,False,was never significant
+"C: whole paper, Table VIII + accuracy nulls",all,16,Mann-Whitney U,no num_root (naf+logged_in),official,0.031746031746031744,0.31746031746031744,0.06349206349206349,True,False,False,LOST under Holm
+"C: whole paper, Table VIII + accuracy nulls",all,16,Mann-Whitney U,pair A (num_root+logged_in),official,0.007936507936507936,0.12698412698412698,0.031042512218334706,True,False,True,LOST under Holm
+"C: whole paper, Table VIII + accuracy nulls",all,16,Mann-Whitney U,pair B (num_root+num_access_files),official,0.011925233593017602,0.13117756952319362,0.031800622914713604,True,False,True,LOST under Holm
+"C: whole paper, Table VIII + accuracy nulls",all,16,Mann-Whitney U,accuracy: pair_A_num_root_logged_in vs full-feature,random,0.42063492063492064,1.0,0.5177045177045178,False,False,False,was never significant
+"C: whole paper, Table VIII + accuracy nulls",all,16,Mann-Whitney U,accuracy: pair_A_num_root_logged_in vs full-feature,official,0.6904761904761905,1.0,0.7365079365079364,False,False,False,was never significant
+"C: whole paper, Table VIII + accuracy nulls",all,16,Mann-Whitney U,accuracy: pair_B_num_root_num_access_files vs full-feature,random,0.059327060946523506,0.47461648757218805,0.10547033057159734,False,False,False,was never significant
+"C: whole paper, Table VIII + accuracy nulls",all,16,Mann-Whitney U,accuracy: pair_B_num_root_num_access_files vs full-feature,official,0.8412698412698413,1.0,0.8412698412698413,False,False,False,was never significant

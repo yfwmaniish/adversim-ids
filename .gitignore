@@ -47,3 +47,6 @@ Thumbs.db
 *.docx
 projectplan.html
 *.pcap
+
+# Pinned-dependency venv built to check reproduction (not part of the repo)
+.venv-pinned/

@@ -1,0 +1,3 @@
+quantity,committed_value_1,source_1,committed_value_2,source_2,recomputed_exact,cause,which_is_right
+"pair B 5-seed-vs-5-seed reduction, random",1084.5,results/SELECTION_CRITERION.md Part 4 table,1080.06,results/paper_tables.md Table D / table_d_5seed_baseline_comparison.csv,1080.0633,SELECTION_CRITERION.md divides the ROUNDED means (21.69 / 0.02); Table D divides the unrounded means,1080.06x -- the unrounded computation
+"pair B 5-seed-vs-5-seed reduction, official",32.6,results/SELECTION_CRITERION.md Part 4 table,32.74,results/paper_tables.md Table D / table_d_5seed_baseline_comparison.csv,32.7425,SELECTION_CRITERION.md divides the ROUNDED means (33.24 / 1.02); Table D divides the unrounded means,32.74x -- the unrounded computation

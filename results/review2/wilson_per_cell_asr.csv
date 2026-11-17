@@ -1,0 +1,335 @@
+cell,protocol,target,seed,metric,successes,trials,point_pct,wilson_lo_pct,wilson_hi_pct,wilson_width_pp,source
+full-feature baseline (JSMA),random,mlp,0,raw ASR,148,1000,14.8,12.733898867646579,17.135504929736502,4.401606062089924,fullfeature_seedmatched_jsma.csv
+full-feature baseline (JSMA),random,mlp,0,conditional ASR,148,995,14.874371859296483,12.798600480994796,17.220323560735416,4.4217230797406195,fullfeature_seedmatched_jsma.csv
+full-feature baseline (JSMA),random,mlp,1,raw ASR,263,1000,26.3,23.665685979107838,29.11570237310747,5.4500163939996344,fullfeature_seedmatched_jsma.csv
+full-feature baseline (JSMA),random,mlp,1,conditional ASR,263,992,26.512096774193548,23.859737972996122,29.345664767330504,5.485926794334384,fullfeature_seedmatched_jsma.csv
+full-feature baseline (JSMA),random,mlp,2,raw ASR,407,1000,40.7,37.69631485524506,43.77486285258626,6.078547997341199,fullfeature_seedmatched_jsma.csv
+full-feature baseline (JSMA),random,mlp,2,conditional ASR,407,997,40.82246740220662,37.81244564662694,43.90294010331675,6.09049445668981,fullfeature_seedmatched_jsma.csv
+full-feature baseline (JSMA),random,mlp,3,raw ASR,184,1000,18.4,16.120869057645773,20.920982078641313,4.800113020995539,fullfeature_seedmatched_jsma.csv
+full-feature baseline (JSMA),random,mlp,3,conditional ASR,184,995,18.492462311557787,16.202925170292676,21.02435004310481,4.821424872812136,fullfeature_seedmatched_jsma.csv
+full-feature baseline (JSMA),random,mlp,4,raw ASR,77,1000,7.7,6.20479070606059,9.518953061817372,3.3141623557567836,fullfeature_seedmatched_jsma.csv
+full-feature baseline (JSMA),random,mlp,4,conditional ASR,77,995,7.738693467336684,6.236195100005466,9.56625857538096,3.3300634753754936,fullfeature_seedmatched_jsma.csv
+full-feature baseline (JSMA),official,mlp,0,raw ASR,197,1000,19.7,17.35281617357852,22.279085390646124,4.926269217067603,fullfeature_seedmatched_jsma.csv
+full-feature baseline (JSMA),official,mlp,0,conditional ASR,167,686,24.34402332361516,21.281190775452288,27.69259218596103,6.4114014105087405,fullfeature_seedmatched_jsma.csv
+full-feature baseline (JSMA),official,mlp,1,raw ASR,349,1000,34.9,32.00859840139804,37.906969704865716,5.898371303467675,fullfeature_seedmatched_jsma.csv
+full-feature baseline (JSMA),official,mlp,1,conditional ASR,335,697,48.06312769010043,44.374747783921066,51.77274040186166,7.397992617940597,fullfeature_seedmatched_jsma.csv
+full-feature baseline (JSMA),official,mlp,2,raw ASR,300,1000,30.0,27.240684247700482,32.91238609172172,5.6717018440212374,fullfeature_seedmatched_jsma.csv
+full-feature baseline (JSMA),official,mlp,2,conditional ASR,292,696,41.95402298850575,38.341795188132096,45.654580192553176,7.312785004421086,fullfeature_seedmatched_jsma.csv
+full-feature baseline (JSMA),official,mlp,3,raw ASR,154,1000,15.4,13.295625717450093,17.769185969750325,4.47356025230023,fullfeature_seedmatched_jsma.csv
+full-feature baseline (JSMA),official,mlp,3,conditional ASR,143,696,20.54597701149425,17.70985514002524,23.705447592840464,5.995592452815224,fullfeature_seedmatched_jsma.csv
+full-feature baseline (JSMA),official,mlp,4,raw ASR,250,1000,25.0,22.41530989836914,27.776028025908616,5.360718127539476,fullfeature_seedmatched_jsma.csv
+full-feature baseline (JSMA),official,mlp,4,conditional ASR,223,713,31.276297335203367,27.981264546454597,34.772005829500955,6.790741283046353,fullfeature_seedmatched_jsma.csv
+single_num_root (JSMA),random,mlp,0,raw ASR,5,1000,0.5,0.21375355273244595,1.1650955373375114,0.9513419846050654,single_feature_ablation_jsma.csv
+single_num_root (JSMA),random,mlp,0,conditional ASR,5,996,0.5020080321285141,0.21461274181646559,1.1697526191698677,0.9551398773534021,single_feature_ablation_jsma.csv
+single_num_root (JSMA),random,mlp,1,raw ASR,7,1000,0.7,0.3394868400990765,1.4378315465766587,1.0983447064775824,single_feature_ablation_jsma.csv
+single_num_root (JSMA),random,mlp,1,conditional ASR,7,992,0.7056451612903226,0.34222790168023387,1.4493684074172533,1.1071405057370194,single_feature_ablation_jsma.csv
+single_num_root (JSMA),random,mlp,2,raw ASR,8,1000,0.8,0.4059195818806103,1.5706334530980144,1.164713871217404,single_feature_ablation_jsma.csv
+single_num_root (JSMA),random,mlp,2,conditional ASR,8,994,0.8048289738430584,0.40837308828117647,1.580064919109686,1.1716918308285096,single_feature_ablation_jsma.csv
+single_num_root (JSMA),random,mlp,3,raw ASR,18,1000,1.8,1.1415740009567787,2.8273255170507343,1.6857515160939558,single_feature_ablation_jsma.csv
+single_num_root (JSMA),random,mlp,3,conditional ASR,18,995,1.8090452261306533,1.14732549489577,2.841441538035952,1.694116043140182,single_feature_ablation_jsma.csv
+single_num_root (JSMA),random,mlp,4,raw ASR,17,1000,1.7,1.0640689856816328,2.7055958840229923,1.6415268983413598,single_feature_ablation_jsma.csv
+single_num_root (JSMA),random,mlp,4,conditional ASR,17,995,1.7085427135678393,1.0694293969524973,2.7191056589884672,1.64967626203597,single_feature_ablation_jsma.csv
+single_num_root (JSMA),official,mlp,0,raw ASR,34,1000,3.4,2.443134866322631,4.713519024531107,2.2703841582084756,single_feature_ablation_jsma.csv
+single_num_root (JSMA),official,mlp,0,conditional ASR,17,707,2.4045261669024045,1.5065995160834351,3.816874284034269,2.3102747679508338,single_feature_ablation_jsma.csv
+single_num_root (JSMA),official,mlp,1,raw ASR,61,1000,6.1,4.77797751260337,7.7580118824283675,2.980034369824997,single_feature_ablation_jsma.csv
+single_num_root (JSMA),official,mlp,1,conditional ASR,30,700,4.285714285714286,3.0182840645738467,6.052147638563145,3.033863573989298,single_feature_ablation_jsma.csv
+single_num_root (JSMA),official,mlp,2,raw ASR,38,1000,3.8,2.780900450930263,5.172692033135032,2.391791582204769,single_feature_ablation_jsma.csv
+single_num_root (JSMA),official,mlp,2,conditional ASR,22,699,3.1473533619456364,2.0875077540411455,4.719355759811306,2.63184800577016,single_feature_ablation_jsma.csv
+single_num_root (JSMA),official,mlp,3,raw ASR,66,1000,6.6,5.221235045948585,8.3109275905976,3.089692544649017,single_feature_ablation_jsma.csv
+single_num_root (JSMA),official,mlp,3,conditional ASR,36,687,5.240174672489083,3.808861005037053,7.169266878335759,3.360405873298706,single_feature_ablation_jsma.csv
+single_num_root (JSMA),official,mlp,4,raw ASR,65,1000,6.5,5.132377056906204,8.20055093133709,3.0681738744308857,single_feature_ablation_jsma.csv
+single_num_root (JSMA),official,mlp,4,conditional ASR,30,683,4.392386530014641,3.093827970730461,6.201105816509148,3.1072778457786874,single_feature_ablation_jsma.csv
+single_num_access_files (JSMA),random,mlp,0,raw ASR,37,1000,3.7,2.6961180875554733,5.058239748206931,2.3621216606514577,single_feature_ablation_jsma.csv
+single_num_access_files (JSMA),random,mlp,0,conditional ASR,37,996,3.714859437751004,2.706993357725327,5.078386827700028,2.3713934699747012,single_feature_ablation_jsma.csv
+single_num_access_files (JSMA),random,mlp,1,raw ASR,29,1000,2.9,2.026644815669875,4.133835833669417,2.1071910179995426,single_feature_ablation_jsma.csv
+single_num_access_files (JSMA),random,mlp,1,conditional ASR,29,996,2.9116465863453813,2.034814029046699,4.150312450268901,2.115498421222201,single_feature_ablation_jsma.csv
+single_num_access_files (JSMA),random,mlp,2,raw ASR,69,1000,6.9,5.488394558591125,8.641472022863727,3.1530774642726023,single_feature_ablation_jsma.csv
+single_num_access_files (JSMA),random,mlp,2,conditional ASR,69,994,6.941649899396379,5.5217457406196875,8.693083435583357,3.171337694963669,single_feature_ablation_jsma.csv
+single_num_access_files (JSMA),random,mlp,3,raw ASR,91,1000,9.1,7.470470437164412,11.042558406953997,3.572087969789586,single_feature_ablation_jsma.csv
+single_num_access_files (JSMA),random,mlp,3,conditional ASR,91,995,9.14572864321608,7.508312484871499,11.097388868385533,3.589076383514034,single_feature_ablation_jsma.csv
+single_num_access_files (JSMA),random,mlp,4,raw ASR,101,1000,10.1,8.382401065239915,12.122974261907386,3.740573196667471,single_feature_ablation_jsma.csv
+single_num_access_files (JSMA),random,mlp,4,conditional ASR,101,997,10.130391173520561,8.407840911322593,12.158998822039381,3.7511579107167874,single_feature_ablation_jsma.csv
+single_num_access_files (JSMA),official,mlp,0,raw ASR,161,1000,16.1,13.952453255948704,18.507000969371934,4.554547713423229,single_feature_ablation_jsma.csv
+single_num_access_files (JSMA),official,mlp,0,conditional ASR,145,706,20.53824362606232,17.72154980149656,23.673814637891365,5.952264836394805,single_feature_ablation_jsma.csv
+single_num_access_files (JSMA),official,mlp,1,raw ASR,111,1000,11.1,9.299921045824965,13.197800764351225,3.897879718526261,single_feature_ablation_jsma.csv
+single_num_access_files (JSMA),official,mlp,1,conditional ASR,106,689,15.384615384615385,12.883117570017813,18.26996313448914,5.386845564471327,single_feature_ablation_jsma.csv
+single_num_access_files (JSMA),official,mlp,2,raw ASR,198,1000,19.8,17.44775624311303,22.383379969414506,4.935623726301475,single_feature_ablation_jsma.csv
+single_num_access_files (JSMA),official,mlp,2,conditional ASR,187,697,26.829268292682926,23.67353124027544,30.239012611865952,6.56548137159051,single_feature_ablation_jsma.csv
+single_num_access_files (JSMA),official,mlp,3,raw ASR,285,1000,28.5,25.788577698507105,31.375972916371758,5.587395217864655,single_feature_ablation_jsma.csv
+single_num_access_files (JSMA),official,mlp,3,conditional ASR,235,696,33.764367816091955,30.348680918302694,37.358290832008656,7.009609913705961,single_feature_ablation_jsma.csv
+single_num_access_files (JSMA),official,mlp,4,raw ASR,236,1000,23.6,21.07233759531616,26.329715252721154,5.2573776574049935,single_feature_ablation_jsma.csv
+single_num_access_files (JSMA),official,mlp,4,conditional ASR,211,691,30.53545586107091,27.216940199900176,34.069192545178836,6.852252345278664,single_feature_ablation_jsma.csv
+single_logged_in (JSMA),random,mlp,0,raw ASR,159,1000,15.9,13.764630274692419,18.296354654022444,4.531724379330027,single_feature_ablation_jsma.csv
+single_logged_in (JSMA),random,mlp,0,conditional ASR,159,996,15.963855421686747,13.820555182354857,18.368694021244263,4.548138838889404,single_feature_ablation_jsma.csv
+single_logged_in (JSMA),random,mlp,1,raw ASR,80,1000,8.0,6.474803809836388,9.846643902950241,3.3718400931138537,single_feature_ablation_jsma.csv
+single_logged_in (JSMA),random,mlp,1,conditional ASR,80,997,8.02407221664995,6.494430280247952,9.875940608838805,3.381510328590853,single_feature_ablation_jsma.csv
+single_logged_in (JSMA),random,mlp,2,raw ASR,462,1000,46.2,43.130413072430194,49.29867029206003,6.168257219629836,single_feature_ablation_jsma.csv
+single_logged_in (JSMA),random,mlp,2,conditional ASR,462,994,46.478873239436616,43.39777614962951,49.58708137646185,6.189305226832342,single_feature_ablation_jsma.csv
+single_logged_in (JSMA),random,mlp,3,raw ASR,294,1000,29.4,26.659400902031273,32.298261547573595,5.638860645542321,single_feature_ablation_jsma.csv
+single_logged_in (JSMA),random,mlp,3,conditional ASR,294,995,29.547738693467338,26.7958051594745,32.456987522906324,5.661182363431827,single_feature_ablation_jsma.csv
+single_logged_in (JSMA),random,mlp,4,raw ASR,626,1000,62.6,59.55817549893309,65.54539018723092,5.987214688297837,single_feature_ablation_jsma.csv
+single_logged_in (JSMA),random,mlp,4,conditional ASR,626,994,62.97786720321932,59.93148747047756,65.92432336192853,5.992835891450965,single_feature_ablation_jsma.csv
+single_logged_in (JSMA),official,mlp,0,raw ASR,150,1000,15.0,12.921007251308831,17.34686584268003,4.425858591371201,single_feature_ablation_jsma.csv
+single_logged_in (JSMA),official,mlp,0,conditional ASR,149,690,21.594202898550726,18.68574931720955,24.817194328407545,6.131445011197995,single_feature_ablation_jsma.csv
+single_logged_in (JSMA),official,mlp,1,raw ASR,110,1000,11.0,9.20793726718571,13.09054989468759,3.88261262750188,single_feature_ablation_jsma.csv
+single_logged_in (JSMA),official,mlp,1,conditional ASR,108,696,15.517241379310345,13.01735031599299,18.395687029801003,5.378336713808013,single_feature_ablation_jsma.csv
+single_logged_in (JSMA),official,mlp,2,raw ASR,200,1000,20.0,17.637709044319852,22.591896464813463,4.954187420493611,single_feature_ablation_jsma.csv
+single_logged_in (JSMA),official,mlp,2,conditional ASR,165,692,23.84393063583815,20.81886746245491,27.157787936389195,6.338920473934284,single_feature_ablation_jsma.csv
+single_logged_in (JSMA),official,mlp,3,raw ASR,336,1000,33.6,30.740158982270955,36.58535869605525,5.845199713784299,single_feature_ablation_jsma.csv
+single_logged_in (JSMA),official,mlp,3,conditional ASR,317,692,45.809248554913296,42.130348385983325,49.53441960609666,7.404071220113339,single_feature_ablation_jsma.csv
+single_logged_in (JSMA),official,mlp,4,raw ASR,287,1000,28.7,25.981978203919994,31.581041707564655,5.599063503644663,single_feature_ablation_jsma.csv
+single_logged_in (JSMA),official,mlp,4,conditional ASR,273,688,39.68023255813954,36.09154403763303,43.38352236818027,7.291978330547244,single_feature_ablation_jsma.csv
+nopair_num_access_files_logged_in (JSMA),random,mlp,0,raw ASR,74,1000,7.4,5.935499258410698,9.190540564558598,3.255041306147899,noroot_pair_ablation_jsma.csv
+nopair_num_access_files_logged_in (JSMA),random,mlp,0,conditional ASR,74,993,7.452165156092649,5.977634726168687,9.254622868768129,3.2769881425994414,noroot_pair_ablation_jsma.csv
+nopair_num_access_files_logged_in (JSMA),random,mlp,1,raw ASR,281,1000,28.1,25.401977830646654,30.96563419102067,5.563656360374014,noroot_pair_ablation_jsma.csv
+nopair_num_access_files_logged_in (JSMA),random,mlp,1,conditional ASR,281,994,28.269617706237426,25.558006715698443,31.14854258817973,5.590535872481284,noroot_pair_ablation_jsma.csv
+nopair_num_access_files_logged_in (JSMA),random,mlp,2,raw ASR,105,1000,10.5,8.748778261441682,12.55353565891717,3.8047573974754876,noroot_pair_ablation_jsma.csv
+nopair_num_access_files_logged_in (JSMA),random,mlp,2,conditional ASR,105,994,10.56338028169014,8.802055390414107,12.628348901809241,3.826293511395135,noroot_pair_ablation_jsma.csv
+nopair_num_access_files_logged_in (JSMA),random,mlp,3,raw ASR,115,1000,11.5,9.668343178743777,13.62631722464397,3.957974045900192,noroot_pair_ablation_jsma.csv
+nopair_num_access_files_logged_in (JSMA),random,mlp,3,conditional ASR,115,993,11.581067472306144,9.737140453531193,13.721099244618856,3.9839587910876633,noroot_pair_ablation_jsma.csv
+nopair_num_access_files_logged_in (JSMA),random,mlp,4,raw ASR,125,1000,12.5,10.592623063520474,14.694383822896162,4.101760759375689,noroot_pair_ablation_jsma.csv
+nopair_num_access_files_logged_in (JSMA),random,mlp,4,conditional ASR,125,993,12.58811681772407,10.668037494035051,14.796539302459685,4.128501808424634,noroot_pair_ablation_jsma.csv
+nopair_num_access_files_logged_in (JSMA),official,mlp,0,raw ASR,144,1000,14.4,12.360094991201349,16.712370212970175,4.352275221768827,noroot_pair_ablation_jsma.csv
+nopair_num_access_files_logged_in (JSMA),official,mlp,0,conditional ASR,133,696,19.10919540229885,16.360969172822376,22.19654344945141,5.8355742766290355,noroot_pair_ablation_jsma.csv
+nopair_num_access_files_logged_in (JSMA),official,mlp,1,raw ASR,183,1000,18.3,16.0262841168905,20.816332371093697,4.790048254203194,noroot_pair_ablation_jsma.csv
+nopair_num_access_files_logged_in (JSMA),official,mlp,1,conditional ASR,172,691,24.891461649782922,21.812323422193153,28.248226996180144,6.435903573986989,noroot_pair_ablation_jsma.csv
+nopair_num_access_files_logged_in (JSMA),official,mlp,2,raw ASR,142,1000,14.2,12.173404205455421,16.500591702110327,4.327187496654905,noroot_pair_ablation_jsma.csv
+nopair_num_access_files_logged_in (JSMA),official,mlp,2,conditional ASR,126,687,18.34061135371179,15.62547288377147,21.40783708251662,5.7823641987451495,noroot_pair_ablation_jsma.csv
+nopair_num_access_files_logged_in (JSMA),official,mlp,3,raw ASR,103,1000,10.3,8.565481000508717,12.33836362324436,3.772882622735643,noroot_pair_ablation_jsma.csv
+nopair_num_access_files_logged_in (JSMA),official,mlp,3,conditional ASR,96,712,13.48314606741573,11.169455591017998,16.18876128892232,5.019305697904319,noroot_pair_ablation_jsma.csv
+nopair_num_access_files_logged_in (JSMA),official,mlp,4,raw ASR,110,1000,11.0,9.20793726718571,13.09054989468759,3.88261262750188,noroot_pair_ablation_jsma.csv
+nopair_num_access_files_logged_in (JSMA),official,mlp,4,conditional ASR,98,686,14.285714285714286,11.865765207015247,17.10342130177033,5.237656094755083,noroot_pair_ablation_jsma.csv
+pair_A_num_root_logged_in (JSMA),random,mlp,0,raw ASR,12,1000,1.2,0.6877647806403522,2.0857268475498283,1.397962066909476,multimodel_hardening_jsma.csv
+pair_A_num_root_logged_in (JSMA),random,mlp,0,conditional ASR,12,994,1.2072434607645874,0.6919241416367828,2.09824443420078,1.406320292563997,multimodel_hardening_jsma.csv
+pair_A_num_root_logged_in (JSMA),random,mlp,1,raw ASR,19,1000,1.9,1.2196885750790905,2.948445591231312,1.7287570161522214,multimodel_hardening_jsma.csv
+pair_A_num_root_logged_in (JSMA),random,mlp,1,conditional ASR,19,996,1.9076305220883534,1.2246002012716088,2.9602091454067962,1.7356089441351876,multimodel_hardening_jsma.csv
+pair_A_num_root_logged_in (JSMA),random,mlp,2,raw ASR,16,1000,1.6,0.9872242002277388,2.583206021173997,1.595981820946258,multimodel_hardening_jsma.csv
+pair_A_num_root_logged_in (JSMA),random,mlp,2,conditional ASR,16,991,1.6145307769929365,0.9962113262009911,2.6065193906291397,1.6103080644281489,multimodel_hardening_jsma.csv
+pair_A_num_root_logged_in (JSMA),random,mlp,3,raw ASR,15,1000,1.5,0.9110978804081669,2.4600976926906797,1.548999812282513,multimodel_hardening_jsma.csv
+pair_A_num_root_logged_in (JSMA),random,mlp,3,conditional ASR,15,997,1.5045135406218655,0.9138455880005849,2.4674550688057386,1.5536094808051535,multimodel_hardening_jsma.csv
+pair_A_num_root_logged_in (JSMA),random,mlp,4,raw ASR,22,1000,2.2,1.4572707764791057,3.3085673347399633,1.8512965582608576,multimodel_hardening_jsma.csv
+pair_A_num_root_logged_in (JSMA),random,mlp,4,conditional ASR,22,995,2.2110552763819094,1.4646159158200123,3.3250790250747406,1.860463109254728,multimodel_hardening_jsma.csv
+pair_A_num_root_logged_in (JSMA),official,mlp,0,raw ASR,43,1000,4.3,3.2078653411713365,5.741900384408401,2.534035043237065,multimodel_hardening_jsma.csv
+pair_A_num_root_logged_in (JSMA),official,mlp,0,conditional ASR,15,698,2.1489971346704873,1.306572214642401,3.515237382863852,2.208665168221451,multimodel_hardening_jsma.csv
+pair_A_num_root_logged_in (JSMA),official,mlp,1,raw ASR,24,1000,2.4,1.6180168466636995,3.5462905611611486,1.928273714497449,multimodel_hardening_jsma.csv
+pair_A_num_root_logged_in (JSMA),official,mlp,1,conditional ASR,7,677,1.03397341211226,0.5017410207403795,2.1187602118957543,1.6170191911553746,multimodel_hardening_jsma.csv
+pair_A_num_root_logged_in (JSMA),official,mlp,2,raw ASR,19,1000,1.9,1.2196885750790905,2.948445591231312,1.7287570161522214,multimodel_hardening_jsma.csv
+pair_A_num_root_logged_in (JSMA),official,mlp,2,conditional ASR,9,684,1.3157894736842106,0.693758043432834,2.481604322502677,1.7878462790698428,multimodel_hardening_jsma.csv
+pair_A_num_root_logged_in (JSMA),official,mlp,3,raw ASR,30,1000,3.0,2.10937388288347,4.250341414758712,2.140967531875243,multimodel_hardening_jsma.csv
+pair_A_num_root_logged_in (JSMA),official,mlp,3,conditional ASR,12,697,1.721664275466284,0.9875592887544625,2.985016601311024,1.9974573125565616,multimodel_hardening_jsma.csv
+pair_A_num_root_logged_in (JSMA),official,mlp,4,raw ASR,15,1000,1.5,0.9110978804081669,2.4600976926906797,1.548999812282513,multimodel_hardening_jsma.csv
+pair_A_num_root_logged_in (JSMA),official,mlp,4,conditional ASR,14,695,2.014388489208633,1.2036563630349513,3.3526644474714944,2.149008084436543,multimodel_hardening_jsma.csv
+pair_B_num_root_num_access_files (JSMA),random,mlp,0,raw ASR,0,1000,0.0,2.168404344971009e-17,0.38267584855551234,0.38267584855551234,multimodel_hardening_jsma.csv
+pair_B_num_root_num_access_files (JSMA),random,mlp,0,conditional ASR,0,995,0.0,0.0,0.3845914470980845,0.3845914470980845,multimodel_hardening_jsma.csv
+pair_B_num_root_num_access_files (JSMA),random,mlp,1,raw ASR,0,1000,0.0,2.168404344971009e-17,0.38267584855551234,0.38267584855551234,multimodel_hardening_jsma.csv
+pair_B_num_root_num_access_files (JSMA),random,mlp,1,conditional ASR,0,997,0.0,0.0,0.38382291089545506,0.38382291089545506,multimodel_hardening_jsma.csv
+pair_B_num_root_num_access_files (JSMA),random,mlp,2,raw ASR,1,1000,0.1,0.01765463706260781,0.5642558597957935,0.5466012227331858,multimodel_hardening_jsma.csv
+pair_B_num_root_num_access_files (JSMA),random,mlp,2,conditional ASR,1,996,0.10040160642570281,0.017725548018211787,0.5665129599132441,0.5487874118950323,multimodel_hardening_jsma.csv
+pair_B_num_root_num_access_files (JSMA),random,mlp,3,raw ASR,0,1000,0.0,2.168404344971009e-17,0.38267584855551234,0.38267584855551234,multimodel_hardening_jsma.csv
+pair_B_num_root_num_access_files (JSMA),random,mlp,3,conditional ASR,0,996,0.0,2.168404344971009e-17,0.38420679466773644,0.38420679466773644,multimodel_hardening_jsma.csv
+pair_B_num_root_num_access_files (JSMA),random,mlp,4,raw ASR,0,1000,0.0,2.168404344971009e-17,0.38267584855551234,0.38267584855551234,multimodel_hardening_jsma.csv
+pair_B_num_root_num_access_files (JSMA),random,mlp,4,conditional ASR,0,995,0.0,0.0,0.3845914470980845,0.3845914470980845,multimodel_hardening_jsma.csv
+pair_B_num_root_num_access_files (JSMA),official,mlp,0,raw ASR,45,1000,4.5,3.3799512285631708,5.968283793622345,2.5883325650591744,multimodel_hardening_jsma.csv
+pair_B_num_root_num_access_files (JSMA),official,mlp,0,conditional ASR,1,709,0.14104372355430184,0.02490202084209788,0.7945591297983376,0.7696571089562396,multimodel_hardening_jsma.csv
+pair_B_num_root_num_access_files (JSMA),official,mlp,1,raw ASR,35,1000,3.5,2.527226301711295,4.828662237445333,2.301435935734038,multimodel_hardening_jsma.csv
+pair_B_num_root_num_access_files (JSMA),official,mlp,1,conditional ASR,23,684,3.3625730994152048,2.250946547757947,4.995121304294389,2.7441747565364425,multimodel_hardening_jsma.csv
+pair_B_num_root_num_access_files (JSMA),official,mlp,2,raw ASR,11,1000,1.1,0.6153174098086638,1.9589395700786276,1.3436221602699638,multimodel_hardening_jsma.csv
+pair_B_num_root_num_access_files (JSMA),official,mlp,2,conditional ASR,2,683,0.29282576866764276,0.08034015209435501,1.0613292564701629,0.9809891043758078,multimodel_hardening_jsma.csv
+pair_B_num_root_num_access_files (JSMA),official,mlp,3,raw ASR,16,1000,1.6,0.9872242002277388,2.583206021173997,1.595981820946258,multimodel_hardening_jsma.csv
+pair_B_num_root_num_access_files (JSMA),official,mlp,3,conditional ASR,8,703,1.1379800853485065,0.5777362719219553,2.229323015997848,1.6515867440758927,multimodel_hardening_jsma.csv
+pair_B_num_root_num_access_files (JSMA),official,mlp,4,raw ASR,33,1000,3.3,2.359292795842691,4.598126446708159,2.2388336508654683,multimodel_hardening_jsma.csv
+pair_B_num_root_num_access_files (JSMA),official,mlp,4,conditional ASR,1,709,0.14104372355430184,0.02490202084209788,0.7945591297983376,0.7696571089562396,multimodel_hardening_jsma.csv
+attack suite: no_attack,random,mlp,det,raw ASR,5,1000,0.5,0.21375355273244595,1.1650955373375114,0.9513419846050654,asr_seeds_mlp_random.csv
+attack suite: no_attack,random,mlp,det,conditional ASR,0,995,0.0,0.0,0.3845914470980845,0.3845914470980845,asr_seeds_mlp_random.csv
+attack suite: fgsm,random,mlp,det,raw ASR,52,1000,5.2,3.9873036283777417,6.755573931927998,2.7682703035502563,asr_seeds_mlp_random.csv
+attack suite: fgsm,random,mlp,det,conditional ASR,52,995,5.226130653266332,4.0074513360160084,6.789202914601473,2.781751578585465,asr_seeds_mlp_random.csv
+attack suite: pgd,random,mlp,det,raw ASR,47,1000,4.7,3.55271051063845,6.193993808152845,2.641283297514395,asr_seeds_mlp_random.csv
+attack suite: pgd,random,mlp,det,conditional ASR,47,995,4.723618090452261,3.570655690083874,6.224838675579819,2.6541829854959453,asr_seeds_mlp_random.csv
+attack suite: jsma,random,mlp,det,raw ASR,148,1000,14.8,12.733898867646579,17.135504929736502,4.401606062089924,asr_seeds_mlp_random.csv
+attack suite: jsma,random,mlp,det,conditional ASR,148,995,14.874371859296483,12.798600480994796,17.220323560735416,4.4217230797406195,asr_seeds_mlp_random.csv
+attack suite: nes,random,mlp,0,raw ASR,67,1000,6.7,5.310191960662385,8.421205324186689,3.111013363524303,asr_seeds_mlp_random.csv
+attack suite: nes,random,mlp,0,conditional ASR,62,995,6.231155778894473,4.891024833868742,7.907949186656316,3.0169243527875733,asr_seeds_mlp_random.csv
+attack suite: nes,random,mlp,1,raw ASR,67,1000,6.7,5.310191960662385,8.421205324186689,3.111013363524303,asr_seeds_mlp_random.csv
+attack suite: nes,random,mlp,1,conditional ASR,62,995,6.231155778894473,4.891024833868742,7.907949186656316,3.0169243527875733,asr_seeds_mlp_random.csv
+attack suite: nes,random,mlp,2,raw ASR,67,1000,6.7,5.310191960662385,8.421205324186689,3.111013363524303,asr_seeds_mlp_random.csv
+attack suite: nes,random,mlp,2,conditional ASR,62,995,6.231155778894473,4.891024833868742,7.907949186656316,3.0169243527875733,asr_seeds_mlp_random.csv
+attack suite: nes,random,mlp,3,raw ASR,68,1000,6.8,5.399245780853016,8.531386152298948,3.1321403714459324,asr_seeds_mlp_random.csv
+attack suite: nes,random,mlp,3,conditional ASR,63,995,6.331658291457287,4.980022551523308,8.019183445992507,3.0391608944692,asr_seeds_mlp_random.csv
+attack suite: nes,random,mlp,4,raw ASR,68,1000,6.8,5.399245780853016,8.531386152298948,3.1321403714459324,asr_seeds_mlp_random.csv
+attack suite: nes,random,mlp,4,conditional ASR,63,995,6.331658291457287,4.980022551523308,8.019183445992507,3.0391608944692,asr_seeds_mlp_random.csv
+attack suite: zoo,random,mlp,0,raw ASR,7,1000,0.7,0.3394868400990765,1.4378315465766587,1.0983447064775824,asr_seeds_mlp_random.csv
+attack suite: zoo,random,mlp,0,conditional ASR,2,995,0.20100502512562815,0.055140145752902985,0.7299152553266969,0.6747751095737938,asr_seeds_mlp_random.csv
+attack suite: zoo,random,mlp,1,raw ASR,5,1000,0.5,0.21375355273244595,1.1650955373375114,0.9513419846050654,asr_seeds_mlp_random.csv
+attack suite: zoo,random,mlp,1,conditional ASR,2,995,0.20100502512562815,0.055140145752902985,0.7299152553266969,0.6747751095737938,asr_seeds_mlp_random.csv
+attack suite: zoo,random,mlp,2,raw ASR,6,1000,0.6,0.27526691418763743,1.302816824185209,1.0275499099975716,asr_seeds_mlp_random.csv
+attack suite: zoo,random,mlp,2,conditional ASR,1,995,0.10050251256281408,0.01774336485229539,0.5670800592365468,0.5493366943842514,asr_seeds_mlp_random.csv
+attack suite: zoo,random,mlp,3,raw ASR,6,1000,0.6,0.27526691418763743,1.302816824185209,1.0275499099975716,asr_seeds_mlp_random.csv
+attack suite: zoo,random,mlp,3,conditional ASR,2,995,0.20100502512562815,0.055140145752902985,0.7299152553266969,0.6747751095737938,asr_seeds_mlp_random.csv
+attack suite: zoo,random,mlp,4,raw ASR,7,1000,0.7,0.3394868400990765,1.4378315465766587,1.0983447064775824,asr_seeds_mlp_random.csv
+attack suite: zoo,random,mlp,4,conditional ASR,3,995,0.3015075376884422,0.1025916042788841,0.8826957737914732,0.7801041695125892,asr_seeds_mlp_random.csv
+attack suite: rl_ppo,random,mlp,0,raw ASR,1000,1000,100.0,99.61732415144449,100.0,0.38267584855550263,asr_seeds_mlp_random.csv
+attack suite: rl_ppo,random,mlp,0,conditional ASR,995,995,100.0,99.61540855290193,100.0,0.38459144709807047,asr_seeds_mlp_random.csv
+attack suite: rl_ppo,random,mlp,1,raw ASR,1000,1000,100.0,99.61732415144449,100.0,0.38267584855550263,asr_seeds_mlp_random.csv
+attack suite: rl_ppo,random,mlp,1,conditional ASR,995,995,100.0,99.61540855290193,100.0,0.38459144709807047,asr_seeds_mlp_random.csv
+attack suite: rl_ppo,random,mlp,2,raw ASR,1000,1000,100.0,99.61732415144449,100.0,0.38267584855550263,asr_seeds_mlp_random.csv
+attack suite: rl_ppo,random,mlp,2,conditional ASR,995,995,100.0,99.61540855290193,100.0,0.38459144709807047,asr_seeds_mlp_random.csv
+attack suite: rl_ppo,random,mlp,3,raw ASR,1000,1000,100.0,99.61732415144449,100.0,0.38267584855550263,asr_seeds_mlp_random.csv
+attack suite: rl_ppo,random,mlp,3,conditional ASR,995,995,100.0,99.61540855290193,100.0,0.38459144709807047,asr_seeds_mlp_random.csv
+attack suite: rl_ppo,random,mlp,4,raw ASR,1000,1000,100.0,99.61732415144449,100.0,0.38267584855550263,asr_seeds_mlp_random.csv
+attack suite: rl_ppo,random,mlp,4,conditional ASR,995,995,100.0,99.61540855290193,100.0,0.38459144709807047,asr_seeds_mlp_random.csv
+attack suite: rl_dqn,random,mlp,0,raw ASR,378,1000,37.8,34.84676960370269,40.84660330334485,5.999833699642155,asr_seeds_mlp_random.csv
+attack suite: rl_dqn,random,mlp,0,conditional ASR,373,995,37.48743718592965,34.53306558599193,40.53805327865876,6.00498769266683,asr_seeds_mlp_random.csv
+attack suite: rl_dqn,random,mlp,1,raw ASR,478,1000,47.8,44.718362950053255,50.898474787283185,6.180111837229934,asr_seeds_mlp_random.csv
+attack suite: rl_dqn,random,mlp,1,conditional ASR,473,995,47.537688442211056,44.45013420063796,50.6441823630885,6.194048162450539,asr_seeds_mlp_random.csv
+attack suite: rl_dqn,random,mlp,2,raw ASR,392,1000,39.2,36.221022518836484,42.261635464451516,6.040612945615031,asr_seeds_mlp_random.csv
+attack suite: rl_dqn,random,mlp,2,conditional ASR,387,995,38.89447236180904,35.913562393261664,41.96080414925962,6.047241755997956,asr_seeds_mlp_random.csv
+attack suite: rl_dqn,random,mlp,3,raw ASR,251,1000,25.1,22.511381079019806,27.879191493560835,5.3678104145410295,asr_seeds_mlp_random.csv
+attack suite: rl_dqn,random,mlp,3,conditional ASR,246,995,24.723618090452263,22.143685128816408,27.497972658008052,5.354287529191643,asr_seeds_mlp_random.csv
+attack suite: rl_dqn,random,mlp,4,raw ASR,343,1000,34.3,31.422862354261582,37.297297862184855,5.87443550792327,asr_seeds_mlp_random.csv
+attack suite: rl_dqn,random,mlp,4,conditional ASR,338,995,33.969849246231156,31.09375942087116,36.96924024910301,5.875480828231849,asr_seeds_mlp_random.csv
+attack suite: no_attack,official,mlp,det,raw ASR,314,1000,31.4,28.599234617462493,34.34312079820016,5.743886180737667,asr_seeds_mlp_official.csv
+attack suite: no_attack,official,mlp,det,conditional ASR,0,686,0.0,0.0,0.556861112299806,0.556861112299806,asr_seeds_mlp_official.csv
+attack suite: fgsm,official,mlp,det,raw ASR,134,1000,13.4,11.428107599412643,15.652011121729995,4.223903522317352,asr_seeds_mlp_official.csv
+attack suite: fgsm,official,mlp,det,conditional ASR,123,686,17.93002915451895,15.2404793402857,20.976749361480945,5.736270021195244,asr_seeds_mlp_official.csv
+attack suite: pgd,official,mlp,det,raw ASR,118,1000,11.8,9.945155840122327,13.947208508174084,4.002052668051756,asr_seeds_mlp_official.csv
+attack suite: pgd,official,mlp,det,conditional ASR,110,686,16.034985422740526,13.479450818242425,18.96879594317407,5.489345124931644,asr_seeds_mlp_official.csv
+attack suite: jsma,official,mlp,det,raw ASR,197,1000,19.7,17.35281617357852,22.279085390646124,4.926269217067603,asr_seeds_mlp_official.csv
+attack suite: jsma,official,mlp,det,conditional ASR,167,686,24.34402332361516,21.281190775452288,27.69259218596103,6.4114014105087405,asr_seeds_mlp_official.csv
+attack suite: nes,official,mlp,0,raw ASR,454,1000,45.4,42.33763038248614,48.497575795580964,6.159945413094825,asr_seeds_mlp_official.csv
+attack suite: nes,official,mlp,0,conditional ASR,140,686,20.408163265306122,17.560909774142992,23.58498761885078,6.0240778447077865,asr_seeds_mlp_official.csv
+attack suite: nes,official,mlp,1,raw ASR,455,1000,45.5,42.43668459985875,48.597756226511244,6.161071626652492,asr_seeds_mlp_official.csv
+attack suite: nes,official,mlp,1,conditional ASR,141,686,20.55393586005831,17.697969860826003,23.737849219887007,6.039879359061001,asr_seeds_mlp_official.csv
+attack suite: nes,official,mlp,2,raw ASR,454,1000,45.4,42.33763038248614,48.497575795580964,6.159945413094825,asr_seeds_mlp_official.csv
+attack suite: nes,official,mlp,2,conditional ASR,140,686,20.408163265306122,17.560909774142992,23.58498761885078,6.0240778447077865,asr_seeds_mlp_official.csv
+attack suite: nes,official,mlp,3,raw ASR,454,1000,45.4,42.33763038248614,48.497575795580964,6.159945413094825,asr_seeds_mlp_official.csv
+attack suite: nes,official,mlp,3,conditional ASR,140,686,20.408163265306122,17.560909774142992,23.58498761885078,6.0240778447077865,asr_seeds_mlp_official.csv
+attack suite: nes,official,mlp,4,raw ASR,454,1000,45.4,42.33763038248614,48.497575795580964,6.159945413094825,asr_seeds_mlp_official.csv
+attack suite: nes,official,mlp,4,conditional ASR,140,686,20.408163265306122,17.560909774142992,23.58498761885078,6.0240778447077865,asr_seeds_mlp_official.csv
+attack suite: zoo,official,mlp,0,raw ASR,307,1000,30.7,27.919575142340996,33.62813773520143,5.708562592860433,asr_seeds_mlp_official.csv
+attack suite: zoo,official,mlp,0,conditional ASR,6,686,0.8746355685131195,0.4014522097555779,1.8949390288596837,1.4934868191041057,asr_seeds_mlp_official.csv
+attack suite: zoo,official,mlp,1,raw ASR,314,1000,31.4,28.599234617462493,34.34312079820016,5.743886180737667,asr_seeds_mlp_official.csv
+attack suite: zoo,official,mlp,1,conditional ASR,6,686,0.8746355685131195,0.4014522097555779,1.8949390288596837,1.4934868191041057,asr_seeds_mlp_official.csv
+attack suite: zoo,official,mlp,2,raw ASR,309,1000,30.9,28.113685771666347,33.83249640248185,5.718810630815508,asr_seeds_mlp_official.csv
+attack suite: zoo,official,mlp,2,conditional ASR,5,686,0.7288629737609329,0.31171683931321276,1.6947527115828058,1.3830358722695932,asr_seeds_mlp_official.csv
+attack suite: zoo,official,mlp,3,raw ASR,313,1000,31.3,28.502093895360765,34.241026871999,5.7389329766382335,asr_seeds_mlp_official.csv
+attack suite: zoo,official,mlp,3,conditional ASR,9,686,1.3119533527696794,0.6917310547916938,2.4744252469812955,1.7826941921896018,asr_seeds_mlp_official.csv
+attack suite: zoo,official,mlp,4,raw ASR,317,1000,31.7,28.890749002619593,34.64931035795173,5.758561355332137,asr_seeds_mlp_official.csv
+attack suite: zoo,official,mlp,4,conditional ASR,9,686,1.3119533527696794,0.6917310547916938,2.4744252469812955,1.7826941921896018,asr_seeds_mlp_official.csv
+attack suite: rl_ppo,official,mlp,0,raw ASR,1000,1000,100.0,99.61732415144449,100.0,0.38267584855550263,asr_seeds_mlp_official.csv
+attack suite: rl_ppo,official,mlp,0,conditional ASR,686,686,100.0,99.4431388877002,100.0,0.5568611122998002,asr_seeds_mlp_official.csv
+attack suite: rl_ppo,official,mlp,1,raw ASR,1000,1000,100.0,99.61732415144449,100.0,0.38267584855550263,asr_seeds_mlp_official.csv
+attack suite: rl_ppo,official,mlp,1,conditional ASR,686,686,100.0,99.4431388877002,100.0,0.5568611122998002,asr_seeds_mlp_official.csv
+attack suite: rl_ppo,official,mlp,2,raw ASR,1000,1000,100.0,99.61732415144449,100.0,0.38267584855550263,asr_seeds_mlp_official.csv
+attack suite: rl_ppo,official,mlp,2,conditional ASR,686,686,100.0,99.4431388877002,100.0,0.5568611122998002,asr_seeds_mlp_official.csv
+attack suite: rl_ppo,official,mlp,3,raw ASR,1000,1000,100.0,99.61732415144449,100.0,0.38267584855550263,asr_seeds_mlp_official.csv
+attack suite: rl_ppo,official,mlp,3,conditional ASR,686,686,100.0,99.4431388877002,100.0,0.5568611122998002,asr_seeds_mlp_official.csv
+attack suite: rl_ppo,official,mlp,4,raw ASR,1000,1000,100.0,99.61732415144449,100.0,0.38267584855550263,asr_seeds_mlp_official.csv
+attack suite: rl_ppo,official,mlp,4,conditional ASR,686,686,100.0,99.4431388877002,100.0,0.5568611122998002,asr_seeds_mlp_official.csv
+attack suite: rl_dqn,official,mlp,0,raw ASR,551,1000,55.1,52.00351373690727,58.157453326540086,6.1539395896328175,asr_seeds_mlp_official.csv
+attack suite: rl_dqn,official,mlp,0,conditional ASR,237,686,34.54810495626822,31.084592246678294,38.183708855082,7.09911660840371,asr_seeds_mlp_official.csv
+attack suite: rl_dqn,official,mlp,1,raw ASR,640,1000,64.0,60.9766237395941,66.91622702281036,5.939603283216255,asr_seeds_mlp_official.csv
+attack suite: rl_dqn,official,mlp,1,conditional ASR,326,686,47.521865889212826,43.809069275354176,51.262262033418715,7.453192758064542,asr_seeds_mlp_official.csv
+attack suite: rl_dqn,official,mlp,2,raw ASR,538,1000,53.8,50.701329707939976,56.86958692756981,6.168257219629836,asr_seeds_mlp_official.csv
+attack suite: rl_dqn,official,mlp,2,conditional ASR,228,686,33.23615160349854,29.81306806279113,36.84593784949598,7.032869786704854,asr_seeds_mlp_official.csv
+attack suite: rl_dqn,official,mlp,3,raw ASR,610,1000,61.0,57.940351950280665,63.975459363037125,6.0351074127564575,asr_seeds_mlp_official.csv
+attack suite: rl_dqn,official,mlp,3,conditional ASR,296,686,43.14868804664723,39.49068150123875,46.882999175956876,7.39231767471813,asr_seeds_mlp_official.csv
+attack suite: rl_dqn,official,mlp,4,raw ASR,651,1000,65.1,62.09303029513429,67.99140159860195,5.898371303467664,asr_seeds_mlp_official.csv
+attack suite: rl_dqn,official,mlp,4,conditional ASR,337,686,49.12536443148688,45.39964629534117,52.860823578343386,7.461177283002218,asr_seeds_mlp_official.csv
+attack suite: no_attack,random,rf,det,raw ASR,0,300,0.0,8.673617379884035e-17,1.2642971224546034,1.2642971224546034,asr_seeds_rf_parity_random.csv
+attack suite: no_attack,random,rf,det,conditional ASR,0,300,0.0,8.673617379884035e-17,1.2642971224546034,1.2642971224546034,asr_seeds_rf_parity_random.csv
+attack suite: nes,random,rf,0,raw ASR,10,300,3.3333333333333335,1.820494733885481,6.026182580405482,4.205687846520001,asr_seeds_rf_parity_random.csv
+attack suite: nes,random,rf,0,conditional ASR,10,300,3.3333333333333335,1.820494733885481,6.026182580405482,4.205687846520001,asr_seeds_rf_parity_random.csv
+attack suite: nes,random,rf,1,raw ASR,9,300,3.0,1.5861853809432311,5.602253914164096,4.016068533220865,asr_seeds_rf_parity_random.csv
+attack suite: nes,random,rf,1,conditional ASR,9,300,3.0,1.5861853809432311,5.602253914164096,4.016068533220865,asr_seeds_rf_parity_random.csv
+attack suite: nes,random,rf,2,raw ASR,10,300,3.3333333333333335,1.820494733885481,6.026182580405482,4.205687846520001,asr_seeds_rf_parity_random.csv
+attack suite: nes,random,rf,2,conditional ASR,10,300,3.3333333333333335,1.820494733885481,6.026182580405482,4.205687846520001,asr_seeds_rf_parity_random.csv
+attack suite: nes,random,rf,3,raw ASR,10,300,3.3333333333333335,1.820494733885481,6.026182580405482,4.205687846520001,asr_seeds_rf_parity_random.csv
+attack suite: nes,random,rf,3,conditional ASR,10,300,3.3333333333333335,1.820494733885481,6.026182580405482,4.205687846520001,asr_seeds_rf_parity_random.csv
+attack suite: nes,random,rf,4,raw ASR,8,300,2.6666666666666665,1.357306980864708,5.172894295058982,3.815587314194274,asr_seeds_rf_parity_random.csv
+attack suite: nes,random,rf,4,conditional ASR,8,300,2.6666666666666665,1.357306980864708,5.172894295058982,3.815587314194274,asr_seeds_rf_parity_random.csv
+attack suite: zoo,random,rf,0,raw ASR,0,300,0.0,8.673617379884035e-17,1.2642971224546034,1.2642971224546034,asr_seeds_rf_parity_random.csv
+attack suite: zoo,random,rf,0,conditional ASR,0,300,0.0,8.673617379884035e-17,1.2642971224546034,1.2642971224546034,asr_seeds_rf_parity_random.csv
+attack suite: zoo,random,rf,1,raw ASR,0,300,0.0,8.673617379884035e-17,1.2642971224546034,1.2642971224546034,asr_seeds_rf_parity_random.csv
+attack suite: zoo,random,rf,1,conditional ASR,0,300,0.0,8.673617379884035e-17,1.2642971224546034,1.2642971224546034,asr_seeds_rf_parity_random.csv
+attack suite: zoo,random,rf,2,raw ASR,0,300,0.0,8.673617379884035e-17,1.2642971224546034,1.2642971224546034,asr_seeds_rf_parity_random.csv
+attack suite: zoo,random,rf,2,conditional ASR,0,300,0.0,8.673617379884035e-17,1.2642971224546034,1.2642971224546034,asr_seeds_rf_parity_random.csv
+attack suite: zoo,random,rf,3,raw ASR,0,300,0.0,8.673617379884035e-17,1.2642971224546034,1.2642971224546034,asr_seeds_rf_parity_random.csv
+attack suite: zoo,random,rf,3,conditional ASR,0,300,0.0,8.673617379884035e-17,1.2642971224546034,1.2642971224546034,asr_seeds_rf_parity_random.csv
+attack suite: zoo,random,rf,4,raw ASR,0,300,0.0,8.673617379884035e-17,1.2642971224546034,1.2642971224546034,asr_seeds_rf_parity_random.csv
+attack suite: zoo,random,rf,4,conditional ASR,0,300,0.0,8.673617379884035e-17,1.2642971224546034,1.2642971224546034,asr_seeds_rf_parity_random.csv
+attack suite: rl_dqn,random,rf,0,raw ASR,1,300,0.3333333333333333,0.05886577218511581,1.8636693694531237,1.8048035972680079,asr_seeds_rf_parity_random.csv
+attack suite: rl_dqn,random,rf,0,conditional ASR,1,300,0.3333333333333333,0.05886577218511581,1.8636693694531237,1.8048035972680079,asr_seeds_rf_parity_random.csv
+attack suite: rl_dqn,random,rf,1,raw ASR,0,300,0.0,8.673617379884035e-17,1.2642971224546034,1.2642971224546034,asr_seeds_rf_parity_random.csv
+attack suite: rl_dqn,random,rf,1,conditional ASR,0,300,0.0,8.673617379884035e-17,1.2642971224546034,1.2642971224546034,asr_seeds_rf_parity_random.csv
+attack suite: rl_dqn,random,rf,2,raw ASR,0,300,0.0,8.673617379884035e-17,1.2642971224546034,1.2642971224546034,asr_seeds_rf_parity_random.csv
+attack suite: rl_dqn,random,rf,2,conditional ASR,0,300,0.0,8.673617379884035e-17,1.2642971224546034,1.2642971224546034,asr_seeds_rf_parity_random.csv
+attack suite: rl_dqn,random,rf,3,raw ASR,0,300,0.0,8.673617379884035e-17,1.2642971224546034,1.2642971224546034,asr_seeds_rf_parity_random.csv
+attack suite: rl_dqn,random,rf,3,conditional ASR,0,300,0.0,8.673617379884035e-17,1.2642971224546034,1.2642971224546034,asr_seeds_rf_parity_random.csv
+attack suite: rl_dqn,random,rf,4,raw ASR,0,300,0.0,8.673617379884035e-17,1.2642971224546034,1.2642971224546034,asr_seeds_rf_parity_random.csv
+attack suite: rl_dqn,random,rf,4,conditional ASR,0,300,0.0,8.673617379884035e-17,1.2642971224546034,1.2642971224546034,asr_seeds_rf_parity_random.csv
+attack suite: rl_ppo,random,rf,0,raw ASR,178,300,59.333333333333336,53.69084052348393,64.73982401365788,11.048983490173958,asr_seeds_rf_parity_random.csv
+attack suite: rl_ppo,random,rf,0,conditional ASR,178,300,59.333333333333336,53.69084052348393,64.73982401365788,11.048983490173958,asr_seeds_rf_parity_random.csv
+attack suite: rl_ppo,random,rf,1,raw ASR,203,300,67.66666666666667,62.17915462510746,72.70746039162523,10.528305766517775,asr_seeds_rf_parity_random.csv
+attack suite: rl_ppo,random,rf,1,conditional ASR,203,300,67.66666666666667,62.17915462510746,72.70746039162523,10.528305766517775,asr_seeds_rf_parity_random.csv
+attack suite: rl_ppo,random,rf,2,raw ASR,189,300,63.0,57.40445552913591,68.26682721902588,10.862371689889972,asr_seeds_rf_parity_random.csv
+attack suite: rl_ppo,random,rf,2,conditional ASR,189,300,63.0,57.40445552913591,68.26682721902588,10.862371689889972,asr_seeds_rf_parity_random.csv
+attack suite: rl_ppo,random,rf,3,raw ASR,188,300,62.666666666666664,57.065513288533076,67.94753144044509,10.88201815191201,asr_seeds_rf_parity_random.csv
+attack suite: rl_ppo,random,rf,3,conditional ASR,188,300,62.666666666666664,57.065513288533076,67.94753144044509,10.88201815191201,asr_seeds_rf_parity_random.csv
+attack suite: rl_ppo,random,rf,4,raw ASR,197,300,65.66666666666667,60.12598041861229,70.81120648301858,10.685226064406294,asr_seeds_rf_parity_random.csv
+attack suite: rl_ppo,random,rf,4,conditional ASR,197,300,65.66666666666667,60.12598041861229,70.81120648301858,10.685226064406294,asr_seeds_rf_parity_random.csv
+attack suite: no_attack,official,rf,det,raw ASR,112,300,37.333333333333336,32.0524685595549,42.934486711466924,10.882018151912021,asr_seeds_rf_parity_official.csv
+attack suite: no_attack,official,rf,det,conditional ASR,0,188,0.0,0.0,2.0024132657813922,2.0024132657813922,asr_seeds_rf_parity_official.csv
+attack suite: nes,official,rf,0,raw ASR,141,300,47.0,41.425881165940496,52.649976661406775,11.22409549546628,asr_seeds_rf_parity_official.csv
+attack suite: nes,official,rf,0,conditional ASR,29,188,15.425531914893616,10.960053899526226,21.27565740128006,10.315603501753834,asr_seeds_rf_parity_official.csv
+attack suite: nes,official,rf,1,raw ASR,141,300,47.0,41.425881165940496,52.649976661406775,11.22409549546628,asr_seeds_rf_parity_official.csv
+attack suite: nes,official,rf,1,conditional ASR,29,188,15.425531914893616,10.960053899526226,21.27565740128006,10.315603501753834,asr_seeds_rf_parity_official.csv
+attack suite: nes,official,rf,2,raw ASR,141,300,47.0,41.425881165940496,52.649976661406775,11.22409549546628,asr_seeds_rf_parity_official.csv
+attack suite: nes,official,rf,2,conditional ASR,29,188,15.425531914893616,10.960053899526226,21.27565740128006,10.315603501753834,asr_seeds_rf_parity_official.csv
+attack suite: nes,official,rf,3,raw ASR,141,300,47.0,41.425881165940496,52.649976661406775,11.22409549546628,asr_seeds_rf_parity_official.csv
+attack suite: nes,official,rf,3,conditional ASR,29,188,15.425531914893616,10.960053899526226,21.27565740128006,10.315603501753834,asr_seeds_rf_parity_official.csv
+attack suite: nes,official,rf,4,raw ASR,141,300,47.0,41.425881165940496,52.649976661406775,11.22409549546628,asr_seeds_rf_parity_official.csv
+attack suite: nes,official,rf,4,conditional ASR,29,188,15.425531914893616,10.960053899526226,21.27565740128006,10.315603501753834,asr_seeds_rf_parity_official.csv
+attack suite: zoo,official,rf,0,raw ASR,112,300,37.333333333333336,32.0524685595549,42.934486711466924,10.882018151912021,asr_seeds_rf_parity_official.csv
+attack suite: zoo,official,rf,0,conditional ASR,3,188,1.5957446808510638,0.5441558415519205,4.585839979576874,4.041684138024953,asr_seeds_rf_parity_official.csv
+attack suite: zoo,official,rf,1,raw ASR,114,300,38.0,32.69187519503734,43.611556114351764,10.919680919314423,asr_seeds_rf_parity_official.csv
+attack suite: zoo,official,rf,1,conditional ASR,3,188,1.5957446808510638,0.5441558415519205,4.585839979576874,4.041684138024953,asr_seeds_rf_parity_official.csv
+attack suite: zoo,official,rf,2,raw ASR,115,300,38.333333333333336,33.011983245306396,43.949686083266336,10.93770283795994,asr_seeds_rf_parity_official.csv
+attack suite: zoo,official,rf,2,conditional ASR,4,188,2.127659574468085,0.8304416898572635,5.342081649720665,4.511639959863401,asr_seeds_rf_parity_official.csv
+attack suite: zoo,official,rf,3,raw ASR,110,300,36.666666666666664,31.41415065082282,42.25632858183173,10.842177931008912,asr_seeds_rf_parity_official.csv
+attack suite: zoo,official,rf,3,conditional ASR,2,188,1.0638297872340425,0.2922269566028632,3.795241346076797,3.503014389473934,asr_seeds_rf_parity_official.csv
+attack suite: zoo,official,rf,4,raw ASR,115,300,38.333333333333336,33.011983245306396,43.949686083266336,10.93770283795994,asr_seeds_rf_parity_official.csv
+attack suite: zoo,official,rf,4,conditional ASR,4,188,2.127659574468085,0.8304416898572635,5.342081649720665,4.511639959863401,asr_seeds_rf_parity_official.csv
+attack suite: rl_dqn,official,rf,0,raw ASR,140,300,46.666666666666664,41.09911056670425,52.31850924145939,11.219398674755144,asr_seeds_rf_parity_official.csv
+attack suite: rl_dqn,official,rf,0,conditional ASR,28,188,14.893617021276595,10.509785397409486,20.68339838494767,10.173612987538183,asr_seeds_rf_parity_official.csv
+attack suite: rl_dqn,official,rf,1,raw ASR,135,300,45.0,39.4689901646408,50.65743954760465,11.188449382963855,asr_seeds_rf_parity_official.csv
+attack suite: rl_dqn,official,rf,1,conditional ASR,23,188,12.23404255319149,8.292140932912902,17.688405257198575,9.396264324285672,asr_seeds_rf_parity_official.csv
+attack suite: rl_dqn,official,rf,2,raw ASR,134,300,44.666666666666664,39.14371549604911,50.3244761970127,11.180760700963589,asr_seeds_rf_parity_official.csv
+attack suite: rl_dqn,official,rf,2,conditional ASR,22,188,11.702127659574469,7.856146600780159,17.081872070882188,9.225725470102027,asr_seeds_rf_parity_official.csv
+attack suite: rl_dqn,official,rf,3,raw ASR,126,300,42.0,36.55060253806384,47.65168500152888,11.10108246346504,asr_seeds_rf_parity_official.csv
+attack suite: rl_dqn,official,rf,3,conditional ASR,14,188,7.446808510638298,4.48744161663602,12.110356907433248,7.622915290797227,asr_seeds_rf_parity_official.csv
+attack suite: rl_dqn,official,rf,4,raw ASR,133,300,44.333333333333336,38.818691756565194,49.99126191731299,11.172570160747796,asr_seeds_rf_parity_official.csv
+attack suite: rl_dqn,official,rf,4,conditional ASR,21,188,11.170212765957446,7.422985327579382,16.472505825633828,9.049520498054445,asr_seeds_rf_parity_official.csv
+attack suite: rl_ppo,official,rf,0,raw ASR,178,300,59.333333333333336,53.69084052348393,64.73982401365788,11.048983490173958,asr_seeds_rf_parity_official.csv
+attack suite: rl_ppo,official,rf,0,conditional ASR,66,188,35.1063829787234,28.643880745506088,42.165348737918166,13.521467992412074,asr_seeds_rf_parity_official.csv
+attack suite: rl_ppo,official,rf,1,raw ASR,180,300,60.0,54.363659634118775,65.3834809413903,11.019821307271528,asr_seeds_rf_parity_official.csv
+attack suite: rl_ppo,official,rf,1,conditional ASR,68,188,36.170212765957444,29.64220687430894,43.25207764601359,13.609870771704646,asr_seeds_rf_parity_official.csv
+attack suite: rl_ppo,official,rf,2,raw ASR,177,300,59.0,53.35482149789318,64.41760502006498,11.062783522171804,asr_seeds_rf_parity_official.csv
+attack suite: rl_ppo,official,rf,2,conditional ASR,66,188,35.1063829787234,28.643880745506088,42.165348737918166,13.521467992412074,asr_seeds_rf_parity_official.csv
+attack suite: rl_ppo,official,rf,3,raw ASR,184,300,61.333333333333336,55.71245198072374,66.66764067151986,10.955188690796124,asr_seeds_rf_parity_official.csv
+attack suite: rl_ppo,official,rf,3,conditional ASR,72,188,38.297872340425535,31.649382518679893,45.415012075439165,13.765629556759274,asr_seeds_rf_parity_official.csv
+attack suite: rl_ppo,official,rf,4,raw ASR,178,300,59.333333333333336,53.69084052348393,64.73982401365788,11.048983490173958,asr_seeds_rf_parity_official.csv
+attack suite: rl_ppo,official,rf,4,conditional ASR,67,188,35.638297872340424,29.142598546748307,42.70915845512508,13.566559908376775,asr_seeds_rf_parity_official.csv
+POOLED over 5 seeds: full-feature baseline (JSMA),random,mlp,pooled,conditional ASR,1079,4974,21.692802573381584,20.5694899543382,22.859805187031334,2.2903152326931355,pooled from per-seed CSVs
+POOLED over 5 seeds: full-feature baseline (JSMA),official,mlp,pooled,conditional ASR,1160,3488,33.25688073394495,31.712530452933002,34.838070031818944,3.1255395788859386,pooled from per-seed CSVs
+POOLED over 5 seeds: single_num_root,random,mlp,pooled,conditional ASR,55,4972,1.1061946902654867,0.8508875141553452,1.4369960481090218,0.5861085339536766,pooled from per-seed CSVs
+POOLED over 5 seeds: single_num_root,official,mlp,pooled,conditional ASR,135,3476,3.8837744533947065,3.2907285723358095,4.5786373761203025,1.2879088037844932,pooled from per-seed CSVs
+POOLED over 5 seeds: single_num_access_files,random,mlp,pooled,conditional ASR,327,4978,6.568903173965448,5.913646226941578,7.291138876284468,1.3774926493428903,pooled from per-seed CSVs
+POOLED over 5 seeds: single_num_access_files,official,mlp,pooled,conditional ASR,884,3479,25.409600459902272,23.990623866948656,26.88282184598505,2.8921979790363928,pooled from per-seed CSVs
+POOLED over 5 seeds: single_logged_in,random,mlp,pooled,conditional ASR,1621,4976,32.57636655948553,31.288077277606035,33.89153708685128,2.6034598092452454,pooled from per-seed CSVs
+POOLED over 5 seeds: single_logged_in,official,mlp,pooled,conditional ASR,1012,3458,29.265471370734527,27.77269309912383,30.80426609852515,3.031572999401322,pooled from per-seed CSVs
+POOLED over 5 seeds: nopair_num_access_files_logged_in,random,mlp,pooled,conditional ASR,700,4967,14.093013891685121,13.15309125316571,15.088434260177614,1.9353430070119026,pooled from per-seed CSVs
+POOLED over 5 seeds: nopair_num_access_files_logged_in,official,mlp,pooled,conditional ASR,625,3472,18.00115207373272,16.758788417609644,19.314245225475613,2.555456807865969,pooled from per-seed CSVs
+POOLED over 5 seeds: pair_A_num_root_logged_in,random,mlp,pooled,conditional ASR,84,4973,1.6891212547757892,1.3664581267786573,2.086363512056779,0.7199053852781218,pooled from per-seed CSVs
+POOLED over 5 seeds: pair_A_num_root_logged_in,official,mlp,pooled,conditional ASR,57,3451,1.6516951608229498,1.27707373848697,2.1338341201016893,0.8567603816147191,pooled from per-seed CSVs
+POOLED over 5 seeds: pair_B_num_root_num_access_files,random,mlp,pooled,conditional ASR,1,4979,0.02008435428800964,0.0035454696846059022,0.11368601096693068,0.11014054128232478,pooled from per-seed CSVs
+POOLED over 5 seeds: pair_B_num_root_num_access_files,official,mlp,pooled,conditional ASR,35,3488,1.003440366972477,0.7223969341511286,1.3922883885219328,0.6698914543708041,pooled from per-seed CSVs

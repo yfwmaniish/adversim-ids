@@ -1,0 +1,5 @@
+attack,observed_rho,observed_p,boot_mean_rho,boot_median_rho,boot_lo_rho,boot_hi_rho,boot_min_rho,share_rho_eq_1,share_rho_ge_0.9,n_boot,resample_unit,source
+FGSM,1.0,0.0003968253968253968,0.9999973093626895,1.0,1.0,1.0,0.9910312089651149,0.9997,1.0,10000,subset-draw seed (n=5),ratio_sweep_nested_clean.csv
+PGD,1.0,0.0003968253968253968,0.9999121058478581,1.0,1.0,1.0,0.9910312089651149,0.9902,1.0,10000,subset-draw seed (n=5),ratio_sweep_nested_clean.csv
+JSMA,1.0,0.0003968253968253968,0.9962913113633113,1.0,0.9910312089651149,1.0,0.9543135154205278,0.5966,1.0,10000,subset-draw seed (n=5),ratio_sweep_nested_clean.csv
+NES,1.0,0.0003968253968253968,0.9993147843649347,1.0,0.9910312089651149,1.0,0.9910312089651149,0.9236,1.0,10000,subset-draw seed (n=5),ratio_sweep_nested_clean.csv
