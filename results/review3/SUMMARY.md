@@ -32,7 +32,7 @@ outweigh the positive results.
 | B | CICIDS2017 MLP | **does not replicate** (1.7) | 3.39x, CI lower bound 2.09, rule needs 3 |
 | B | CICIDS2017 RF, MLP pair | **does not replicate** (1.8) | 1.0015x, CI [0.9985, 1.0045], contains 1 |
 | B | CICIDS2017 RF, native pair | **does not replicate** (1.8) | 1.0289x, CI [1.012, 1.049] |
-| B | NSL-KDD RF | pending | selection still running |
+| B | NSL-KDD RF | pool is a null, evaluation running (4.1) | best candidate 1.50x on a 3.0% baseline |
 
 Claim A survives on both architectures and both datasets in its dense half and
 fails only in the saturated tail. Claim B, the hardening claim, does not
@@ -482,6 +482,40 @@ robust" needs its dataset attached.
 The CICIDS2017 forests are also nearly deterministic across `random_state`:
 accuracy SD 1.7e-06, spread 0.0005% of the mean.
 
+### 4.1 Both forest settings fail Claim B's premise, for exactly opposite reasons
+
+This is the clearest thing the forest arms establish, and it is a statement
+about measurability rather than about the hardening method.
+
+| setting | NES conditional ASR | best candidate in the selection pool | why the pool is a null |
+|---|--:|--:|---|
+| CICIDS2017 RF | 99.6% | 1.12x (`c4_selection_cicids.csv`) | the attack already succeeds almost always, so there is no headroom to remove |
+| NSL-KDD RF | 3.0% | 1.50x (`c4_selection_nslkdd.csv`) | the attack barely succeeds at all, so there is almost nothing left to remove |
+
+A hardening claim needs an attack that is neither already defeated nor already
+unstoppable. Neither forest setting provides one, and the two miss in opposite
+directions, which is why neither can be rescued by running more seeds.
+
+The NSL-KDD side deserves its absolute numbers rather than its ratios. A sel_val
+baseline of 3.0% on a 200-flow sample is six successful evasions. The chosen
+pair's per-seed values of 2.0%, 1.5% and 2.5% are four, three and five flows. A
+1.50x reduction here is six flows becoming four. Nothing in that pool is
+distinguishable from sampling noise at this sample size, and reporting it as a
+reduction factor without the counts behind it would be misleading.
+
+One boundary case, stated rather than left implicit. The null-pool guard fixed
+for C3 fires when the best candidate is strictly below 1.5x. The NSL-KDD forest
+pool tops out at exactly 1.50x, so the guard does not fire on its own threshold.
+The threshold was set before any of this was measured and is not being moved
+now, so the guard stays as written and this section carries the reading it would
+otherwise have printed.
+
+What this does *not* say is that forests cannot be hardened, or that Claim B is
+false for forests. It says this round cannot test it on either dataset, because
+measuring a suppression factor requires a baseline with room to fall. Section
+1.6 records the related and separate limitation that Claim B is a claim about a
+*sparse* attack, and no sparse attack applies to a forest at all.
+
 ## 5. Anything that moved a committed number
 
 **No committed number changed in this round.** The shard merge was verified not
@@ -522,8 +556,8 @@ recorded as an amendment rather than an edit:
 | C4 CICIDS2017 forest selection | **done, and a null** (section 1.5) | complete |
 | C4 CICIDS2017 forest evaluation | **done: both arms null** (section 1.8) | complete |
 | C4 NSL-KDD forest sweep | **done: 105 of 105, rho 1.000 CI [1.000, 1.000]** | complete |
-| C4 NSL-KDD forest selection | running | about 8.4 h total |
-| C4 NSL-KDD forest evaluation | gated on NSL-KDD selection | about 7 h |
+| C4 NSL-KDD forest selection | **done: whole pool a null, best 1.50x** (section 4.1) | complete |
+| C4 NSL-KDD forest evaluation | running: does the paper's own 740.74x pair transfer? | about 7 h |
 | C5 table | runs; Claim A columns filled, Claim B columns pending | minutes |
 
 The forest estimates are not guesses. NES against an NSL-KDD forest costs a
