@@ -87,6 +87,32 @@ def claimA_cell(verdict_csv, sweep_csv, label):
     return f"rho={rho:.3f} over {len(per)} sizes (NES only; see note)"
 
 
+def claimA_cell_rf(which):
+    """Claim A for a forest arm. Prefers the pre-registered verdict written by
+    scripts/review3_c4_analyse.py and appends the rho that drove it, so the
+    cell carries both the word and the number the brief asks for. Falls back to
+    recomputing rho from the sweep only if the verdict file is absent."""
+    v = get("c4_claimA_verdict.csv")
+    if v is not None:
+        row = v[v.source_csv.str.contains(which, na=False)]
+        if len(row):
+            r = row.iloc[0]
+            bits = f"{r.verdict}"
+            rho = get("c4_rho.csv")
+            if rho is not None:
+                rr = rho[(rho.dataset == which)
+                         & (rho.range == "all sizes (decision range)")]
+                if len(rr):
+                    q = rr.iloc[0]
+                    bits += (f"; NES rho={q.rho:.3f} "
+                             f"CI[{q.boot_lo:.3f},{q.boot_hi:.3f}]")
+            bits += f"; {int(r.n_cells)}/{int(r.n_cells_expected)} cells"
+            if not r.A2_testable:
+                bits += "; A2 untestable (no sparse attack applies to a forest)"
+            return bits
+    return claimA_cell(None, f"c4_sweep_{which}_merged.csv", f"{which} rf")
+
+
 def claimB_cell(red_csv, comparison=None):
     d = get(red_csv)
     if d is None:
@@ -110,8 +136,8 @@ def main() -> int:
     a_cells = {
         "NSL-KDD MLP (paper)": "replicate (as published, rho = +1.000 all four attacks)",
         "CICIDS2017 MLP": claimA_cell("c2_claimA_verdict.csv", None, "cicids mlp"),
-        "NSL-KDD RF": claimA_cell(None, "c4_sweep_nslkdd_merged.csv", "nslkdd rf"),
-        "CICIDS2017 RF": claimA_cell(None, "c4_sweep_cicids_merged.csv", "cicids rf"),
+        "NSL-KDD RF": claimA_cell_rf("nslkdd"),
+        "CICIDS2017 RF": claimA_cell_rf("cicids"),
     }
     b_cells = {
         "NSL-KDD MLP (paper)": "replicate (as published; round 2 B1 gives 183.7x [89.6, 828.0] leak-free)",
