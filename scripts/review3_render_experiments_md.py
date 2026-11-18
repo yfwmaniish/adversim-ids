@@ -287,6 +287,25 @@ def main() -> int:
             A(f"| {r.phase} | `{r.dropped}` | {f(r.sel_val_ablated_pct,3)} | "
               f"{f(r.reduction_x)}x |")
         A("")
+        # If nothing in the candidate pool reduces the attack, the pair that
+        # the procedure selects is the best of a set of nulls. That has to be
+        # said, or a later reader takes the chosen pair for a tested
+        # intervention that failed rather than a procedure with nothing to find.
+        best = sel.reduction_x.max()
+        n_above = int((sel.reduction_x > 1.5).sum())
+        A(f"Best reduction anywhere in the selection pool: **{f(best)}x** "
+          f"({n_above} of {len(sel)} candidates exceed 1.5x).")
+        A("")
+        if best < 1.5:
+            A("**Reading note, and it governs how the evaluation below should be")
+            A("read.** No candidate in the pool meaningfully reduces the attack on")
+            A("sel_val. The pair the procedure goes on to select is therefore the best")
+            A("of a set of nulls, not a promising intervention, and the test-fold")
+            A("result should be read as the procedure finding nothing on this dataset")
+            A("rather than as a specific pair being tried and failing. For contrast,")
+            A("the same procedure on NSL-KDD reduces JSMA by 53.6x from a single")
+            A("feature (`num_root`) and drives it to zero from a pair.")
+            A("")
     red = get("c3_reduction.csv")
     if red is None:
         pending("C3 evaluation", "Selection has not produced a chosen pair yet, "
@@ -352,30 +371,83 @@ def main() -> int:
     # ---------------- C4 ----------------
     A("## C4: Random Forest target")
     A("")
-    A("Source CSVs: `c4_sweep_{dataset}_shard*.csv`, `c4_shortlist_{dataset}.csv`,")
+    A("Source CSVs: `c4_sweep_{dataset}_merged.csv` (merged from")
+    A("`c4_sweep_{dataset}_shard*.csv`), `c4_cells_summary.csv`, `c4_rho.csv`,")
+    A("`c4_monotonicity.csv`, `c4_saturation.csv`, `c4_tier_retention.csv`,")
+    A("`c4_claimA_verdict.csv`, `c4_shortlist_{dataset}.csv`,")
     A("`c4_selection_{dataset}.csv`, `c4_native_pair_{dataset}.csv`,")
-    A("`c4_reduction_{dataset}.csv`, `c4_per_seed_{dataset}.csv`.")
+    A("`c4_reduction_{dataset}.csv`, `c4_per_seed_{dataset}.csv`. The verdict is")
+    A("produced by `scripts/review3_c4_analyse.py`, which applies the `PLAN.md`")
+    A("rule mechanically.")
     A("")
     A("JSMA and the gradient attacks do not apply to a forest, which the paper")
     A("already states, so NES is the attack throughout.")
     A("")
     import glob as _glob
     any_c4 = False
+    c4_rho = get("c4_rho.csv")
+    c4_verdict = get("c4_claimA_verdict.csv")
+    c4_sat = get("c4_saturation.csv")
     for which in ("nslkdd", "cicids"):
+        merged = OUT / f"c4_sweep_{which}_merged.csv"
         shards = sorted(_glob.glob(str(OUT / f"c4_sweep_{which}_shard*.csv")))
-        if shards:
+        if merged.exists():
+            d = pd.read_csv(merged)
+        elif shards:
             d = pd.concat([pd.read_csv(s) for s in shards], ignore_index=True)
+        else:
+            d = None
+        if d is not None:
             any_c4 = True
             A(f"### {which}: nested sweep, NES")
             A("")
             p = d.groupby("size").agg(cond=("asr_conditional", "mean"),
+                                      sd=("asr_conditional", "std"),
                                       t1=("tier1_retention", "mean"),
                                       n=("asr_conditional", "size"))
-            A("| size | mean conditional ASR % | Tier 1 retention | cells |")
-            A("|--:|--:|--:|--:|")
+            A("| size | mean conditional ASR % | SD pp | Tier 1 retention | cells |")
+            A("|--:|--:|--:|--:|--:|")
             for sz, r in p.iterrows():
-                A(f"| {sz} | {f(100*r.cond)} | {f(r.t1,2)} | {int(r.n)} |")
+                sd = f(100*r.sd) if pd.notna(r.sd) else "n/a"
+                A(f"| {sz} | {f(100*r.cond)} | {sd} | {f(r.t1,2)} | {int(r.n)} |")
             A("")
+            # Claim A, applied by scripts/review3_c4_analyse.py
+            if c4_rho is not None:
+                rr = c4_rho[(c4_rho.dataset == which)
+                            & (c4_rho.range == "all sizes (decision range)")]
+                if len(rr):
+                    A("Claim A, dense half, decision range (all sizes). Rule from")
+                    A("`PLAN.md`: rho >= 0.9 with a bootstrap 95% lower bound above 0.5.")
+                    A("")
+                    A("| attack | rho | 95% CI | subset seeds | meets A1 |")
+                    A("|---|--:|---|--:|:-:|")
+                    for _, r in rr.iterrows():
+                        A(f"| {r.attack} | {f(r.rho,3)} | "
+                          f"[{f(r.boot_lo,3)}, {f(r.boot_hi,3)}] | "
+                          f"{int(r.n_subset_seeds)} | {'yes' if r.meets_A1 else 'NO'} |")
+                    A("")
+            if c4_sat is not None:
+                ss = c4_sat[c4_sat.dataset == which]
+                for _, r in ss.iterrows():
+                    if r.rho_capped_by_ties:
+                        A(f"**Reading note.** The {r.attack} curve spans "
+                          f"{f(r.total_range_pp,1)}pp and has "
+                          f"{int(r.n_tied_at_ceiling)} sizes tied at "
+                          f"{f(r.ceiling_pct,2)}%. Spearman is tie-penalised, so rho")
+                        A("cannot reach 1 however well the curve fits Claim A. This is the")
+                        A("same mechanism that cost FGSM the rule in C2; the difference")
+                        A("there was that FGSM had almost no range for the penalty to be")
+                        A("measured against. Source: `c4_saturation.csv`.")
+                        A("")
+            if c4_verdict is not None:
+                vv = c4_verdict[c4_verdict.source_csv.str.contains(which, na=False)]
+                for _, r in vv.iterrows():
+                    A(f"**Claim A verdict, {r.setting}: {r.verdict}.** "
+                      f"{int(r.n_cells)} of {int(r.n_cells_expected)} cells.")
+                    A("")
+                    if not r.A2_testable:
+                        A(f"A2 is not failed here, it is untestable. There is {r.A2_detail}")
+                        A("")
         rr = get(f"c4_reduction_{which}.csv")
         if rr is not None:
             any_c4 = True

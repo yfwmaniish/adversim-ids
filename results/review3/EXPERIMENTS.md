@@ -194,23 +194,84 @@ flow statistics, not host-audit content features, which is the premise of
 the content-feature objection; whether the objection is answered depends on
 the reduction below, not on the shortlist.
 
+| Phase | Dropped | sel_val ablated % | Reduction |
+|---|---|--:|--:|
+| single | `Bwd Packet Length Min` | 22.834 | 1.06x |
+| single | `Flow IAT Min` | 1.780 | 13.54x |
+| single | `Total Length of Fwd Packets` | 28.267 | 0.85x |
+| single | `Fwd Packet Length Std` | 13.462 | 1.79x |
+| single | `Flow Bytes/s` | 13.106 | 1.84x |
+
+Best reduction anywhere in the selection pool: **13.54x** (3 of 5 candidates exceed 1.5x).
+
 > **C3 evaluation is still running.** Selection has not produced a chosen pair yet, or the test-fold evaluation has not run.
 
 ## C4: Random Forest target
 
-Source CSVs: `c4_sweep_{dataset}_shard*.csv`, `c4_shortlist_{dataset}.csv`,
+Source CSVs: `c4_sweep_{dataset}_merged.csv` (merged from
+`c4_sweep_{dataset}_shard*.csv`), `c4_cells_summary.csv`, `c4_rho.csv`,
+`c4_monotonicity.csv`, `c4_saturation.csv`, `c4_tier_retention.csv`,
+`c4_claimA_verdict.csv`, `c4_shortlist_{dataset}.csv`,
 `c4_selection_{dataset}.csv`, `c4_native_pair_{dataset}.csv`,
-`c4_reduction_{dataset}.csv`, `c4_per_seed_{dataset}.csv`.
+`c4_reduction_{dataset}.csv`, `c4_per_seed_{dataset}.csv`. The verdict is
+produced by `scripts/review3_c4_analyse.py`, which applies the `PLAN.md`
+rule mechanically.
 
 JSMA and the gradient attacks do not apply to a forest, which the paper
 already states, so NES is the attack throughout.
 
+### nslkdd: nested sweep, NES
+
+| size | mean conditional ASR % | SD pp | Tier 1 retention | cells |
+|--:|--:|--:|--:|--:|
+| 4 | 0.67 | 0.68 | 1.00 | 6 |
+| 8 | 1.50 | 0.45 | 1.00 | 6 |
+| 12 | 2.17 | 0.41 | 1.00 | 6 |
+| 16 | 2.50 | 0.00 | 1.00 | 6 |
+| 24 | 6.60 | 2.33 | 0.67 | 5 |
+| 32 | 13.10 | 5.65 | 0.50 | 5 |
+| 48 | 27.20 | 9.24 | 0.33 | 5 |
+
+Claim A, dense half, decision range (all sizes). Rule from
+`PLAN.md`: rho >= 0.9 with a bootstrap 95% lower bound above 0.5.
+
+| attack | rho | 95% CI | subset seeds | meets A1 |
+|---|--:|---|--:|:-:|
+| nes | 1.000 | [0.991, 1.000] | 5 | yes |
+
+**Claim A verdict, NSL-KDD random split, Random Forest: pending (sweep incomplete).** 39 of 105 cells.
+
+A2 is not failed here, it is untestable. There is no sparse attack in this setting: JSMA needs input gradients and does not apply to a forest, ZOO was not affordable at this sample size. A2 is untestable here, not passed.
+
 ### cicids: nested sweep, NES
 
-| size | mean conditional ASR % | Tier 1 retention | cells |
-|--:|--:|--:|--:|
-| 4 | 0.00 | 1.00 | 3 |
-| 8 | 0.00 | 1.00 | 3 |
+| size | mean conditional ASR % | SD pp | Tier 1 retention | cells |
+|--:|--:|--:|--:|--:|
+| 4 | 0.00 | 0.00 | 1.00 | 15 |
+| 8 | 1.57 | 4.58 | 1.00 | 15 |
+| 12 | 30.77 | 19.02 | 1.00 | 15 |
+| 16 | 83.37 | 14.03 | 1.00 | 15 |
+| 22 | 99.40 | 0.28 | 1.00 | 15 |
+| 30 | 99.93 | 0.18 | 0.73 | 15 |
+| 38 | 100.00 | 0.00 | 0.58 | 15 |
+| 48 | 100.00 | 0.00 | 0.46 | 15 |
+
+Claim A, dense half, decision range (all sizes). Rule from
+`PLAN.md`: rho >= 0.9 with a bootstrap 95% lower bound above 0.5.
+
+| attack | rho | 95% CI | subset seeds | meets A1 |
+|---|--:|---|--:|:-:|
+| nes | 0.994 | [0.976, 0.994] | 5 | yes |
+
+**Reading note.** The nes curve spans 100.0pp and has 2 sizes tied at 100.00%. Spearman is tie-penalised, so rho
+cannot reach 1 however well the curve fits Claim A. This is the
+same mechanism that cost FGSM the rule in C2; the difference
+there was that FGSM had almost no range for the penalty to be
+measured against. Source: `c4_saturation.csv`.
+
+**Claim A verdict, CICIDS2017 corrected, Random Forest: partial (dense half only; no sparse attack applies to a forest).** 120 of 120 cells.
+
+A2 is not failed here, it is untestable. There is no sparse attack in this setting: JSMA needs input gradients and does not apply to a forest, ZOO was not affordable at this sample size. A2 is untestable here, not passed.
 
 ## C5: reconciliation with the paper's claims
 
