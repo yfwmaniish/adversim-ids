@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from scripts.review3_common import (  # noqa: E402
-    N_SAMPLES, SEEDS, attack_sample, conditional_asr, fpr,
+    N_SAMPLES, OUT, SEEDS, attack_sample, conditional_asr, fpr,
     full_classification_metrics, jsma_on, load_dataset, mass_concentration,
     quiet, set_all_seeds, train_mlp, train_rf, write_csv,
     zero_perturbation_floor,
@@ -37,6 +37,23 @@ from scripts.review3_common import (  # noqa: E402
 
 NES_ATTACK_SEED = 0
 CKPT = ROOT / "models/saved"
+
+# STATED DEVIATION from PLAN.md's frozen attacked-sample size of 1000, approved
+# explicitly before any RF number was used. NESAttack.generate loops per sample
+# and breaks out only when a flow evades, so its cost is inversely proportional
+# to its success rate. Against the NSL-KDD forest, which resists, nearly all
+# 1000 flows run the full 200 iterations against 200 trees: over 90 minutes per
+# model, against about 90 seconds for the same attack on an MLP. The RF arm
+# therefore attacks the FIRST 200 flows of the same committed RandomState(42)
+# draw, a strict subset of the MLP arm's 1000, so the two remain nested and
+# comparable in composition even though their interval widths differ.
+# Consequence, reported rather than hidden: per-cell Wilson intervals on the RF
+# arm are about sqrt(5) = 2.2x wider than on the MLP arm, and RF and MLP cells
+# are not directly comparable on precision. CICIDS RF seeds 0 and 1 were also
+# measured at the full 1000 flows before this change and are retained in
+# results/review3/c1_rf_1000flow_validation.csv as a check on the 200-flow
+# estimate.
+RF_N_SAMPLES = 200
 
 
 def main() -> int:
@@ -51,19 +68,32 @@ def main() -> int:
     ds = load_dataset(which)
     print(f"[{which}] X_train {ds.X_train.shape}  X_test {ds.X_test.shape}  "
           f"n_mutable {ds.n_mutable}", flush=True)
-    X_attack = attack_sample(ds.X_test, ds.y_test, N_SAMPLES)
+    X_attack_full = attack_sample(ds.X_test, ds.y_test, N_SAMPLES)
+    X_attack_rf = X_attack_full[:RF_N_SAMPLES]   # strict subset, see above
     cons = FeatureConstraints(mask=ds.feature_mask)
     mut_idx = np.where(ds.feature_mask)[0]
     CKPT.mkdir(parents=True, exist_ok=True)
 
     rows = []
+    done: set[tuple] = set()
+    prev_path = OUT / f"c1_baseline_{which}.csv"
+    if prev_path.exists():
+        import pandas as pd
+        prev = pd.read_csv(prev_path)
+        if "n_attack_flows" in prev.columns:
+            rows = prev.to_dict("records")
+            done = {(r["target"], int(r["training_seed"]), int(r["n_attack_flows"]))
+                    for r in rows}
+            print(f"[{which}] resuming, {len(done)} model-arms already measured",
+                  flush=True)
 
     def record(kind, seed, model, train_secs):
+        X_attack = X_attack_full if kind == "mlp" else X_attack_rf
         pred = model.predict(ds.X_test)
         met = full_classification_metrics(ds.y_test, pred)
         row = {
             "dataset": which, "target": kind, "training_seed": seed,
-            "n_threads": n_threads,
+            "n_threads": n_threads, "n_attack_flows": len(X_attack),
             **met, "fpr": fpr(ds.y_test, pred),
             "zero_perturbation_floor": zero_perturbation_floor(model, X_attack),
             "train_secs": round(train_secs, 1),
@@ -110,6 +140,8 @@ def main() -> int:
 
     # ---------------- MLP arm ----------------
     for seed in SEEDS:
+        if ("mlp", seed, N_SAMPLES) in done:
+            continue
         ck = CKPT / f"r3_mlp_{which}_seed{seed}.pt"
         t0 = time.time()
         if ck.exists():
@@ -124,6 +156,8 @@ def main() -> int:
 
     # ---------------- Random Forest arm ----------------
     for seed in SEEDS:
+        if ("rf", seed, RF_N_SAMPLES) in done:
+            continue
         t0 = time.time()
         rf = train_rf(ds.X_train, ds.y_train, seed=seed, n_jobs=n_threads)
         record("rf", seed, rf, time.time() - t0)

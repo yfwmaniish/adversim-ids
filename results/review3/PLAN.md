@@ -255,3 +255,50 @@ Both are recorded here rather than worked around.
 - `results/review3/C5_reconciliation.csv` and its rendered table: one row per
   paper claim tested (Findings 2, 3, 4, 5, 8) and one column per setting, with
   replicate, partial or does not replicate, and the numbers
+
+---
+
+## Amendment 1: attacked-sample size for the Random Forest arm
+
+Recorded on 2026-11-18, after C1's MLP arms and C2's nested sweep were already
+complete and committed, and before any Random Forest number was used for any
+verdict. The original plan text above is left unchanged; this is an appended
+deviation record, not an edit.
+
+**What changed.** PLAN.md froze the attacked sample at 1,000 flows drawn by
+`RandomState(42)`. For the Random Forest arm only, that becomes **the first 200
+flows of the same draw**. The MLP arm keeps all 1,000. The RF sample is a strict
+subset of the MLP sample, so the two arms attack nested sets of flows and differ
+only in how many, not in which.
+
+**Why.** `NESAttack.generate` loops per sample and breaks out of its 200
+iterations as soon as a flow evades, so its cost is inversely proportional to
+its success rate. Measured on this machine, per 1,000 flows:
+
+| Target | NES time | NES conditional ASR |
+|---|--:|--:|
+| NSL-KDD MLP | about 90 s | 5.9% |
+| CICIDS2017 MLP | 2.5 to 21 s | about 98% |
+| CICIDS2017 RF | 189 to 324 s | 98.7 to 99.5% |
+| NSL-KDD RF | over 90 min, did not complete | low |
+
+The NSL-KDD forest resists, so nearly every flow runs the full 200 iterations
+against 200 trees. At 1,000 flows this makes C1's RF arm roughly 10 hours and
+C4 roughly 40 to 80 hours, against a budget of about 20 to 25.
+
+**What it costs, stated rather than hidden.** Per-cell Wilson intervals on the
+RF arm are about sqrt(5) = 2.2 times wider than on the MLP arm. RF and MLP cells
+are therefore not comparable on precision, and no table may place them side by
+side without saying so. Nothing else changes: all eight sweep sizes, five subset
+seeds, three forests and the full ten training seeds per hardening arm are kept,
+so every decision rule in the original plan still applies unmodified.
+
+**Cross-check retained.** CICIDS2017 RF seeds 0 and 1 were measured at the full
+1,000 flows before this amendment, giving conditional ASR 99.5% and 98.7%. They
+are kept in `results/review3/c1_rf_1000flow_validation.csv` so the 200-flow
+estimates for those two models can be checked against a 1,000-flow measurement
+of the same models.
+
+**Not changed.** NES's 200 iterations, sigma, the 200-tree forest, the MLP
+architecture, every attack parameter, and all decision thresholds remain exactly
+as fixed above.
