@@ -1,0 +1,9 @@
+arm,size,tier1_count,tier2_count,tier3_count,tier1_retention,pool_gate
+nested,4,4.0,0.0,0.0,1.0,tier1
+nested,8,8.0,0.0,0.0,1.0,tier1
+nested,12,12.0,0.0,0.0,1.0,tier1
+nested,16,16.0,0.0,0.0,1.0,tier1
+nested,22,22.0,0.0,0.0,1.0,tier1
+nested,30,22.0,8.0,0.0,0.7333333333333333,tier1+2
+nested,38,22.0,16.0,0.0,0.5789473684210528,tier1+2
+nested,48,22.0,16.0,10.0,0.45833333333333326,all tiers

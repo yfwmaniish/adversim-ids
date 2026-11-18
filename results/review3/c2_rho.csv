@@ -1,0 +1,13 @@
+attack,density,range,n_sizes,n_subset_seeds,rho,boot_lo,boot_hi,share_rho_exactly_1,meets_A1
+fgsm,dense,all sizes (decision range),8,5,0.8295150620062534,0.8295150620062534,0.938590635448906,0.0,False
+fgsm,dense,Tier 1 only (4 to 22),5,5,0.9999999999999999,0.9999999999999999,0.9999999999999999,0.9883,True
+fgsm,dense,excluding unconstrained extension (4 to 38),7,5,0.9636241116594316,0.9636241116594316,0.9636241116594316,0.0,True
+jsma,sparse,all sizes (decision range),8,5,1.0,0.9880235200593538,1.0,0.5446,True
+jsma,sparse,Tier 1 only (4 to 22),5,5,0.9999999999999999,0.9486832980505138,0.9999999999999999,0.5496,True
+jsma,sparse,excluding unconstrained extension (4 to 38),7,5,1.0,0.981980506061966,1.0,0.5475,True
+nes,dense,all sizes (decision range),8,5,1.0,0.9761904761904763,1.0,0.8291,True
+nes,dense,Tier 1 only (4 to 22),5,5,0.9999999999999999,0.9999999999999999,0.9999999999999999,1.0,True
+nes,dense,excluding unconstrained extension (4 to 38),7,5,1.0,0.9642857142857145,1.0,0.8219,True
+pgd,dense,all sizes (decision range),8,5,0.938590635448906,0.8728715609439694,0.938590635448906,0.0,True
+pgd,dense,Tier 1 only (4 to 22),5,5,0.9999999999999999,0.9746794344808964,0.9999999999999999,0.677,True
+pgd,dense,excluding unconstrained extension (4 to 38),7,5,0.9636241116594316,0.9063269671749657,0.9636241116594316,0.0,True

@@ -1,0 +1,5 @@
+attack,density,asr_at_smallest_size_pct,asr_at_largest_size_pct,total_range_pp,headroom_at_smallest_size_pp,saturated_at_smallest_size,n_distinct_values,n_tied_at_ceiling,ceiling_pct,largest_decrease_pp,largest_decrease_under_0p1pp,rho_capped_by_ties,note
+fgsm,dense,27.55689022355689,99.62663329996663,72.0764097430764,72.44310977644311,False,6,3,99.6333,-0.006666666666660603,True,True,rises from 27.6% then plateaus with 3 sizes tied at the ceiling; Spearman is tie-penalised so rho cannot reach 1
+jsma,sparse,0.7667867867867867,63.776336336336335,63.00954954954955,99.23321321321322,False,8,1,63.7763,3.994841508174841,True,False,"has headroom and no ceiling ties, size-scaling is testable"
+nes,dense,76.84483149816484,98.21223223223224,21.367400734067402,23.155168501835163,False,8,1,98.2122,0.053340006673337825,True,False,"has headroom and no ceiling ties, size-scaling is testable"
+pgd,dense,15.437811144477811,99.63329996663329,84.19548882215548,84.5621888555222,False,5,4,99.6333,0.0,True,True,rises from 15.4% then plateaus with 4 sizes tied at the ceiling; Spearman is tie-penalised so rho cannot reach 1
