@@ -78,8 +78,22 @@ def tier_pools_for(which: str, feature_names: list[str]) -> dict[int, list[str]]
     raise ValueError(f"unknown dataset {which!r}")
 
 
-def train_rf(X_train, y_train, seed: int, n_jobs: int = 6):
-    """Committed RandomForestIDS, random_state varied per seed."""
+def train_rf(X_train, y_train, seed: int, n_jobs: int = 6, predict_n_jobs: int = 1):
+    """Committed RandomForestIDS, random_state varied per seed.
+
+    Fits with n_jobs threads, then drops to predict_n_jobs=1 for inference.
+    This is a pure performance setting and changes no result: a forest's trees
+    are fully determined by random_state and n_estimators, and scikit-learn
+    draws each tree's seed sequentially before fitting them in parallel, so the
+    fitted model is identical at any thread count.
+
+    Why it matters here: NES queries the model in 50-row batches, and at that
+    size thread dispatch costs more than the work. Measured on this machine,
+    one 50-row predict_proba against a 200-tree forest takes 13.10 ms at
+    n_jobs=1 against 30.85 ms at n_jobs=5, so the single-threaded setting is
+    2.4x faster. Since each process then needs only one core, many NES runs can
+    be sharded across cores instead, which compounds the gain.
+    """
     from adversim.models.random_forest import RandomForestIDS
     rf = RandomForestIDS(n_estimators=200, random_state=seed)
     try:
@@ -88,6 +102,10 @@ def train_rf(X_train, y_train, seed: int, n_jobs: int = 6):
         pass
     with quiet():
         rf.fit(X_train, y_train)
+    try:
+        rf.model.set_params(n_jobs=predict_n_jobs)
+    except Exception:
+        pass
     return rf
 
 

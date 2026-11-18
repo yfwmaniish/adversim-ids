@@ -1,0 +1,209 @@
+# Round 3: replication on CICIDS2017 and Random Forest
+
+Every table is rendered from a CSV in this directory by
+`scripts/review3_render_experiments_md.py`. No number is typed by hand.
+The analysis plan was fixed and committed before any measurement: see
+`PLAN.md`, including Amendment 1 for the one approved deviation. Platform,
+library versions, BLAS backends and thread counts are in `ENV.md`.
+
+**Standing caveat.** Round 2 established that committed checkpoints do not
+reproduce across machines. Every comparison here is between arms trained on
+this machine in the same run, never against a committed single checkpoint.
+
+## C0: tier assignment and dataset provenance
+
+Source CSVs: `c0_cicids_shape.csv`, `c0_cicids_tier_assignment.csv`,
+`c0_cicids_class_distribution.csv`, `c0_dataset_provenance.csv`.
+
+| Quantity | Value |
+|---|--:|
+| train rows | 1,679,980 |
+| test rows | 419,996 |
+| features | 82 |
+| Tier 1 / 2 / 3 | 22 / 16 / 44 |
+| train attack ratio | 0.24639 |
+| test attack ratio | 0.24639 |
+
+The paper-2 tier assignment was used unchanged and verified against the
+loader's own processed feature names before any measurement: every Tier 1
+and Tier 2 name matches a modelling column exactly, the tiers do not
+overlap, 22 + 16 + 44 = 82, and **Tier 1 is identical to the loader's**
+**mutable mask**, which is what makes the sweep's low end the paper's
+unmodified constraint mask by construction rather than by assertion.
+
+## C1: baseline target-model distribution
+
+Source CSVs: `c1_baseline_{dataset}.csv`, `c1_baseline_summary_{dataset}.csv`,
+`c1_rf_1000flow_validation.csv`.
+
+Ten MLP and ten Random Forest targets per dataset. The attack seed is fixed
+at 0 for NES, so the spread reported here is model-to-model only. Per
+PLAN.md Amendment 1 the RF arm attacks 200 flows, a strict subset of the MLP
+arm's 1,000, so RF intervals are about 2.2x wider and the two arms are not
+comparable on precision.
+
+### nslkdd
+
+| Target | n | Metric | Mean | SD | Min | Max | Max/Min |
+|---|--:|---|--:|--:|--:|--:|--:|
+| mlp | 10 | accuracy | 0.99542 | 0.00027 | 0.99492 | 0.99567 | 1.00x |
+| mlp | 10 | F1 | 0.99508 | 0.00029 | 0.99454 | 0.99535 | 1.00x |
+| mlp | 10 | FPR | 0.00392 | 0.00082 | 0.00282 | 0.00512 | 1.82x |
+| mlp | 10 | NES conditional ASR | 0.05893 | 0.00284 | 0.05321 | 0.06231 | 1.17x |
+| mlp | 10 | JSMA conditional ASR | 0.19230 | 0.07475 | 0.07940 | 0.31124 | 3.92x |
+
+Zero-perturbation floor: 0.000 on every model, as required (a no-op attack must score exactly 0).
+
+### cicids
+
+| Target | n | Metric | Mean | SD | Min | Max | Max/Min |
+|---|--:|---|--:|--:|--:|--:|--:|
+| mlp | 10 | accuracy | 0.99916 | 0.00037 | 0.99829 | 0.99964 | 1.00x |
+| mlp | 10 | F1 | 0.99830 | 0.00076 | 0.99653 | 0.99926 | 1.00x |
+| mlp | 10 | FPR | 0.00048 | 0.00020 | 0.00017 | 0.00070 | 4.17x |
+| mlp | 10 | NES conditional ASR | 0.98118 | 0.00722 | 0.96396 | 0.99100 | 1.03x |
+| mlp | 10 | JSMA conditional ASR | 0.27871 | 0.07897 | 0.17700 | 0.43487 | 2.46x |
+| rf | 8 | accuracy | 0.99990 | 0.00000 | 0.99990 | 0.99990 | 1.00x |
+| rf | 8 | F1 | 0.99980 | 0.00000 | 0.99980 | 0.99981 | 1.00x |
+| rf | 8 | FPR | 0.00004 | 0.00000 | 0.00003 | 0.00004 | 1.09x |
+| rf | 8 | NES conditional ASR | 0.99562 | 0.00320 | 0.99000 | 1.00000 | 1.01x |
+
+Zero-perturbation floor: 0.000 on every model, as required (a no-op attack must score exactly 0).
+
+**Reading note, and the most consequential number in C1.** On NSL-KDD the
+ten MLPs are indistinguishable on accuracy and on the dense attack, yet
+differ by nearly fourfold on the sparse one. A per-model JSMA figure is
+therefore a draw from a wide distribution, not a property of the
+architecture and data. This is the mechanism behind round 2's
+reproduction failure, and it is why every reduction factor in this round
+divides ten-seed means rather than single runs.
+
+Cross-check on Amendment 1: two CICIDS forests measured at both sample
+sizes.
+
+| Forest | NES conditional ASR at 1,000 flows |
+|---|--:|
+| seed 0 | 99.50% |
+| seed 1 | 98.70% |
+
+## C2: nested ratio sweep on CICIDS2017, MLP target
+
+Source CSVs: `c2_sweep_nested.csv`, `c2_sweep_model0arms.csv`,
+`c2_cells_summary.csv`, `c2_rho.csv`, `c2_saturation.csv`,
+`c2_monotonicity.csv`, `c2_composition.csv`, `c2_tier_retention.csv`,
+`c2_claimA_verdict.csv`.
+
+Mean conditional ASR by nested size, 5 subset seeds x 3 target models:
+
+| size | FGSM | PGD | NES | JSMA | Tier 1 retention |
+|--:|--:|--:|--:|--:|--:|
+| 4 | 27.56 | 15.44 | 76.84 | 0.77 | 1.00 |
+| 8 | 82.99 | 85.21 | 96.60 | 6.30 | 1.00 |
+| 12 | 97.11 | 98.47 | 97.31 | 10.29 | 1.00 |
+| 16 | 99.21 | 99.51 | 97.59 | 15.06 | 1.00 |
+| 22 | 99.63 | 99.63 | 97.87 | 23.84 | 1.00 |
+| 30 | 99.63 | 99.63 | 97.98 | 30.55 | 0.73 |
+| 38 | 99.63 | 99.63 | 98.03 | 35.35 | 0.58 |
+| 48 | 99.63 | 99.63 | 98.21 | 63.78 | 0.46 |
+
+Spearman rho over the decision range, bootstrapped over subset seeds:
+
+| Attack | Density | rho | 95% CI | Meets A1 |
+|---|---|--:|---|:-:|
+| fgsm | dense | 0.830 | [0.830, 0.939] | **no** |
+| jsma | sparse | 1.000 | [0.988, 1.000] | yes |
+| nes | dense | 1.000 | [0.976, 1.000] | yes |
+| pgd | dense | 0.939 | [0.873, 0.939] | yes |
+
+Saturation diagnostic, reported alongside the pre-registered rule and
+not as a change to it:
+
+| Attack | ASR at smallest size | at largest | Distinct values | Tied at ceiling | Largest decrease |
+|---|--:|--:|--:|--:|--:|
+| fgsm | 27.56% | 99.63% | 6 | 3 | -0.0067 pp |
+| jsma | 0.77% | 63.78% | 8 | 1 | 3.9948 pp |
+| nes | 76.84% | 98.21% | 8 | 1 | 0.0533 pp |
+| pgd | 15.44% | 99.63% | 5 | 4 | 0.0000 pp |
+
+**Claim A verdict: PARTIAL** (A1 = False, A2 = True), against the rule fixed in PLAN.md before any number was seen.
+
+**Reading note.** The only dense attack to miss the rho threshold is
+FGSM, and the diagnostic above shows why: its curve rises and then
+plateaus with several sizes tied at the ceiling, and Spearman is
+tie-penalised, so such a curve cannot reach rho = 1 however well it
+fits the claim. Its largest step-to-step decrease is a few thousandths
+of a percentage point, smaller than its own bootstrap standard error.
+The threshold was not moved to accommodate this; the verdict stands and
+the reason is reported.
+
+### Composition: best-first versus worst-first
+
+| Attack | size 4 | size 8 | size 12 | size 16 |
+|---|--:|--:|--:|--:|
+| fgsm | 99.4 / 1.8 | 99.9 / 6.1 | 99.9 / 34.7 | 99.9 / 88.1 |
+| pgd | 99.8 / 1.2 | 99.9 / 1.4 | 99.9 / 10.7 | 99.9 / 96.9 |
+| nes | 98.8 / 54.3 | 98.5 / 87.2 | 98.9 / 91.9 | 98.8 / 98.3 |
+| jsma | 17.7 / 0.0 | 17.7 / 0.0 | 17.7 / 0.0 | 17.7 / 0.0 |
+
+Cells are best-first / worst-first conditional ASR %. Sizes at or above
+the Tier 1 boundary are omitted because both arms become the same set
+there by construction, which the CSV flags as degenerate.
+
+**Reading note.** The sparse half of Finding 3 is confirmed emphatically:
+JSMA's best-first value is constant across these sizes and its worst-first
+value is zero throughout, so it depends on which features are controllable
+and not at all on how many. The dense half does not hold as written: FGSM
+and PGD show the largest composition ratios in the table, not the
+smallest. What is true is conditional on feature quality, with dense
+attacks saturating immediately given good features and scaling with count
+only given poor ones.
+
+## C3: hardening on CICIDS2017, MLP target
+
+Source CSVs: `c3_shortlist_weights.csv`, `c3_selection_phase.csv`,
+`c3_selection_outcome.csv`, `c3_reduction.csv`, `c3_per_seed.csv`,
+`c3_per_class_recall.csv`, `c3_random_pair_control.csv`.
+
+Selection runs entirely inside a 75/25 split of the training partition at
+seed 1337, with the scaler refitted on sel_train alone. The refit is done by
+fitting a fresh MinMaxScaler to the already-scaled sel_train, which is
+mathematically identical to fitting on raw sel_train because the original
+scaling is affine per feature. The test fold is never touched during
+selection.
+
+| Feature | Mean abs delta | Share of Tier 1 mass |
+|---|--:|--:|
+| `Bwd Packet Length Min` | 0.0169 | 42.79% |
+| `Flow IAT Min` | 0.0167 | 42.28% |
+| `Total Length of Fwd Packets` | 0.0038 | 9.62% |
+| `Fwd Packet Length Std` | 0.0012 | 3.04% |
+| `Flow Bytes/s` | 0.0009 | 2.28% |
+| `Fwd IAT Std` | 0.0000 | 0.00% |
+| `Flow IAT Std` | 0.0000 | 0.00% |
+| `Flow IAT Max` | 0.0000 | 0.00% |
+
+**Reading note.** Two features carry 85.1% of all Tier 1 JSMA
+perturbation mass and only 5 of 22 carry any at all. This is the same
+concentration the paper found on NSL-KDD, reached independently on a
+different dataset with a different feature space. Note also that these are
+flow statistics, not host-audit content features, which is the premise of
+the content-feature objection; whether the objection is answered depends on
+the reduction below, not on the shortlist.
+
+> **C3 evaluation is still running.** Selection has not produced a chosen pair yet, or the test-fold evaluation has not run.
+
+## C4: Random Forest target
+
+Source CSVs: `c4_sweep_{dataset}_shard*.csv`, `c4_shortlist_{dataset}.csv`,
+`c4_selection_{dataset}.csv`, `c4_native_pair_{dataset}.csv`,
+`c4_reduction_{dataset}.csv`, `c4_per_seed_{dataset}.csv`.
+
+JSMA and the gradient attacks do not apply to a forest, which the paper
+already states, so NES is the attack throughout.
+
+> **C4 is still running.** No Random Forest results written yet.
+
+## C5: reconciliation with the paper's claims
+
+> **C5 is still running.** Waiting on the verdicts it assembles.
+

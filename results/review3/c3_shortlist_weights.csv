@@ -1,0 +1,23 @@
+phase,partition,feature,mean_abs_delta,mass_fraction
+shortlist,sel_val,Bwd Packet Length Min,0.0169,0.42785
+shortlist,sel_val,Flow IAT Min,0.0167,0.42278
+shortlist,sel_val,Total Length of Fwd Packets,0.0038,0.0962
+shortlist,sel_val,Fwd Packet Length Std,0.0012,0.03038
+shortlist,sel_val,Flow Bytes/s,0.0009,0.02278
+shortlist,sel_val,Fwd IAT Std,0.0,0.0
+shortlist,sel_val,Flow IAT Std,0.0,0.0
+shortlist,sel_val,Flow IAT Max,0.0,0.0
+shortlist,sel_val,Fwd IAT Total,0.0,0.0
+shortlist,sel_val,Fwd IAT Mean,0.0,0.0
+shortlist,sel_val,Bwd Packet Length Std,0.0,0.0
+shortlist,sel_val,Flow Packets/s,0.0,0.0
+shortlist,sel_val,Bwd Packet Length Mean,0.0,0.0
+shortlist,sel_val,Flow IAT Mean,0.0,0.0
+shortlist,sel_val,Bwd Packet Length Max,0.0,0.0
+shortlist,sel_val,Fwd Packet Length Mean,0.0,0.0
+shortlist,sel_val,Fwd Packet Length Max,0.0,0.0
+shortlist,sel_val,Fwd Packet Length Min,0.0,0.0
+shortlist,sel_val,Total Length of Bwd Packets,0.0,0.0
+shortlist,sel_val,Total Backward Packets,0.0,0.0
+shortlist,sel_val,Total Fwd Packets,0.0,0.0
+shortlist,sel_val,Flow Duration,0.0,0.0
