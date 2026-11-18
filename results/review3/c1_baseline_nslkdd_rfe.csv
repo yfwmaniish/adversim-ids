@@ -1,0 +1,2 @@
+dataset,target,training_seed,n_threads,n_attack_flows,accuracy,precision,recall,f1,fpr,tp,tn,fp,fn,zero_perturbation_floor,train_secs,nes_asr_raw,nes_asr_conditional,nes_n_detected_pre_attack,nes_attack_seed,nes_secs,nes_normalised_entropy,nes_gini
+nslkdd,rf,9,1,200,0.9977773367731693,0.9988885088919288,0.9963329353573256,0.9976090854751942,0.0009651793006162299,11683,13456,13,43,0.0,20.7,0.03,0.03,200,0,1284.4,0.9887986867058152,0.13878951074607815

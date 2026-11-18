@@ -51,6 +51,10 @@ comparable on precision.
 | mlp | 10 | FPR | 0.00392 | 0.00082 | 0.00282 | 0.00512 | 1.82x |
 | mlp | 10 | NES conditional ASR | 0.05893 | 0.00284 | 0.05321 | 0.06231 | 1.17x |
 | mlp | 10 | JSMA conditional ASR | 0.19230 | 0.07475 | 0.07940 | 0.31124 | 3.92x |
+| rf | 10 | accuracy | 0.99789 | 0.00009 | 0.99774 | 0.99798 | 1.00x |
+| rf | 10 | F1 | 0.99773 | 0.00009 | 0.99757 | 0.99782 | 1.00x |
+| rf | 10 | FPR | 0.00108 | 0.00010 | 0.00097 | 0.00126 | 1.31x |
+| rf | 10 | NES conditional ASR | 0.02500 | 0.00408 | 0.01500 | 0.03000 | 2.00x |
 
 Zero-perturbation floor: 0.000 on every model, as required (a no-op attack must score exactly 0).
 
@@ -63,10 +67,10 @@ Zero-perturbation floor: 0.000 on every model, as required (a no-op attack must 
 | mlp | 10 | FPR | 0.00048 | 0.00020 | 0.00017 | 0.00070 | 4.17x |
 | mlp | 10 | NES conditional ASR | 0.98118 | 0.00722 | 0.96396 | 0.99100 | 1.03x |
 | mlp | 10 | JSMA conditional ASR | 0.27871 | 0.07897 | 0.17700 | 0.43487 | 2.46x |
-| rf | 8 | accuracy | 0.99990 | 0.00000 | 0.99990 | 0.99990 | 1.00x |
-| rf | 8 | F1 | 0.99980 | 0.00000 | 0.99980 | 0.99981 | 1.00x |
-| rf | 8 | FPR | 0.00004 | 0.00000 | 0.00003 | 0.00004 | 1.09x |
-| rf | 8 | NES conditional ASR | 0.99562 | 0.00320 | 0.99000 | 1.00000 | 1.01x |
+| rf | 10 | accuracy | 0.99990 | 0.00000 | 0.99990 | 0.99990 | 1.00x |
+| rf | 10 | F1 | 0.99980 | 0.00000 | 0.99980 | 0.99981 | 1.00x |
+| rf | 10 | FPR | 0.00004 | 0.00000 | 0.00003 | 0.00004 | 1.09x |
+| rf | 10 | NES conditional ASR | 0.99600 | 0.00316 | 0.99000 | 1.00000 | 1.01x |
 
 Zero-perturbation floor: 0.000 on every model, as required (a no-op attack must score exactly 0).
 
@@ -201,7 +205,12 @@ Source CSVs: `c4_sweep_{dataset}_shard*.csv`, `c4_shortlist_{dataset}.csv`,
 JSMA and the gradient attacks do not apply to a forest, which the paper
 already states, so NES is the attack throughout.
 
-> **C4 is still running.** No Random Forest results written yet.
+### cicids: nested sweep, NES
+
+| size | mean conditional ASR % | Tier 1 retention | cells |
+|--:|--:|--:|--:|
+| 4 | 0.00 | 1.00 | 3 |
+| 8 | 0.00 | 1.00 | 3 |
 
 ## C5: reconciliation with the paper's claims
 

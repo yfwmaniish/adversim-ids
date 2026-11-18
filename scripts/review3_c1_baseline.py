@@ -59,6 +59,15 @@ RF_N_SAMPLES = 200
 def main() -> int:
     which = sys.argv[1]
     n_threads = int(sys.argv[2]) if len(sys.argv) > 2 else 6
+    # Optional sharding: argv[3] a comma-separated seed list, argv[4] a tag.
+    # Each shard writes its own CSV so concurrent writers never race; the
+    # shards are merged afterwards. Used for the NSL-KDD RF arm, where NES
+    # against a forest that resists costs about 19 minutes per model and each
+    # run needs only one core now that inference is single-threaded.
+    seed_subset = ([int(x) for x in sys.argv[3].split(",")]
+                   if len(sys.argv) > 3 and sys.argv[3] != "-" else None)
+    tag = sys.argv[4] if len(sys.argv) > 4 else ""
+    out_name = f"c1_baseline_{which}{'_' + tag if tag else ''}.csv"
     import torch
     torch.set_num_threads(n_threads)
 
@@ -76,7 +85,7 @@ def main() -> int:
 
     rows = []
     done: set[tuple] = set()
-    prev_path = OUT / f"c1_baseline_{which}.csv"
+    prev_path = OUT / out_name
     if prev_path.exists():
         import pandas as pd
         prev = pd.read_csv(prev_path)
@@ -131,7 +140,7 @@ def main() -> int:
             })
 
         rows.append(row)
-        write_csv(rows, f"c1_baseline_{which}.csv")
+        write_csv(rows, out_name)
         print(f"  [{which}] {kind} seed={seed} acc={met['accuracy']:.5f} "
               f"f1={met['f1']:.5f} fpr={row['fpr']:.5f} floor={row['zero_perturbation_floor']:.3f} "
               f"nes_cond={100*cond:.2f}%"
@@ -139,7 +148,9 @@ def main() -> int:
               + f" ({train_secs:.0f}s train)", flush=True)
 
     # ---------------- MLP arm ----------------
-    for seed in SEEDS:
+    for seed in (seed_subset if seed_subset is not None else SEEDS):
+        if seed_subset is not None and tag:
+            break          # shards run the RF arm only
         if ("mlp", seed, N_SAMPLES) in done:
             continue
         ck = CKPT / f"r3_mlp_{which}_seed{seed}.pt"
@@ -155,7 +166,7 @@ def main() -> int:
         record("mlp", seed, m, time.time() - t0)
 
     # ---------------- Random Forest arm ----------------
-    for seed in SEEDS:
+    for seed in (seed_subset if seed_subset is not None else SEEDS):
         if ("rf", seed, RF_N_SAMPLES) in done:
             continue
         t0 = time.time()
@@ -180,7 +191,8 @@ def main() -> int:
                 "spread_as_pct_of_mean": (100 * (v.max() - v.min()) / v.mean()
                                           if v.mean() else np.nan),
             })
-    write_csv(summ, f"c1_baseline_summary_{which}.csv")
+    if not tag:
+        write_csv(summ, f"c1_baseline_summary_{which}.csv")
     print(f"[{which}] C1 done", flush=True)
     return 0
 

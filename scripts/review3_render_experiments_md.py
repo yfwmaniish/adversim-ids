@@ -116,7 +116,8 @@ def main() -> int:
                     continue
                 v = g[col].dropna().values
                 ratio = v.max() / v.min() if v.min() > 0 else float("inf")
-                A(f"| {kind} | {len(v)} | {lbl} | {f(v.mean(),5)} | {f(v.std(ddof=1),5)} | "
+                sd = v.std(ddof=1) if len(v) > 1 else float("nan")
+                A(f"| {kind} | {len(v)} | {lbl} | {f(v.mean(),5)} | {f(sd,5)} | "
                   f"{f(v.min(),5)} | {f(v.max(),5)} | {f(ratio)}x |")
         A("")
         fl = d.zero_perturbation_floor.unique() if "zero_perturbation_floor" in d else []
