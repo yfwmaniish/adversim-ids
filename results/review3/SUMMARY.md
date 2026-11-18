@@ -1,8 +1,9 @@
 # Round 3 summary: replicating the sweep and the hardening on CICIDS2017 and Random Forest
 
-Status: **in progress.** C0, C1, C2 and the CICIDS2017 forest sweep are
-complete. C3, the NSL-KDD forest sweep and both hardening evaluations are still
-being measured. Section 6 lists exactly what is outstanding. Every number below
+Status: **in progress.** C0, C1, C2, the CICIDS2017 forest sweep and the
+whole C3 selection phase are complete. The NSL-KDD forest sweep and selection,
+and both hardening evaluations, are still being measured. Section 6 lists
+exactly what is outstanding. Every number below
 names the CSV it comes from, under `results/review3/`.
 
 The design was fixed in `PLAN.md` and committed before any number was seen.
@@ -99,25 +100,61 @@ forest, and ZOO was not affordable at this sample size. The analyser records
 **A2 is not failed in the forest settings, it is untestable.** Scoring an absent
 test as a pass would turn absence of evidence into a replication.
 
-### 1.4 Ranking Tier 1 features by perturbation mass does not predict what ablating them does
+### 1.4 The selection procedure the paper prescribes is wrong twice over on this dataset
 
-`c3_selection_phase.csv`, five of six singles measured so far. This is a
-criticism of the paper's *selection criterion*, not yet of its conclusion:
+`c3_selection_phase.csv`, now complete: all six singles and all six pairs.
+Both problems below are criticisms of the paper's *selection criterion*, not of
+its conclusion. The intervention it ends up with is still tested on the
+untouched test fold, and that test is what decides Claim B.
 
-| dropped (rank by JSMA mass) | sel_val conditional ASR | reduction |
+**Problem one: perturbation mass does not predict ablation effect.**
+
+| dropped (rank by JSMA mass) | mass share | sel_val conditional ASR | reduction |
+|---|--:|--:|--:|
+| Bwd Packet Length Min (1st) | 42.8% | 22.83% | 1.06x |
+| Flow IAT Min (2nd) | 42.3% | 1.78% | **13.54x** |
+| Total Length of Fwd Packets (3rd) | 9.6% | 28.27% | 0.85x |
+| Fwd Packet Length Std (4th) | 3.0% | 13.46% | 1.79x |
+| Flow Bytes/s (5th) | 2.3% | 13.11% | 1.84x |
+| Fwd IAT Std (6th) | 0.0% | 28.13% | 0.86x |
+
+Baseline 24.11%. The two top-ranked features carry near-identical shares of
+JSMA's perturbation mass, 42.8% against 42.3%, and their ablations differ by a
+factor of thirteen. Two singles (Total Length of Fwd Packets, Fwd IAT Std) leave
+JSMA slightly *stronger* than no intervention at all. Mass identifies where the
+attack pushes; it does not identify what the attack depends on. The
+shortlist-then-ablate procedure still finds a strong intervention, but it finds
+it by ablating and remeasuring, and the ranking that the shortlist step is built
+on contributes almost nothing to that.
+
+**Problem two: the best pair is weaker than the best single.**
+
+| pair | sel_val conditional ASR | reduction |
 |---|--:|--:|
-| Bwd Packet Length Min (1st) | 22.83% | 1.06x |
-| Flow IAT Min (2nd) | 1.78% | **13.54x** |
-| Total Length of Fwd Packets (3rd) | 28.27% | 0.85x |
-| Fwd Packet Length Std (4th) | 13.46% | 1.79x |
-| Flow Bytes/s (5th) | 13.11% | 1.84x |
+| Flow IAT Min + Fwd Packet Length Std | 2.46% | **9.79x** (chosen) |
+| Flow IAT Min + Bwd Packet Length Min | 2.98% | 8.08x |
+| Flow IAT Min + Flow Bytes/s | 5.92% | 4.07x |
+| Fwd Packet Length Std + Bwd Packet Length Min | 16.80% | 1.43x |
+| Flow Bytes/s + Bwd Packet Length Min | 18.25% | 1.32x |
+| Flow Bytes/s + Fwd Packet Length Std | 19.79% | 1.22x |
 
-Baseline 24.11%. The top-mass feature does almost nothing, the third-ranked
-feature makes the attack *more* effective than not intervening at all, and the
-large effect sits on the second-ranked feature. Mass ranking and ablation effect
-are close to uncorrelated here. The shortlist-then-ablate procedure still finds
-a strong intervention, but it finds it by ablating and remeasuring, not by the
-ranking that the shortlist step is built on.
+No pair reaches `Flow IAT Min` alone at 13.54x. Every second feature added to it
+makes the suppression weaker: 13.54x falls to 9.79x, 8.08x, then 4.07x. Removing
+*more* of the attack's input surface makes the attack *more* successful, which
+the paper's monotone intuition does not allow for. The likely mechanism is that
+the ablated model is a different model, not the same model with a feature
+masked: dropping a second column changes what the retrained MLP learns, and on
+CICIDS2017 it appears to retrain into a shape JSMA finds easier. That is a
+hypothesis, not a measured claim, and nothing here tests it.
+
+What this does *not* license is switching the reported intervention to the
+single. PLAN.md fixes the rule as best-pair-on-sel_val, the rule selected
+`Flow IAT Min + Fwd Packet Length Std`, and that pair is what the test fold
+judges. Changing the unit from a pair to a single after seeing which wins is
+exactly the post-hoc re-tuning the round forbids. The honest report is that the
+paper's "ablate the best pair" step costs it a 13.54x intervention and reports a
+9.79x one, and that a pre-registered single-feature arm would have been the
+better design.
 
 A guard for the opposite outcome was written into the renderer *before* any of
 these ablations existed, so that its threshold could not be chosen after the
@@ -307,26 +344,27 @@ recorded as an amendment rather than an edit:
 
 | item | state | measured estimate |
 |---|---|---|
-| C3 selection on CICIDS2017 MLP | 5 of 6 singles done, pairs pending | running |
-| C3 test-fold evaluation, 10 + 10 seeds | gated on C3 selection | about 1 h |
-| C3 random-pair control, 20 pairs at 5 seeds | not started, non-decision-bearing | about 12 h |
+| C3 selection on CICIDS2017 MLP | **done**, all 6 singles and 6 pairs (section 1.4) | complete |
+| C3 test-fold evaluation, 10 + 10 seeds | running | about 2 h |
+| C3 random-pair control, 20 pairs at 5 seeds | not started, non-decision-bearing, awaiting a scope decision | about 21 h |
 | C4 CICIDS2017 forest selection | **done, and a null** (section 1.5) | complete |
-| C4 CICIDS2017 forest evaluation | gated on C3 selection, which supplies the MLP pair | about 2 h |
-| C4 NSL-KDD forest sweep | 39 of 105 cells, verdict withheld as pending | about 7.7 h |
-| C4 NSL-KDD forest selection | running | about 8.4 h |
+| C4 CICIDS2017 forest evaluation | running, now that C3 has supplied the MLP pair | about 2 h |
+| C4 NSL-KDD forest sweep | 93 of 105 cells, verdict withheld as pending | about 1.4 h |
+| C4 NSL-KDD forest selection | running | about 8.4 h total |
 | C4 NSL-KDD forest evaluation | gated on NSL-KDD selection | about 7 h |
 | C5 table | runs; Claim A columns filled, Claim B columns pending | minutes |
 
 The forest estimates are not guesses. NES against an NSL-KDD forest costs a
-measured mean of 1217 s per cell over the 39 cells completed so far (min 820,
-max 1751), because the forest resists and NES therefore runs its full 200
+measured mean of 1217 s per cell over the 93 cells completed so far (min 820,
+max 2419), because the forest resists and NES therefore runs its full 200
 iterations on every flow rather than breaking early. The CICIDS2017 forest is
 the opposite case: NES succeeds almost immediately, so a cell costs about 10 s
 there and the expense is forest training instead.
 
-The NSL-KDD forest sweep is strictly increasing over the cells measured so far
-(0.67% at size 4 to 27.20% at size 48, `c4_sweep_nslkdd_merged.csv`) but its
-verdict is deliberately withheld until all 105 cells exist.
+The NSL-KDD forest sweep is strictly increasing over the cells measured so far,
+0.50% at size 4 through 1.46%, 2.27%, 2.54%, 5.31%, 8.96% to 22.35% at size 48
+(`c4_sweep_nslkdd_shard*.csv`), but its verdict is deliberately withheld until
+all 105 cells exist.
 
 ## 7. Two things the repository cannot supply
 
