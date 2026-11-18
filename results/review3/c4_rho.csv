@@ -1,0 +1,7 @@
+dataset,target,attack,density,range,n_sizes,n_subset_seeds,rho,boot_lo,boot_hi,share_rho_exactly_1,meets_A1,data_complete
+nslkdd,rf,nes,dense,all sizes (decision range),7,5,1.0,0.9910312089651149,1.0,0.9198,True,False
+nslkdd,rf,nes,dense,Tier 1 only (4 to 16),4,5,1.0,0.9486832980505139,1.0,0.9238,True,False
+nslkdd,rf,nes,dense,excluding unconstrained extension (4 to 28),5,5,0.9999999999999999,0.9746794344808964,0.9999999999999999,0.9214,True,False
+cicids,rf,nes,dense,all sizes (decision range),8,5,0.9940297973880048,0.9759000729485332,0.9940297973880048,0.0,True,True
+cicids,rf,nes,dense,Tier 1 only (4 to 22),5,5,0.9999999999999999,0.9746794344808964,0.9999999999999999,0.9222,True,True
+cicids,rf,nes,dense,excluding unconstrained extension (4 to 38),7,5,1.0,0.9910312089651149,1.0,0.8474,True,True
