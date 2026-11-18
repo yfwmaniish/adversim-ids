@@ -325,10 +325,58 @@ def main() -> int:
             A("the same procedure on NSL-KDD reduces JSMA by 53.6x from a single")
             A("feature (`num_root`) and drives it to zero from a pair.")
             A("")
+
+        # Does pairing actually help? The paper's procedure assumes that
+        # ablating the best PAIR suppresses the attack at least as well as
+        # ablating the best SINGLE. That is an assumption, not a result, so it
+        # is tested from the CSV here rather than relied on, and it reports
+        # whichever way the data falls. On CICIDS2017 it falls the wrong way.
+        bs = sel[sel.phase == "single"]
+        bp = sel[sel.phase == "pair"]
+        if len(bs) and len(bp):
+            sr = bs.loc[bs.reduction_x.idxmax()]
+            pr = bp.loc[bp.reduction_x.idxmax()]
+            A(f"Best single: `{sr.dropped}` at **{f(sr.reduction_x)}x**. "
+              f"Best pair: `{pr.dropped}` at **{f(pr.reduction_x)}x**.")
+            A("")
+            if pr.reduction_x < sr.reduction_x:
+                A("**Reading note: pairing makes the intervention weaker here, and")
+                A("the pair reported below is the weaker one deliberately.** The best")
+                A(f"pair reaches {f(pr.reduction_x)}x and the best single reaches")
+                f_ratio = f(sr.reduction_x / pr.reduction_x)
+                A(f"{f(sr.reduction_x)}x, a factor of {f_ratio} in favour of")
+                A("ablating one feature rather than two. Removing more of the")
+                A("attack's input surface leaves the attack more successful, which")
+                A("the monotone intuition behind the procedure does not allow for.")
+                A("")
+                A("`PLAN.md` fixed the rule as best-pair-on-sel_val before any of")
+                A("this was measured, so the pair is what the untouched test fold")
+                A("judges. Switching the unit to a single now would be the post-hoc")
+                A("re-tuning this round forbids. The finding is therefore about the")
+                A("procedure rather than about the pair: prescribing a pair costs the")
+                A(f"method a {f(sr.reduction_x)}x intervention and reports a")
+                A(f"{f(pr.reduction_x)}x one. A pre-registered single-feature arm")
+                A("would have been the better design, and that is a recommendation")
+                A("for the next round, not a change to this one.")
+                A("")
     red = get("c3_reduction.csv")
     if red is None:
-        pending("C3 evaluation", "Selection has not produced a chosen pair yet, "
-                                 "or the test-fold evaluation has not run.")
+        # Distinguish the two reasons this can be pending. Once selection
+        # has written its outcome the chosen pair is known, and saying it is
+        # not would misreport the state of the work.
+        out = get("c3_selection_outcome.csv")
+        if out is not None and len(out):
+            pending("C3 evaluation",
+                    f"Selection is complete and chose "
+                    f"`{out.chosen_pair.iloc[0]}` "
+                    f"(sel_val {f(out.sel_val_reduction_x.iloc[0])}x). The "
+                    f"test-fold evaluation of that pair over 10 baseline and "
+                    f"10 ablated seeds has not finished, so no test-fold "
+                    f"number is reported here yet and Claim B is undecided "
+                    f"for this setting.")
+        else:
+            pending("C3 evaluation",
+                    "Selection has not produced a chosen pair yet.")
     else:
         r = red.iloc[0]
         A("### Chosen pair on the untouched test fold, 10 seeds per arm")

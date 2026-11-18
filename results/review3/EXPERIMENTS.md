@@ -209,10 +209,36 @@ the reduction below, not on the shortlist.
 | single | `Fwd Packet Length Std` | 13.462 | 1.79x |
 | single | `Flow Bytes/s` | 13.106 | 1.84x |
 | single | `Fwd IAT Std` | 28.128 | 0.86x |
+| pair | `Flow IAT Min+Flow Bytes/s` | 5.921 | 4.07x |
+| pair | `Flow IAT Min+Fwd Packet Length Std` | 2.461 | 9.79x |
+| pair | `Flow IAT Min+Bwd Packet Length Min` | 2.983 | 8.08x |
+| pair | `Flow Bytes/s+Fwd Packet Length Std` | 19.785 | 1.22x |
+| pair | `Flow Bytes/s+Bwd Packet Length Min` | 18.247 | 1.32x |
+| pair | `Fwd Packet Length Std+Bwd Packet Length Min` | 16.803 | 1.43x |
 
-Best reduction anywhere in the selection pool: **13.54x** (3 of 6 candidates exceed 1.5x).
+Best reduction anywhere in the selection pool: **13.54x** (6 of 12 candidates exceed 1.5x).
 
-> **C3 evaluation is still running.** Selection has not produced a chosen pair yet, or the test-fold evaluation has not run.
+Best single: `Flow IAT Min` at **13.54x**. Best pair: `Flow IAT Min+Fwd Packet Length Std` at **9.79x**.
+
+**Reading note: pairing makes the intervention weaker here, and
+the pair reported below is the weaker one deliberately.** The best
+pair reaches 9.79x and the best single reaches
+13.54x, a factor of 1.38 in favour of
+ablating one feature rather than two. Removing more of the
+attack's input surface leaves the attack more successful, which
+the monotone intuition behind the procedure does not allow for.
+
+`PLAN.md` fixed the rule as best-pair-on-sel_val before any of
+this was measured, so the pair is what the untouched test fold
+judges. Switching the unit to a single now would be the post-hoc
+re-tuning this round forbids. The finding is therefore about the
+procedure rather than about the pair: prescribing a pair costs the
+method a 13.54x intervention and reports a
+9.79x one. A pre-registered single-feature arm
+would have been the better design, and that is a recommendation
+for the next round, not a change to this one.
+
+> **C3 evaluation is still running.** Selection is complete and chose `Flow IAT Min+Fwd Packet Length Std` (sel_val 9.79x). The test-fold evaluation of that pair over 10 baseline and 10 ablated seeds has not finished, so no test-fold number is reported here yet and Claim B is undecided for this setting.
 
 ## C4: Random Forest target
 
@@ -250,6 +276,26 @@ Claim A, dense half, decision range (all sizes). Rule from
 **Claim A verdict, NSL-KDD random split, Random Forest: pending (sweep incomplete).** 39 of 105 cells.
 
 A2 is not failed here, it is untestable. There is no sparse attack in this setting: JSMA needs input gradients and does not apply to a forest, ZOO was not affordable at this sample size. A2 is untestable here, not passed.
+
+### nslkdd: hardening, selection phase on sel_val
+
+| phase | dropped | sel_val baseline % | sel_val ablated % | reduction |
+|---|---|--:|--:|--:|
+| single | `duration` | 3.000 | 2.333 | 1.29x |
+| single | `dst_bytes` | 3.000 | 2.500 | 1.20x |
+
+Best reduction anywhere in this pool: **1.29x** (0 of 2 candidates exceed 1.5x).
+
+**Reading note, and it governs how the evaluation below should be
+read.** Nothing in the candidate pool meaningfully reduces NES on
+sel_val. The pair the procedure selects is therefore the best of a
+set of nulls, not a promising intervention, and the test-fold
+result below should be read as the procedure finding nothing in
+this setting rather than as a specific pair being tried and
+failing. The threshold here is the 1.5x fixed for the C3 section
+before any ablation was measured, carried over unchanged; this
+copy of the guard was added after seeing the pool, which is
+disclosed rather than glossed.
 
 ### cicids: nested sweep, NES
 
