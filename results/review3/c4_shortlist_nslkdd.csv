@@ -1,0 +1,17 @@
+dataset,feature,mean_abs_delta,mass_fraction
+nslkdd,duration,0.09602,0.12746
+nslkdd,dst_bytes,0.06345,0.08423
+nslkdd,num_file_creations,0.06286,0.08344
+nslkdd,src_bytes,0.05539,0.07352
+nslkdd,num_compromised,0.05533,0.07344
+nslkdd,num_root,0.04699,0.06237
+nslkdd,num_access_files,0.04623,0.06137
+nslkdd,land,0.04042,0.05365
+nslkdd,hot,0.0388,0.0515
+nslkdd,num_failed_logins,0.03861,0.05126
+nslkdd,num_shells,0.03829,0.05083
+nslkdd,su_attempted,0.03811,0.05059
+nslkdd,root_shell,0.03644,0.04837
+nslkdd,logged_in,0.03301,0.04382
+nslkdd,wrong_fragment,0.03172,0.04211
+nslkdd,urgent,0.03167,0.04203
