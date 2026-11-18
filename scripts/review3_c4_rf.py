@@ -196,29 +196,66 @@ def main() -> int:
         Xa = attack_sample(Xva, yva, 1000)[:RF_N_SAMPLES]
         print(f"[C4/select/{which}] sel_train {Xtr.shape} sel_val {Xva.shape}", flush=True)
 
-        rf0 = train_rf(Xtr, ytr, seed=0, n_jobs=n_threads)
-        cons = FeatureConstraints(mask=ds.feature_mask)
-        set_all_seeds(0)
-        with quiet():
-            Xadv = NESAttack(rf0, cons, sigma=0.01, iterations=200).generate(Xa)
-        from scripts.review3_common import feature_weights
-        w = sorted(feature_weights(Xa, Xadv, np.where(ds.feature_mask)[0], tier1),
-                   key=lambda r: -r["mass_fraction"])
-        write_csv([{"dataset": which, **r} for r in w], f"c4_shortlist_{which}.csv")
-        shortlist = [r["feature"] for r in w[:4]]
-        print(f"[C4/select/{which}] shortlist {shortlist}", flush=True)
+        # ---------------------------------------------------- resume support
+        # Same rationale as C3's: every quantity here is deterministic given a
+        # seed (the split is fixed at random_state 1337, each forest by its
+        # random_state, and NES is seeded with set_all_seeds(0) immediately
+        # before each attack), so a row reused from disk equals what
+        # recomputing it would give. It matters far more here than in C3: NES
+        # against an NSL-KDD forest costs a measured ~20 minutes per attack
+        # because the forest resists and NES never breaks early, so a full
+        # select phase is about 8.4 hours and an interruption would otherwise
+        # discard all of it.
+        sel_csv = OUT / f"c4_selection_{which}.csv"
+        sl_csv = OUT / f"c4_shortlist_{which}.csv"
+        prev = pd.read_csv(sel_csv) if sel_csv.exists() else None
+        rows = prev.to_dict("records") if prev is not None and len(prev) else []
+        done = {str(r["dropped"]): r for r in rows}
+        shortlist, base = None, None
+        if rows and sl_csv.exists():
+            w_prev = pd.read_csv(sl_csv)
+            shortlist = w_prev.feature.tolist()[:4]
+            base = np.array([float(rows[0]["sel_val_baseline_pct"])])
+            print(f"[C4/select/{which}] resuming: {len(rows)} ablation(s) on "
+                  f"disk, shortlist and sel_val baseline {base.mean():.3f}% "
+                  f"reused", flush=True)
+            print(f"[C4/select/{which}] shortlist {shortlist}", flush=True)
 
-        base = []
-        for seed in range(3):
-            rf = train_rf(Xtr, ytr, seed=seed, n_jobs=n_threads)
+        if shortlist is None:
+            rf0 = train_rf(Xtr, ytr, seed=0, n_jobs=n_threads)
+            cons = FeatureConstraints(mask=ds.feature_mask)
             set_all_seeds(0)
             with quiet():
-                Xv = NESAttack(rf, cons, sigma=0.01, iterations=200).generate(Xa)
-            base.append(100 * conditional_asr(rf, Xa, Xv)[1])
-        base = np.array(base)
-        rows = []
+                Xadv = NESAttack(rf0, cons, sigma=0.01, iterations=200).generate(Xa)
+            from scripts.review3_common import feature_weights
+            w = sorted(feature_weights(Xa, Xadv, np.where(ds.feature_mask)[0], tier1),
+                       key=lambda r: -r["mass_fraction"])
+            write_csv([{"dataset": which, **r} for r in w], f"c4_shortlist_{which}.csv")
+            shortlist = [r["feature"] for r in w[:4]]
+            print(f"[C4/select/{which}] shortlist {shortlist}", flush=True)
+        else:
+            cons = FeatureConstraints(mask=ds.feature_mask)
+
+        if base is None:
+            base = []
+            for seed in range(3):
+                rf = train_rf(Xtr, ytr, seed=seed, n_jobs=n_threads)
+                set_all_seeds(0)
+                with quiet():
+                    Xv = NESAttack(rf, cons, sigma=0.01, iterations=200).generate(Xa)
+                base.append(100 * conditional_asr(rf, Xa, Xv)[1])
+            base = np.array(base)
 
         def sel_abl(drop, kind):
+            key = "+".join(drop)
+            if key in done:
+                r = done[key]
+                vals = np.array([float(x) for x in
+                                 str(r["per_seed_pct"]).split(";")])
+                print(f"  [select] drop {key:34s} cond={vals.mean():7.3f}% "
+                      f"red={float(r['reduction_x']):8.2f}x  (reused from disk)",
+                      flush=True)
+                return vals
             keep = ablate_idx(drop)
             kept = [names[i] for i in keep]
             red = np.array([n in (set(tier1) - set(drop)) for n in kept])
@@ -237,6 +274,7 @@ def main() -> int:
                          "sel_val_ablated_pct": vals.mean(),
                          "reduction_x": base.mean() / vals.mean() if vals.mean() else np.inf,
                          "per_seed_pct": ";".join(f"{v:.4f}" for v in vals)})
+            done[key] = rows[-1]
             write_csv(rows, f"c4_selection_{which}.csv")
             print(f"  [select] drop {'+'.join(drop):34s} cond={vals.mean():7.3f}% "
                   f"red={rows[-1]['reduction_x']:8.2f}x", flush=True)

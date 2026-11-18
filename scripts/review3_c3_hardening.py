@@ -160,8 +160,33 @@ def main() -> int:
         mask = ds.feature_mask
         cons = FeatureConstraints(mask=mask)
 
+        # ---------------------------------------------------- resume support
+        # A select phase can be interrupted (it was, by a session teardown,
+        # after six singles and one pair). Everything it computes is
+        # deterministic given a seed: selection_partition fixes the split at
+        # PARTITION_SEED, train_mlp seeds torch per model, and JSMA takes no
+        # attack seed. A row reused from disk is therefore identical to what
+        # recomputing it would produce, which is why this is a resume and not
+        # an approximation. Without it, restarting discards every measured
+        # ablation and recomputes forty CICIDS MLP trainings.
+        sel_csv = OUT / "c3_selection_phase.csv"
+        sl_csv = OUT / "c3_shortlist_weights.csv"
+        prev = pd.read_csv(sel_csv) if sel_csv.exists() else None
+        rows = prev.to_dict("records") if prev is not None and len(prev) else []
+        done = {str(r["dropped"]): r for r in rows}
+        shortlist, base = None, None
+        if rows and sl_csv.exists():
+            shortlist = pd.read_csv(sl_csv).feature.tolist()[:N_SHORTLIST]
+            # The baseline mean is all abl() consumes; it was written by the
+            # same run that produced these rows, off the same partition and the
+            # same five training seeds.
+            base = np.array([float(rows[0]["sel_val_baseline_pct"])])
+            print(f"[C3/select] resuming: {len(rows)} ablation(s) on disk, "
+                  f"shortlist and sel_val baseline {base.mean():.3f}% reused",
+                  flush=True)
+
         base_vals = []
-        for seed in SELECT_SEEDS:
+        for seed in (SELECT_SEEDS if base is None else []):
             m = train_mlp(Xtr, ytr, seed=seed)
             _, c, _ = conditional_asr(m, Xa, jsma_on(m, cons, Xa))
             base_vals.append(100 * c)
@@ -174,13 +199,21 @@ def main() -> int:
                 shortlist = [r["feature"] for r in wrows[:N_SHORTLIST]]
                 print(f"[C3/select] shortlist: {shortlist}", flush=True)
             print(f"  [select] baseline seed={seed} cond={100*c:.3f}%", flush=True)
-        base = np.array(base_vals)
-        print(f"[C3/select] sel_val baseline {base.mean():.3f}% "
-              f"+/- {base.std(ddof=1):.3f}", flush=True)
-
-        rows = []
+        if base is None:
+            base = np.array(base_vals)
+            print(f"[C3/select] sel_val baseline {base.mean():.3f}% "
+                  f"+/- {base.std(ddof=1):.3f}", flush=True)
 
         def abl(drop, kind):
+            key = "+".join(drop)
+            if key in done:
+                r = done[key]
+                vals = np.array([float(x) for x in
+                                 str(r["per_seed_pct"]).split(";")])
+                print(f"  [select] drop {key:42s} cond={vals.mean():7.3f}%  "
+                      f"red={float(r['reduction_x']):8.2f}x  (reused from disk)",
+                      flush=True)
+                return vals
             keep = ablate_indices(names, drop)
             kept = [names[i] for i in keep]
             red = np.array([n in (set(tier1) - set(drop)) for n in kept])
@@ -199,6 +232,7 @@ def main() -> int:
                          "sel_val_ablated_pct": vals.mean(),
                          "sd_pp": vals.std(ddof=1), "reduction_x": red_x,
                          "per_seed_pct": ";".join(f"{v:.4f}" for v in vals)})
+            done[key] = rows[-1]
             write_csv(rows, "c3_selection_phase.csv")
             print(f"  [select] drop {'+'.join(drop):42s} "
                   f"cond={vals.mean():7.3f}%  red={red_x:8.2f}x", flush=True)
