@@ -1,0 +1,261 @@
+# Round 3 summary: replicating the sweep and the hardening on CICIDS2017 and Random Forest
+
+Status: **in progress.** C0, C1, C2 and the CICIDS2017 forest sweep are
+complete. C3, the NSL-KDD forest sweep and both hardening evaluations are still
+being measured. Section 6 lists exactly what is outstanding. Every number below
+names the CSV it comes from, under `results/review3/`.
+
+The design was fixed in `PLAN.md` and committed before any number was seen.
+No threshold, attack parameter, mask size or sample size was changed after a
+result was known. Where that was impossible, it is said so here explicitly.
+
+---
+
+## 1. Contradictions, nulls and partial results
+
+These come first because the brief asks for them first, not because they
+outweigh the positive results.
+
+### 1.1 Claim A does not fully replicate on CICIDS2017 with an MLP: PARTIAL
+
+`c2_claimA_verdict.csv`. A1 (every dense attack scales with size) fails; A2
+(the sparse curve is monotone) passes. The single failure is FGSM:
+
+| attack | rho | bootstrap 95% CI | pre-registered rule |
+|---|--:|---|:-:|
+| fgsm | 0.830 | [0.830, 0.939] | FAIL |
+| pgd | 0.939 | [0.873, 0.939] | pass |
+| nes | 1.000 | [0.976, 1.000] | pass |
+
+The rule was rho >= 0.9 with a bootstrap lower bound above 0.5, and FGSM misses
+it in the decision range. `c2_rho.csv` also carries the two narrower ranges
+that `PLAN.md` pre-registered as context, and they locate the failure precisely:
+
+| attack | all 8 sizes (decision) | Tier 1 only (4 to 22) | excluding extension (4 to 38) |
+|---|--:|--:|--:|
+| fgsm | 0.830 FAIL | 1.000 pass | 0.964 pass |
+| pgd | 0.939 pass | 1.000 pass | 0.964 pass |
+| nes | 1.000 pass | 1.000 pass | 1.000 pass |
+
+Every dense attack, FGSM included, passes the rule in both narrower ranges. The
+whole of the failure lives in the saturated tail above Tier 1. FGSM's curve
+(`c2_cells_summary.csv`) runs 27.56, 82.99, 97.11, 99.21, 99.6333, 99.6333,
+99.6333, 99.6266 percent across sizes 4 to 48: a 71.65pp rise over the first
+four sizes, then three sizes pinned at exactly 99.6333% and a final dip of
+0.0067pp. Spearman sees half the points as tied and is tie-penalised, which is
+what drags rho to 0.830.
+
+On that dip, stated carefully because an earlier description of it in this
+repository was wrong. It is 0.0067pp between sizes 38 and 48, against a
+bootstrap standard error of 0.0060pp on that step, so it is about 1.12 standard
+errors: marginally *larger* than one SE, not smaller. Commit f450183's message
+and an earlier draft of `EXPERIMENTS.md` described it as smaller than its own
+standard error. That was incorrect and is corrected here and in the regenerated
+`EXPERIMENTS.md`, whose text is now computed from `c2_monotonicity.csv` rather
+than hand-written so it cannot drift again. The underlying number, -0.0067pp,
+has not changed and no committed number was altered. In absolute terms the dip
+is a few thousandths of a percentage point on an ASR above 99%, which is the
+noise floor, but it does not lie inside the error bar.
+
+**The verdict stands as a failure of the pre-registered rule, not explained
+away.** The decision range is all eight sizes because that is the literal
+reading of `PLAN.md`, and it was not narrowed after the fact to rescue FGSM. The
+saturation diagnostic is reported alongside the verdict and did not change it.
+The threshold stayed where `PLAN.md` put it.
+
+### 1.2 The dense half of Finding 3 is contradicted on CICIDS2017
+
+`c2_composition.csv`. Finding 3 says dense attacks scale with *how many*
+features are controllable and sparse attacks with *which*. On CICIDS2017 the
+sparse half is confirmed sharply and the dense half is contradicted: the dense
+attacks show the *largest* composition effects, not the smallest.
+
+Best-first against worst-first, at sizes inside Tier 1:
+
+| size | fgsm | pgd | nes | jsma |
+|--:|--:|--:|--:|--:|
+| 4 | 55.2x | 83.2x | 1.82x | infinite (17.7% vs 0.0%) |
+| 8 | 16.4x | 71.4x | 1.13x | infinite (17.7% vs 0.0%) |
+| 12 | 2.88x | 9.34x | 1.08x | infinite (17.7% vs 0.0%) |
+| 16 | 1.13x | 1.03x | 1.01x | infinite (17.7% vs 0.0%) |
+
+One caveat that strengthens rather than weakens the reading. The dense ratios
+decay with size partly because the two arms are forced to overlap: any two
+16-subsets of a 22-feature Tier 1 pool share at least 10 features, so the arms
+must converge by size 16 whatever the attack does. The dense evidence is
+therefore strongest at size 4, where the arms are disjoint. JSMA, by contrast,
+stays at exactly 17.7% against 0.0% even at size 16, where the two arms share at
+least ten of their sixteen features. The sparse result survives the overlap that
+erases the dense one.
+
+### 1.3 Claim A on the forest is partial for a structural reason, not a measured one
+
+`c4_claimA_verdict.csv`. The dense half passes decisively on CICIDS2017 (see
+2.1). The sparse half cannot be tested at all: the paper's sparse attacks are
+JSMA, ZOO and RL-DQN; JSMA needs input gradients and does not apply to a
+forest, and ZOO was not affordable at this sample size. The analyser records
+`A2_testable = False` and caps the verdict at "partial (dense half only)".
+
+**A2 is not failed in the forest settings, it is untestable.** Scoring an absent
+test as a pass would turn absence of evidence into a replication.
+
+### 1.4 Ranking Tier 1 features by perturbation mass does not predict what ablating them does
+
+`c3_selection_phase.csv`, five of six singles measured so far. This is a
+criticism of the paper's *selection criterion*, not yet of its conclusion:
+
+| dropped (rank by JSMA mass) | sel_val conditional ASR | reduction |
+|---|--:|--:|
+| Bwd Packet Length Min (1st) | 22.83% | 1.06x |
+| Flow IAT Min (2nd) | 1.78% | **13.54x** |
+| Total Length of Fwd Packets (3rd) | 28.27% | 0.85x |
+| Fwd Packet Length Std (4th) | 13.46% | 1.79x |
+| Flow Bytes/s (5th) | 13.11% | 1.84x |
+
+Baseline 24.11%. The top-mass feature does almost nothing, the third-ranked
+feature makes the attack *more* effective than not intervening at all, and the
+large effect sits on the second-ranked feature. Mass ranking and ablation effect
+are close to uncorrelated here. The shortlist-then-ablate procedure still finds
+a strong intervention, but it finds it by ablating and remeasuring, not by the
+ranking that the shortlist step is built on.
+
+A guard for the opposite outcome was written into the renderer *before* any of
+these ablations existed, so that its threshold could not be chosen after the
+fact: had no candidate exceeded 1.5x, `EXPERIMENTS.md` would have stated that
+the selected pair is the best of a set of nulls rather than a tested
+intervention. It did not fire.
+
+---
+
+## 2. What replicated
+
+### 2.1 Claim A, dense half, on the CICIDS2017 forest: the cleanest evidence in the round
+
+`c4_sweep_cicids_merged.csv`, `c4_rho.csv`. 120 of 120 cells, 3 independently
+trained forests x 5 subset seeds x 8 sizes, NES throughout.
+
+| size | 4 | 8 | 12 | 16 | 22 | 30 | 38 | 48 |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|
+| conditional ASR % | 0.00 | 1.57 | 30.77 | 83.37 | 99.40 | 99.93 | 100.00 | 100.00 |
+
+rho = 0.994, bootstrap 95% CI [0.976, 0.994]. Every consecutive step is
+non-decreasing (`c4_monotonicity.csv`); the largest is +52.60pp from size 12 to
+16. The curve spans the full 100 percentage points, from an attack that never
+succeeds to one that always does.
+
+Worth recording: rho is 0.994 rather than 1.000 only because sizes 38 and 48 are
+tied at exactly 100.00%, which is the *same* tie penalty that cost FGSM the rule
+in 1.1. Here it costs 0.006 of rho; there it was decisive. The difference is
+headroom, not goodness of fit. `c4_saturation.csv` carries this for both.
+
+### 2.2 Finding 4 replicates with a caveat
+
+`c2_tier_retention.csv`. The nested and random orderings do diverge as the
+paper says. But part of the divergence is tier dilution rather than ordering:
+at size 48 the nested arm retains 22 Tier 1 features (retention 0.458) while
+the random arm retains 11.6 (0.242), and best-first 15.0 (0.312), worst-first
+10.0 (0.208). The arms are not drawing equally defensible features, so the
+comparison is not purely about ordering. Answering the brief's question
+directly: **yes, the random arm shows the same artefact of falling Tier 1
+retention**, more strongly than the nested arm.
+
+### 2.3 The sparse half of Finding 3 replicates sharply
+
+See 1.2. JSMA is 17.7% under best-first and 0.0% under worst-first at *every*
+size from 4 to 16, entirely flat in size. On this dataset a sparse attack's
+success is a function of which features it is given and not at all of how many.
+
+---
+
+## 3. The central methodological finding, which is new in this round
+
+`c1_baseline_summary_cicids.csv`, `c1_baseline_summary_nslkdd.csv`. 10 training
+seeds per architecture per dataset. Spread is given as range divided by mean, so
+the metrics are comparable to each other:
+
+| metric | CICIDS2017 MLP | NSL-KDD MLP |
+|---|--:|--:|
+| accuracy | 0.13% | 0.08% |
+| f1 | 0.27% | 0.08% |
+| NES conditional ASR (dense) | 2.76% | 15.44% |
+| JSMA conditional ASR (sparse) | **92.52%** | **120.57%** |
+
+JSMA's conditional ASR ranges 17.70% to 43.49% across ten CICIDS2017 models and
+7.94% to 31.12% across ten NSL-KDD models, while accuracy moves in the fourth
+decimal place. **Sparse-attack conditional ASR is a high-variance per-model
+property; dense-attack ASR and every accuracy metric are not.** This holds on
+two datasets with disjoint feature spaces.
+
+This matters beyond round 3: it supplies a mechanism for round 2's finding that
+committed checkpoints did not reproduce across machines. A single-checkpoint
+sparse-attack number is not a property of the architecture or the dataset, it is
+a property of that one trained model. It is also the reason the brief's
+requirement of ten training seeds per arm was the right call.
+
+## 4. Random Forest robustness is a property of the dataset, not the architecture
+
+`c1_baseline_summary_*.csv`. NES conditional ASR against a 200-tree forest:
+**2.50%** on NSL-KDD (range 1.5 to 3.0) against **99.60%** on CICIDS2017 (range
+99.0 to 100.0). The same architecture, the same attack, the same parameters, and
+a 40-fold difference in outcome. Any sentence of the form "the forest is more
+robust" needs its dataset attached.
+
+The CICIDS2017 forests are also nearly deterministic across `random_state`:
+accuracy SD 1.7e-06, spread 0.0005% of the mean.
+
+## 5. Anything that moved a committed number
+
+**No committed number changed in this round.** The shard merge was verified not
+to alter the committed C1 CSVs (`git diff` on `c1_baseline_{nslkdd,cicids}.csv`
+and both summaries is empty).
+
+One *description* of a committed number was wrong and is corrected, which is a
+different thing and is recorded here rather than quietly fixed. Commit
+f450183's message says FGSM's largest step-to-step decrease is smaller than its
+own bootstrap standard error. It is about 1.12 standard errors, so marginally
+larger. The number itself (-0.0067pp) is unchanged and correct in the CSVs; only
+my characterisation of it was wrong. Section 1.1 gives the corrected statement.
+A commit message cannot be edited without rewriting history, so the correction
+lives here and in the regenerated `EXPERIMENTS.md`, where the sentence is now
+computed from `c2_monotonicity.csv` instead of hand-written.
+
+One performance fix was made inside this round's own helper (`train_rf` now fits with several
+threads and predicts single-threaded, a 2.4x inference saving) and it changes no
+result, because a forest is determined by `n_estimators` and `random_state`,
+neither of which it touches.
+
+One deviation from `PLAN.md` is on the record, approved in advance and
+recorded as an amendment rather than an edit:
+
+- Amendment 1: the Random Forest arm attacks 200 of the 1000-flow
+  `RandomState(42)` draw, a strict subset, because NES against a forest that
+  resists runs its full 200 iterations per flow. The cost is stated there: RF
+  Wilson intervals are about 2.2x wider, and RF and MLP cells are not comparable
+  on precision.
+
+## 6. Still being measured
+
+| item | state |
+|---|---|
+| C3 selection on CICIDS2017 MLP | 5 of 6 singles done, pairs pending |
+| C3 test-fold evaluation, 10 + 10 seeds | not started, gated on selection |
+| C3 random-pair control, 20 pairs at 5 seeds | not started, non-decision-bearing |
+| C4 NSL-KDD forest sweep | 39 of 105 cells, verdict withheld as pending |
+| C4 hardening on both datasets | selection running on CICIDS2017 |
+| C5 table | runs, Claim A columns filled, Claim B columns pending |
+
+The NSL-KDD forest sweep is strictly increasing over the cells measured so far
+(0.67% at size 4 to 27.20% at size 48, `c4_sweep_nslkdd_merged.csv`) but its
+verdict is deliberately withheld until all 105 cells exist.
+
+## 7. Two things the repository cannot supply
+
+- **Finding 5 and Finding 8.** The repository has no enumerated findings list.
+  Finding 5 is inferred from `results/paper_tables.md` lines 294 to 299;
+  **Finding 8 appears nowhere in the repository at all.** Its C5 row is emitted
+  blank, with `definition_source = NOT IN REPO`, rather than guessed. Exact
+  statements of both are needed before that row can be filled.
+- The content-feature objection. The brief notes that CICIDS2017 features are
+  flow statistics rather than host-audit content features, and asks for that to
+  be said *only if the data supports it*. It is not asserted here yet: the C3
+  evaluation that would support or undercut it has not run.

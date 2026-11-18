@@ -209,10 +209,29 @@ def main() -> int:
             A("FGSM, and the diagnostic above shows why: its curve rises and then")
             A("plateaus with several sizes tied at the ceiling, and Spearman is")
             A("tie-penalised, so such a curve cannot reach rho = 1 however well it")
-            A("fits the claim. Its largest step-to-step decrease is a few thousandths")
-            A("of a percentage point, smaller than its own bootstrap standard error.")
-            A("The threshold was not moved to accommodate this; the verdict stands and")
-            A("the reason is reported.")
+            A("fits the claim.")
+            A("")
+            # Computed, not asserted. An earlier hand-written version of this
+            # note claimed the step-down was smaller than its own bootstrap
+            # standard error. It is not: it is about 1.1 SE. The sentence is now
+            # generated from c2_monotonicity.csv so it cannot drift from the data.
+            mono = get("c2_monotonicity.csv")
+            if mono is not None and (mono.attack == "fgsm").any():
+                fm = mono[mono.attack == "fgsm"]
+                w = fm.loc[fm.mean_diff_pp.idxmin()]
+                ratio = (abs(w.mean_diff_pp) / w.boot_se_pp
+                         if w.boot_se_pp else float("inf"))
+                A(f"Its largest step-to-step decrease is {f(w.mean_diff_pp,4)}pp, "
+                  f"between sizes {int(w.from_size)} and {int(w.to_size)}, against a")
+                A(f"bootstrap standard error of {f(w.boot_se_pp,4)}pp on that step. "
+                  f"The decrease is therefore about {f(ratio,2)} standard errors:")
+                A("marginally larger than one SE, not smaller than it. In absolute")
+                A("terms it is a few thousandths of a percentage point on an ASR")
+                A("already above 99%, so it is at the noise floor, but it should not")
+                A("be described as lying inside the error bar.")
+                A("")
+            A("The threshold was not moved to accommodate any of this; the verdict")
+            A("stands and the reason is reported.")
             A("")
 
     comp = get("c2_composition.csv")

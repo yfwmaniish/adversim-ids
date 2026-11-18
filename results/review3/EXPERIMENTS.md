@@ -135,10 +135,17 @@ not as a change to it:
 FGSM, and the diagnostic above shows why: its curve rises and then
 plateaus with several sizes tied at the ceiling, and Spearman is
 tie-penalised, so such a curve cannot reach rho = 1 however well it
-fits the claim. Its largest step-to-step decrease is a few thousandths
-of a percentage point, smaller than its own bootstrap standard error.
-The threshold was not moved to accommodate this; the verdict stands and
-the reason is reported.
+fits the claim.
+
+Its largest step-to-step decrease is -0.0067pp, between sizes 38 and 48, against a
+bootstrap standard error of 0.0060pp on that step. The decrease is therefore about 1.12 standard errors:
+marginally larger than one SE, not smaller than it. In absolute
+terms it is a few thousandths of a percentage point on an ASR
+already above 99%, so it is at the noise floor, but it should not
+be described as lying inside the error bar.
+
+The threshold was not moved to accommodate any of this; the verdict
+stands and the reason is reported.
 
 ### Composition: best-first versus worst-first
 
@@ -275,5 +282,21 @@ A2 is not failed here, it is untestable. There is no sparse attack in this setti
 
 ## C5: reconciliation with the paper's claims
 
-> **C5 is still running.** Waiting on the verdicts it assembles.
+Source CSV: `c5_reconciliation.csv`.
+
+| Finding | Definition source | NSL-KDD MLP (paper) | CICIDS2017 MLP | NSL-KDD RF | CICIDS2017 RF |
+|---|---|---|---|---|---|
+| Finding 2 | results/paper_tables.md line 216 | replicate (as published, rho = +1.000 all four attacks) | partial (A1=False, A2=True) | pending (sweep incomplete); NES rho=1.000 CI[0.991,1.000]; 39/105 cells; A2 untestable (no sparse attack applies to a forest) | partial (dense half only; no sparse attack applies to a forest); NES rho=0.994 CI[0.976,0.994]; 120/120 cells; A2 untestable (no sparse attack applies to a forest) |
+| Finding 3 | results/paper_tables.md line 234 (referenced as Finding 3/4) | replicate (as published) | partial: sparse half confirmed (JSMA best/worst 17.7/0.0%, flat in size), dense half contradicted (FGSM ratio 55x at size 4) | not measured | not measured |
+| Finding 4 | results/paper_tables.md line 234 | replicate (as published) | replicate with caveat: random Tier1 retention 0.24 vs nested 0.46 at size 48, so divergence is partly tier dilution | not measured | not measured |
+| Finding 5 | results/paper_tables.md lines 294-299, partial | replicate (as published; round 2 B1 gives 183.7x [89.6, 828.0] leak-free) | not measured | not measured | not measured |
+| Finding 8 | NOT IN REPO | nan | nan | nan | nan |
+| Transfer of the MLP-selected pair to the forest | round-3 brief, part C4 | n/a (this is the source setting) | nan | not measured | not measured |
+
+**1 finding(s) could not be defined from the repository**
+and are left blank rather than guessed: Finding 8. The repository has no enumerated
+findings list; Findings 2, 3 and 4 are recoverable from
+`results/paper_tables.md`, Finding 5 only partially, and Finding 8 does
+not appear anywhere. Their exact statements are needed from the author
+before those rows can be filled.
 
