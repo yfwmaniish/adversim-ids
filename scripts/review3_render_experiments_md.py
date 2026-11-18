@@ -467,6 +467,41 @@ def main() -> int:
                     if not r.A2_testable:
                         A(f"A2 is not failed here, it is untestable. There is {r.A2_detail}")
                         A("")
+        # Selection pool, with the SAME null-pool guard the C3 section uses.
+        # DISCLOSURE: the C3 guard was written before any CICIDS ablation
+        # existed. This C4 copy of it was added AFTER seeing that the forest
+        # pool on CICIDS2017 tops out at 1.12x. The threshold was NOT chosen
+        # now: it is the 1.5x already fixed for C3, carried over unchanged. A
+        # reader should weigh it accordingly, which is why this is stated here
+        # and in SUMMARY.md rather than left for them to work out.
+        csel = get(f"c4_selection_{which}.csv")
+        if csel is not None:
+            any_c4 = True
+            A(f"### {which}: hardening, selection phase on sel_val")
+            A("")
+            A("| phase | dropped | sel_val baseline % | sel_val ablated % | reduction |")
+            A("|---|---|--:|--:|--:|")
+            for _, r in csel.iterrows():
+                A(f"| {r.phase} | `{r.dropped}` | {f(r.sel_val_baseline_pct,3)} | "
+                  f"{f(r.sel_val_ablated_pct,3)} | {f(r.reduction_x)}x |")
+            A("")
+            cbest = csel.reduction_x.max()
+            cn = int((csel.reduction_x > 1.5).sum())
+            A(f"Best reduction anywhere in this pool: **{f(cbest)}x** "
+              f"({cn} of {len(csel)} candidates exceed 1.5x).")
+            A("")
+            if cbest < 1.5:
+                A("**Reading note, and it governs how the evaluation below should be")
+                A("read.** Nothing in the candidate pool meaningfully reduces NES on")
+                A("sel_val. The pair the procedure selects is therefore the best of a")
+                A("set of nulls, not a promising intervention, and the test-fold")
+                A("result below should be read as the procedure finding nothing in")
+                A("this setting rather than as a specific pair being tried and")
+                A("failing. The threshold here is the 1.5x fixed for the C3 section")
+                A("before any ablation was measured, carried over unchanged; this")
+                A("copy of the guard was added after seeing the pool, which is")
+                A("disclosed rather than glossed.")
+                A("")
         rr = get(f"c4_reduction_{which}.csv")
         if rr is not None:
             any_c4 = True

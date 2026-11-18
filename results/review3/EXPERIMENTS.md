@@ -208,8 +208,9 @@ the reduction below, not on the shortlist.
 | single | `Total Length of Fwd Packets` | 28.267 | 0.85x |
 | single | `Fwd Packet Length Std` | 13.462 | 1.79x |
 | single | `Flow Bytes/s` | 13.106 | 1.84x |
+| single | `Fwd IAT Std` | 28.128 | 0.86x |
 
-Best reduction anywhere in the selection pool: **13.54x** (3 of 5 candidates exceed 1.5x).
+Best reduction anywhere in the selection pool: **13.54x** (3 of 6 candidates exceed 1.5x).
 
 > **C3 evaluation is still running.** Selection has not produced a chosen pair yet, or the test-fold evaluation has not run.
 
@@ -279,6 +280,31 @@ measured against. Source: `c4_saturation.csv`.
 **Claim A verdict, CICIDS2017 corrected, Random Forest: partial (dense half only; no sparse attack applies to a forest).** 120 of 120 cells.
 
 A2 is not failed here, it is untestable. There is no sparse attack in this setting: JSMA needs input gradients and does not apply to a forest, ZOO was not affordable at this sample size. A2 is untestable here, not passed.
+
+### cicids: hardening, selection phase on sel_val
+
+| phase | dropped | sel_val baseline % | sel_val ablated % | reduction |
+|---|---|--:|--:|--:|
+| single | `Fwd Packet Length Max` | 99.833 | 99.500 | 1.00x |
+| single | `Total Backward Packets` | 99.833 | 99.500 | 1.00x |
+| single | `Total Length of Fwd Packets` | 99.833 | 99.333 | 1.01x |
+| single | `Total Length of Bwd Packets` | 99.833 | 99.000 | 1.01x |
+| pair | `Total Length of Bwd Packets+Total Length of Fwd Packets` | 99.833 | 99.000 | 1.01x |
+| pair | `Total Length of Bwd Packets+Fwd Packet Length Max` | 99.833 | 89.167 | 1.12x |
+| pair | `Total Length of Fwd Packets+Fwd Packet Length Max` | 99.833 | 99.833 | 1.00x |
+
+Best reduction anywhere in this pool: **1.12x** (0 of 7 candidates exceed 1.5x).
+
+**Reading note, and it governs how the evaluation below should be
+read.** Nothing in the candidate pool meaningfully reduces NES on
+sel_val. The pair the procedure selects is therefore the best of a
+set of nulls, not a promising intervention, and the test-fold
+result below should be read as the procedure finding nothing in
+this setting rather than as a specific pair being tried and
+failing. The threshold here is the 1.5x fixed for the C3 section
+before any ablation was measured, carried over unchanged; this
+copy of the guard was added after seeing the pool, which is
+disclosed rather than glossed.
 
 ## C5: reconciliation with the paper's claims
 

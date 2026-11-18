@@ -1,0 +1,23 @@
+dataset,feature,mean_abs_delta,mass_fraction
+cicids,Fwd Packet Length Max,0.0168,0.09168
+cicids,Total Backward Packets,0.01676,0.0915
+cicids,Total Length of Fwd Packets,0.01474,0.08044
+cicids,Total Length of Bwd Packets,0.01309,0.07147
+cicids,Bwd Packet Length Mean,0.01011,0.0552
+cicids,Flow Duration,0.0089,0.04861
+cicids,Flow IAT Max,0.008,0.04367
+cicids,Fwd IAT Total,0.00787,0.04296
+cicids,Bwd Packet Length Max,0.00784,0.04282
+cicids,Bwd Packet Length Std,0.00702,0.03832
+cicids,Fwd Packet Length Std,0.00681,0.0372
+cicids,Flow IAT Std,0.00675,0.03686
+cicids,Flow IAT Min,0.00662,0.03612
+cicids,Flow IAT Mean,0.00658,0.03591
+cicids,Total Fwd Packets,0.00642,0.03505
+cicids,Fwd Packet Length Min,0.00614,0.03354
+cicids,Flow Packets/s,0.00587,0.03206
+cicids,Flow Bytes/s,0.00573,0.0313
+cicids,Bwd Packet Length Min,0.00567,0.03097
+cicids,Fwd IAT Mean,0.0055,0.03005
+cicids,Fwd IAT Std,0.00534,0.02914
+cicids,Fwd Packet Length Mean,0.0046,0.02514

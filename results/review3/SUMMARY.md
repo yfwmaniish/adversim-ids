@@ -125,6 +125,48 @@ fact: had no candidate exceeded 1.5x, `EXPERIMENTS.md` would have stated that
 the selected pair is the best of a set of nulls rather than a tested
 intervention. It did not fire.
 
+### 1.5 On the CICIDS2017 forest, the hardening procedure finds nothing: the pool is a set of nulls
+
+`c4_selection_cicids.csv`. The native selection ran the full pre-registered
+procedure on a held-out slice of the training partition, never the test fold:
+rank Tier 1 features by NES perturbation mass, ablate the top four singly,
+ablate the best pairs, pick by sel_val alone. Baseline NES on sel_val is
+99.833%. The entire pool:
+
+| dropped | sel_val ablated % | reduction |
+|---|--:|--:|
+| Fwd Packet Length Max | 99.500 | 1.00x |
+| Total Backward Packets | 99.500 | 1.00x |
+| Total Length of Fwd Packets | 99.333 | 1.01x |
+| Total Length of Bwd Packets | 99.000 | 1.01x |
+| Total Length of Bwd Packets + Total Length of Fwd Packets | 99.000 | 1.01x |
+| **Total Length of Bwd Packets + Fwd Packet Length Max** | 89.167 | **1.12x** |
+| Total Length of Fwd Packets + Fwd Packet Length Max | 99.833 | 1.00x |
+
+Nothing in the pool exceeds 1.5x. The selected pair is the best of a set of
+nulls, not a promising intervention that then failed, and the test-fold
+evaluation should be read that way. `EXPERIMENTS.md` says so in those words.
+
+**Disclosure about that guard.** The 1.5x null-pool threshold was fixed for the
+C3 section before any CICIDS ablation existed. The copy of the guard that now
+covers the C4 sections was added *after* seeing this pool. The threshold was
+carried over unchanged rather than chosen now, but the extension is post hoc and
+is flagged as such here and in the rendered document.
+
+### 1.6 The forest arms cannot test Claim B's premise, only its intervention
+
+Claim B is a statement about a *sparse* attack: removing the few features a
+sparse attack depends on suppresses it. No sparse attack applies to a forest,
+so the two forest arms of Family B-confirmatory necessarily substitute NES,
+which is dense. `PLAN.md` enumerated those arms as Family B members and that is
+not being revised after the fact; they are measured and reported as planned.
+
+But what they test is narrower than Claim B as the paper states it. They ask
+whether ablating a small number of features suppresses a *dense* attack, and
+Claim B never asserted that it would. A null in the forest arms is therefore
+weak evidence against Claim B, and 1.5's null should not be read as refuting it.
+The arms that genuinely test Claim B are the MLP ones, where JSMA is available.
+
 ---
 
 ## 2. What replicated
@@ -235,14 +277,24 @@ recorded as an amendment rather than an edit:
 
 ## 6. Still being measured
 
-| item | state |
-|---|---|
-| C3 selection on CICIDS2017 MLP | 5 of 6 singles done, pairs pending |
-| C3 test-fold evaluation, 10 + 10 seeds | not started, gated on selection |
-| C3 random-pair control, 20 pairs at 5 seeds | not started, non-decision-bearing |
-| C4 NSL-KDD forest sweep | 39 of 105 cells, verdict withheld as pending |
-| C4 hardening on both datasets | selection running on CICIDS2017 |
-| C5 table | runs, Claim A columns filled, Claim B columns pending |
+| item | state | measured estimate |
+|---|---|---|
+| C3 selection on CICIDS2017 MLP | 5 of 6 singles done, pairs pending | running |
+| C3 test-fold evaluation, 10 + 10 seeds | gated on C3 selection | about 1 h |
+| C3 random-pair control, 20 pairs at 5 seeds | not started, non-decision-bearing | about 12 h |
+| C4 CICIDS2017 forest selection | **done, and a null** (section 1.5) | complete |
+| C4 CICIDS2017 forest evaluation | gated on C3 selection, which supplies the MLP pair | about 2 h |
+| C4 NSL-KDD forest sweep | 39 of 105 cells, verdict withheld as pending | about 7.7 h |
+| C4 NSL-KDD forest selection | running | about 8.4 h |
+| C4 NSL-KDD forest evaluation | gated on NSL-KDD selection | about 7 h |
+| C5 table | runs; Claim A columns filled, Claim B columns pending | minutes |
+
+The forest estimates are not guesses. NES against an NSL-KDD forest costs a
+measured mean of 1217 s per cell over the 39 cells completed so far (min 820,
+max 1751), because the forest resists and NES therefore runs its full 200
+iterations on every flow rather than breaking early. The CICIDS2017 forest is
+the opposite case: NES succeeds almost immediately, so a cell costs about 10 s
+there and the expense is forest training instead.
 
 The NSL-KDD forest sweep is strictly increasing over the cells measured so far
 (0.67% at size 4 to 27.20% at size 48, `c4_sweep_nslkdd_merged.csv`) but its

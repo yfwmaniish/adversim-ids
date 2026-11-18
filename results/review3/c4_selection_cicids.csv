@@ -1,0 +1,8 @@
+dataset,phase,dropped,n_dropped,sel_val_baseline_pct,sel_val_ablated_pct,reduction_x,per_seed_pct
+cicids,single,Fwd Packet Length Max,1,99.83333333333333,99.5,1.0033500837520937,99.0000;99.5000;100.0000
+cicids,single,Total Backward Packets,1,99.83333333333333,99.5,1.0033500837520937,98.5000;100.0000;100.0000
+cicids,single,Total Length of Fwd Packets,1,99.83333333333333,99.33333333333333,1.00503355704698,99.5000;99.0000;99.5000
+cicids,single,Total Length of Bwd Packets,1,99.83333333333333,99.0,1.0084175084175084,99.0000;99.0000;99.0000
+cicids,pair,Total Length of Bwd Packets+Total Length of Fwd Packets,2,99.83333333333333,99.0,1.0084175084175084,100.0000;100.0000;97.0000
+cicids,pair,Total Length of Bwd Packets+Fwd Packet Length Max,2,99.83333333333333,89.16666666666667,1.119626168224299,93.5000;91.5000;82.5000
+cicids,pair,Total Length of Fwd Packets+Fwd Packet Length Max,2,99.83333333333333,99.83333333333333,1.0,100.0000;100.0000;99.5000
