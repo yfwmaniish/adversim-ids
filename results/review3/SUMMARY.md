@@ -1,9 +1,14 @@
 # Round 3 summary: replicating the sweep and the hardening on CICIDS2017 and Random Forest
 
-Status: **in progress.** C0, C1, C2, the CICIDS2017 forest sweep and the
-whole C3 selection phase are complete. The NSL-KDD forest sweep and selection,
-and both hardening evaluations, are still being measured. Section 6 lists
-exactly what is outstanding. Every number below
+Status: **in progress.** C0, C1, C2, both forest sweeps, the C3 selection and
+evaluation, and the CICIDS2017 forest evaluation are complete. Only the NSL-KDD
+forest selection and evaluation remain, plus the random-pair control, which is
+awaiting a scope decision. Section 6 lists exactly what is outstanding.
+
+**Claim A replicates in its dense half on both new architectures and both
+datasets. Claim B does not replicate anywhere it has been tested outside the
+original NSL-KDD MLP setting.** The headline table in section 1 gives the
+deciding number for each. Every number below
 names the CSV it comes from, under `results/review3/`.
 
 The design was fixed in `PLAN.md` and committed before any number was seen.
@@ -16,6 +21,23 @@ result was known. Where that was impossible, it is said so here explicitly.
 
 These come first because the brief asks for them first, not because they
 outweigh the positive results.
+
+**The headline verdicts, so they are not buried in the detail below.**
+
+| claim | setting | verdict | the number that decides it |
+|---|---|---|---|
+| A | CICIDS2017 MLP | partial (1.1) | rho 0.93 over all 8 sizes, FGSM fails |
+| A | CICIDS2017 RF | partial, dense half only (1.3) | rho 0.994, CI [0.976, 0.994] |
+| A | NSL-KDD RF | partial, dense half only (1.3) | rho 1.000, CI [1.000, 1.000] |
+| B | CICIDS2017 MLP | **does not replicate** (1.7) | 3.39x, CI lower bound 2.09, rule needs 3 |
+| B | CICIDS2017 RF, MLP pair | **does not replicate** (1.8) | 1.0015x, CI [0.9985, 1.0045], contains 1 |
+| B | CICIDS2017 RF, native pair | **does not replicate** (1.8) | 1.0289x, CI [1.012, 1.049] |
+| B | NSL-KDD RF | pending | selection still running |
+
+Claim A survives on both architectures and both datasets in its dense half and
+fails only in the saturated tail. Claim B, the hardening claim, does not
+replicate anywhere it has so far been tested outside the original NSL-KDD MLP
+setting. That is the central negative finding of the round.
 
 ### 1.1 Claim A does not fully replicate on CICIDS2017 with an MLP: PARTIAL
 
@@ -233,26 +255,152 @@ perturbation mass, JSMA needs two.
 
 ---
 
+### 1.7 Claim B does not replicate on CICIDS2017 with an MLP: the effect is real, significant, cheap, and too small
+
+`c3_reduction.csv`. The pair the pre-registered rule selected,
+`Flow IAT Min + Fwd Packet Length Std`, on the untouched test fold, with 10
+baseline and 10 ablated models trained in the same run on the same machine:
+
+| quantity | value |
+|---|--:|
+| baseline conditional ASR | 27.87% (SD 7.90) |
+| ablated conditional ASR | 8.23% (SD 7.52) |
+| reduction | **3.39x, bootstrap 95% CI [2.09, 6.55]** |
+| Welch p | 2.1e-05 |
+| Mann-Whitney p | 7.7e-04 |
+| Cliff's delta | -0.90 |
+| change in accuracy / F1 / FPR | all about 1e-05 |
+
+`PLAN.md` requires the bootstrap lower bound to exceed 3. It is 2.09. **B1
+fails and Claim B does not replicate in this setting.** No attack parameter,
+mask size or threshold was changed after this was known.
+
+The verdict deserves care rather than a flat "failed", because three of the four
+things one would want are present. The separation is not in doubt at
+p = 2.1e-05 with Cliff's delta -0.90, meaning 9 of every 10 baseline-ablated
+model pairs are ordered the expected way. The cost passes B3 with room to spare:
+accuracy, F1 and FPR all move by about one part in a hundred thousand, so the
+intervention is effectively free. What fails is magnitude. The paper claims a
+large factor; the measured factor is three, and the interval reaches down to
+two.
+
+**The interval's width is the substantive finding.** Per-seed evasion counts in
+the ablated arm are 249, 77, 54, 89, 150, 23, 8, 25, 24, 122: a thirty-fold
+spread across retrainings of one architecture on one dataset with one attack.
+This is visible only because the unit of analysis is the retrained model rather
+than the attacked flow. A single ablated checkpoint, which is how the original
+result was obtained, could have landed anywhere in that range and reported
+anything from about 1.4x to about 45x. The paper's large factor is not
+necessarily wrong so much as unidentifiable from one checkpoint.
+
+**The optimism gap is what holding out the test fold is for.** Selection
+measured 9.79x for this pair on sel_val; the test fold gives 3.39x. The
+selection estimate was optimistic by a factor of 2.9, which is the expected
+direction for a pair chosen as the best of six on the same fold that measures
+it, and is the reason the test fold was never touched during selection.
+
+Per-class recall for all 27 classes with Wilson intervals is in
+`c3_per_class_recall.csv`. Ten classes have fewer than 100 test flows and are
+flagged there, the smallest being `FTP-Patator - Attempted` and
+`Web Attack - SQL Injection - Attempted` at one flow each. Their intervals span
+most of the unit interval and support no per-class conclusion in either
+direction.
+
+One thing this setting does settle, because the brief asked for it to be said
+only if the data supported it: CICIDS2017 features are flow statistics, not
+host-audit content features, so the content-feature objection does not apply to
+this result. The intervention here removes a timing statistic and a packet-size
+dispersion statistic, and it still produces a real if modest effect. The
+objection is therefore answered, but what it is answered with is a 3.39x
+reduction, not a large one.
+
+### 1.8 Neither forest pair works on CICIDS2017, and the MLP pair does not transfer
+
+`c4_reduction_cicids.csv`, 10 forests per arm, NES on 200 flows.
+
+| arm | pair | reduction | 95% CI | Welch p |
+|---|---|--:|---|--:|
+| MLP-selected | `Flow IAT Min + Fwd Packet Length Std` | 1.0015x | [0.9985, 1.0045] | 0.34 |
+| RF-native | `Total Length of Bwd Packets + Fwd Packet Length Max` | 1.0289x | [1.0122, 1.0490] | 0.0146 |
+
+**The MLP-selected pair does not transfer.** Its interval contains 1 and its
+p-value is 0.34. A pair that suppresses JSMA by 3.39x on the MLP does nothing
+measurable to NES on a forest trained on the same data. The brief asked for this
+to be reported honestly either way, and that is the answer.
+
+**The forest's own pair is significant and useless, which is worth separating.**
+Welch p = 0.0146, Mann-Whitney p = 0.0095, Cliff's delta -0.67: the test
+comfortably detects the drop from 99.6% to 96.8%. The drop is worth 2.9% of the
+attack. With B1 requiring a lower bound above 3 and the whole interval sitting
+below 1.05, Claim B does not replicate here on any reading. This is a clean
+example of a statistically detectable effect with no practical content, and it is
+only distinguishable as such because the reduction factor and its interval are
+reported alongside the p-value rather than instead of it.
+
+Neither result is a surprise and neither is explained after the fact. The
+concentration measure fixed in `PLAN.md` was applied to this shortlist before
+these ablations ran and predicted both: NES against the CICIDS2017 forest has
+normalised entropy 0.9738 and needs 8 of 22 features to hold half its
+perturbation mass, so no two-feature ablation can suppress it. Section 1.5
+recorded this pool as a set of nulls on that basis while the evaluation was still
+pending. It is now measured, and it is null.
+
+There is also a reason this arm cannot say much more, and it is not about the
+hardening method. NES already succeeds on 99.6% of detected flows against this
+forest. There is almost no headroom for an ablation to take away. The finding
+there is how defenceless the CICIDS2017 forest is against a query attack, which
+section 4 takes up.
+
 ## 2. What replicated
 
-### 2.1 Claim A, dense half, on the CICIDS2017 forest: the cleanest evidence in the round
+### 2.1 Claim A, dense half, on both forests: the cleanest evidence in the round
 
-`c4_sweep_cicids_merged.csv`, `c4_rho.csv`. 120 of 120 cells, 3 independently
-trained forests x 5 subset seeds x 8 sizes, NES throughout.
+`c4_sweep_cicids_merged.csv`, `c4_sweep_nslkdd_merged.csv`, `c4_rho.csv`,
+`c4_cells_summary.csv`. Both sweeps complete: 3 independently trained forests x
+5 subset seeds x 8 sizes on CICIDS2017 (120 cells) and x 7 sizes on NSL-KDD
+(105 cells), NES throughout.
+
+CICIDS2017, conditional ASR %:
 
 | size | 4 | 8 | 12 | 16 | 22 | 30 | 38 | 48 |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|
-| conditional ASR % | 0.00 | 1.57 | 30.77 | 83.37 | 99.40 | 99.93 | 100.00 | 100.00 |
+| | 0.00 | 1.57 | 30.77 | 83.37 | 99.40 | 99.93 | 100.00 | 100.00 |
 
-rho = 0.994, bootstrap 95% CI [0.976, 0.994]. Every consecutive step is
-non-decreasing (`c4_monotonicity.csv`); the largest is +52.60pp from size 12 to
-16. The curve spans the full 100 percentage points, from an attack that never
-succeeds to one that always does.
+rho = 0.994, bootstrap 95% CI [0.976, 0.994].
 
-Worth recording: rho is 0.994 rather than 1.000 only because sizes 38 and 48 are
+NSL-KDD, conditional ASR %:
+
+| size | 4 | 8 | 12 | 16 | 24 | 32 | 48 |
+|---|--:|--:|--:|--:|--:|--:|--:|
+| | 0.47 | 1.53 | 2.33 | 2.60 | 5.10 | 8.93 | 22.03 |
+
+**rho = 1.000, bootstrap 95% CI [1.000, 1.000]**, with 99.03% of bootstrap
+resamples returning rho exactly 1. This is the strongest single piece of
+evidence anywhere in round 3. Every one of the 13 consecutive steps across both
+datasets is non-decreasing (`c4_monotonicity.csv`), with zero violations.
+
+Two things make these two curves complementary rather than redundant.
+
+CICIDS2017's rho is 0.994 rather than 1.000 only because sizes 38 and 48 are
 tied at exactly 100.00%, which is the *same* tie penalty that cost FGSM the rule
-in 1.1. Here it costs 0.006 of rho; there it was decisive. The difference is
-headroom, not goodness of fit. `c4_saturation.csv` carries this for both.
+in section 1.1. Here it costs 0.006 of rho; there it was decisive. The
+difference is headroom, not goodness of fit. `c4_saturation.csv` carries this
+for both datasets.
+
+NSL-KDD has the opposite character and is the more informative of the two for
+this claim. It never saturates: it reaches only 22.03% at size 48 and its
+steepest rise, +13.10pp, is the final step, so the curve is still climbing when
+the sweep ends. A monotone relationship measured over a range where the attack
+is nowhere near its ceiling is better evidence for "vulnerability rises with the
+controllable ratio" than one measured against a ceiling, because no part of the
+ordering is forced by saturation.
+
+It is also worth stating what the NSL-KDD curve rules out, since it is the
+artefact the brief asked about. Tier 1 retention *falls* across this curve, from
+1.00 at sizes 4 through 16 to 0.667, 0.500 and 0.333 at sizes 24, 32 and 48
+(`c4_tier_retention.csv`), while conditional ASR rises the whole way. So the
+rise cannot be an artefact of accumulating Tier 1 features: the proportion of
+Tier 1 content is dropping precisely where the attack is gaining the most.
 
 ### 2.2 Finding 4 replicates with a caveat
 
@@ -369,26 +517,26 @@ recorded as an amendment rather than an edit:
 | item | state | measured estimate |
 |---|---|---|
 | C3 selection on CICIDS2017 MLP | **done**, all 6 singles and 6 pairs (section 1.4) | complete |
-| C3 test-fold evaluation, 10 + 10 seeds | running | about 2 h |
+| C3 test-fold evaluation, 10 + 10 seeds | **done: 3.39x, B1 fails** (section 1.7) | complete |
 | C3 random-pair control, 20 pairs at 5 seeds | not started, non-decision-bearing, awaiting a scope decision | about 21 h |
 | C4 CICIDS2017 forest selection | **done, and a null** (section 1.5) | complete |
-| C4 CICIDS2017 forest evaluation | running, now that C3 has supplied the MLP pair | about 2 h |
-| C4 NSL-KDD forest sweep | 93 of 105 cells, verdict withheld as pending | about 1.4 h |
+| C4 CICIDS2017 forest evaluation | **done: both arms null** (section 1.8) | complete |
+| C4 NSL-KDD forest sweep | **done: 105 of 105, rho 1.000 CI [1.000, 1.000]** | complete |
 | C4 NSL-KDD forest selection | running | about 8.4 h total |
 | C4 NSL-KDD forest evaluation | gated on NSL-KDD selection | about 7 h |
 | C5 table | runs; Claim A columns filled, Claim B columns pending | minutes |
 
 The forest estimates are not guesses. NES against an NSL-KDD forest costs a
-measured mean of 1217 s per cell over the 93 cells completed so far (min 820,
-max 2419), because the forest resists and NES therefore runs its full 200
-iterations on every flow rather than breaking early. The CICIDS2017 forest is
-the opposite case: NES succeeds almost immediately, so a cell costs about 10 s
-there and the expense is forest training instead.
+measured mean of 1217 s per cell over all 105 cells (min 820, max 2419),
+because the forest resists and NES therefore runs its full 200 iterations on
+every flow rather than breaking early. The CICIDS2017 forest is the opposite
+case: NES succeeds almost immediately, so a cell costs about 10 s there and the
+expense is forest training instead.
 
-The NSL-KDD forest sweep is strictly increasing over the cells measured so far,
-0.50% at size 4 through 1.46%, 2.27%, 2.54%, 5.31%, 8.96% to 22.35% at size 48
-(`c4_sweep_nslkdd_shard*.csv`), but its verdict is deliberately withheld until
-all 105 cells exist.
+The NSL-KDD forest sweep is now complete and strictly increasing across all
+seven sizes: 0.47%, 1.53%, 2.33%, 2.60%, 5.10%, 8.93%, 22.03%
+(`c4_cells_summary.csv`). Its verdict was withheld until all 105 cells existed
+and is reported in section 2.1.
 
 ## 7. Two things the repository cannot supply
 
