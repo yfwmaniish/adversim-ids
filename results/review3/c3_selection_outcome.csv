@@ -1,0 +1,2 @@
+chosen_pair,shortlist,partition_seed,sel_train_rows,sel_val_rows,n_select_seeds,sel_val_reduction_x
+Flow IAT Min+Fwd Packet Length Std,Bwd Packet Length Min;Flow IAT Min;Total Length of Fwd Packets;Fwd Packet Length Std;Flow Bytes/s;Fwd IAT Std,1337,1259985,419995,5,9.794612137331933
