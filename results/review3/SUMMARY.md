@@ -145,7 +145,8 @@ ablate the best pairs, pick by sel_val alone. Baseline NES on sel_val is
 
 Nothing in the pool exceeds 1.5x. The selected pair is the best of a set of
 nulls, not a promising intervention that then failed, and the test-fold
-evaluation should be read that way. `EXPERIMENTS.md` says so in those words.
+evaluation should be read that way. `EXPERIMENTS.md` says so in those words. Section
+2.4 shows this null was predicted in advance by a pre-registered measure.
 
 **Disclosure about that guard.** The 1.5x null-pool threshold was fixed for the
 C3 section before any CICIDS ablation existed. The copy of the guard that now
@@ -166,6 +167,8 @@ whether ablating a small number of features suppresses a *dense* attack, and
 Claim B never asserted that it would. A null in the forest arms is therefore
 weak evidence against Claim B, and 1.5's null should not be read as refuting it.
 The arms that genuinely test Claim B are the MLP ones, where JSMA is available.
+Section 2.4 quantifies the gap: NES needs eight features to hold half its
+perturbation mass, JSMA needs two.
 
 ---
 
@@ -206,6 +209,31 @@ retention**, more strongly than the nested arm.
 See 1.2. JSMA is 17.7% under best-first and 0.0% under worst-first at *every*
 size from 4 to 16, entirely flat in size. On this dataset a sparse attack's
 success is a function of which features it is given and not at all of how many.
+
+### 2.4 The pre-registered concentration measure confirms the paper's own dense/sparse labels, and predicts the forest null
+
+`c_concentration.csv`. `PLAN.md` fixed normalised entropy and Gini of
+per-feature perturbation mass, the paper's own method from
+`results/TRANSFERABILITY.md`, as the way to check a nominal dense or sparse
+label rather than trust it. Applied to the two shortlists the hardening arms
+actually selected from, over the same 22 Tier 1 features:
+
+| arm | nominal label | normalised entropy | Gini | top-2 mass share | half the mass in |
+|---|---|--:|--:|--:|--:|
+| CICIDS2017 MLP, JSMA | sparse | 0.3703 | 0.8821 | 85.1% | **2** of 22 |
+| CICIDS2017 RF, NES | dense | 0.9738 | 0.2149 | 18.3% | **8** of 22 |
+
+The labels hold up. JSMA puts 85% of its perturbation mass in two features;
+NES's mass is nearly uniform, with no single feature holding a tenth of it.
+
+This is the result that makes 1.5 interpretable. Claim B presumes there *are* a
+few features the attack depends on, which is a statement about concentration. An
+attack spreading its mass evenly cannot be suppressed by any small ablation,
+whatever the ablation. So the forest pool topping out at 1.12x is the predicted
+outcome and not a surprise, and it was predicted by a measure fixed before any
+ablation ran. The null is explained rather than excused, and it is weak evidence
+against Claim B for the reason given in 1.6: the precondition Claim B assumes
+does not hold for the only attack a forest permits.
 
 ---
 

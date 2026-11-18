@@ -1,0 +1,3 @@
+arm,target,attack,nominal_density_paper_tables,n_mutable_features,normalised_entropy,gini,top1_mass_share,top2_mass_share,top3_mass_share,n_features_holding_half_the_mass,n_features_with_mass,claimB_precondition_met,source_csv
+"CICIDS2017 MLP, JSMA (C3)",mlp,jsma,sparse,22,0.37034263443154436,0.8820501841382047,0.4278542785427854,0.8506385063850638,0.9468394683946839,2,5,True,results/review3/c3_shortlist_weights.csv
+"CICIDS2017 RF, NES (C4)",rf,nes,dense,22,0.9737916121587724,0.2148655786169411,0.0916790832091679,0.18317816821831778,0.2636173638263617,8,22,False,results/review3/c4_shortlist_cicids.csv

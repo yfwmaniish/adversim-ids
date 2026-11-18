@@ -306,6 +306,34 @@ before any ablation was measured, carried over unchanged; this
 copy of the guard was added after seeing the pool, which is
 disclosed rather than glossed.
 
+## Concentration: a precondition check on Claim B
+
+Source CSV: `c_concentration.csv`, from `scripts/review3_concentration.py`.
+
+`PLAN.md` pre-committed normalised entropy and Gini of per-feature
+perturbation mass, the paper's own method from `results/TRANSFERABILITY.md`,
+so a nominal dense or sparse label could be checked rather than trusted.
+Claim B presumes there are a few features the attack depends on, which is a
+statement about concentration: an attack that spreads its mass evenly over
+the mutable set cannot be suppressed by any small ablation. The measure is
+therefore a precondition on Claim B, fixed before any ablation was run.
+
+| arm | nominal label | normalised entropy | Gini | top-2 mass share | features holding half the mass | precondition met |
+|---|---|--:|--:|--:|--:|:-:|
+| CICIDS2017 MLP, JSMA (C3) | sparse | 0.3703 | 0.8821 | 85.1% | 2 of 22 | yes |
+| CICIDS2017 RF, NES (C4) | dense | 0.9738 | 0.2149 | 18.3% | 8 of 22 | NO |
+
+**Reading note.** The measure confirms the labels in
+`results/paper_tables.md` independently of them, and it explains the
+forest null rather than excusing it. JSMA concentrates: half its mass
+sits in two of twenty-two Tier 1 features, so there is a small set to
+remove and the C3 procedure finds one. NES does not: half its mass needs
+eight features and no single feature holds a tenth of it, so no pair
+could have suppressed it and the C4 pool topping out at 1.12x is the
+expected outcome, not a surprise. A null in the forest arms is thus weak
+evidence against Claim B, because the precondition Claim B assumes does
+not hold for the only attack those arms can use.
+
 ## C5: reconciliation with the paper's claims
 
 Source CSV: `c5_reconciliation.csv`.

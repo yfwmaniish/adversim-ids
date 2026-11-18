@@ -517,6 +517,45 @@ def main() -> int:
     if not any_c4:
         pending("C4", "No Random Forest results written yet.")
 
+    # ---------------- concentration ----------------
+    conc = get("c_concentration.csv")
+    A("## Concentration: a precondition check on Claim B")
+    A("")
+    A("Source CSV: `c_concentration.csv`, from `scripts/review3_concentration.py`.")
+    A("")
+    A("`PLAN.md` pre-committed normalised entropy and Gini of per-feature")
+    A("perturbation mass, the paper's own method from `results/TRANSFERABILITY.md`,")
+    A("so a nominal dense or sparse label could be checked rather than trusted.")
+    A("Claim B presumes there are a few features the attack depends on, which is a")
+    A("statement about concentration: an attack that spreads its mass evenly over")
+    A("the mutable set cannot be suppressed by any small ablation. The measure is")
+    A("therefore a precondition on Claim B, fixed before any ablation was run.")
+    A("")
+    if conc is None:
+        pending("concentration", "No shortlist weights written yet.")
+    else:
+        A("| arm | nominal label | normalised entropy | Gini | top-2 mass share | features holding half the mass | precondition met |")
+        A("|---|---|--:|--:|--:|--:|:-:|")
+        for _, r in conc.iterrows():
+            A(f"| {r.arm} | {r.nominal_density_paper_tables} | "
+              f"{f(r.normalised_entropy,4)} | {f(r.gini,4)} | "
+              f"{f(100*r.top2_mass_share,1)}% | "
+              f"{int(r.n_features_holding_half_the_mass)} of "
+              f"{int(r.n_mutable_features)} | "
+              f"{'yes' if r.claimB_precondition_met else 'NO'} |")
+        A("")
+        A("**Reading note.** The measure confirms the labels in")
+        A("`results/paper_tables.md` independently of them, and it explains the")
+        A("forest null rather than excusing it. JSMA concentrates: half its mass")
+        A("sits in two of twenty-two Tier 1 features, so there is a small set to")
+        A("remove and the C3 procedure finds one. NES does not: half its mass needs")
+        A("eight features and no single feature holds a tenth of it, so no pair")
+        A("could have suppressed it and the C4 pool topping out at 1.12x is the")
+        A("expected outcome, not a surprise. A null in the forest arms is thus weak")
+        A("evidence against Claim B, because the precondition Claim B assumes does")
+        A("not hold for the only attack those arms can use.")
+        A("")
+
     # ---------------- C5 ----------------
     rec = get("c5_reconciliation.csv")
     A("## C5: reconciliation with the paper's claims")
