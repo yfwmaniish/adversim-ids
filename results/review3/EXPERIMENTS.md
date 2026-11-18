@@ -238,6 +238,16 @@ method a 13.54x intervention and reports a
 would have been the better design, and that is a recommendation
 for the next round, not a change to this one.
 
+The scope of that criticism is narrow, and overstating it would
+be as wrong as ignoring it. On NSL-KDD the prescription worked:
+`results/paper_tables.md` records `num_root` alone at 13.45x and
+the pair `num_root + num_access_files` at 740.74x, fifty-five
+times better than any single feature. A pair being worse than a
+single was already visible there too (`num_root + logged_in` at
+8.81x), but the procedure still had a pair worth prescribing. The
+supported conclusion is that pairing is dataset-dependent and was
+validated on one dataset, not that pairing never helps.
+
 > **C3 evaluation is still running.** Selection is complete and chose `Flow IAT Min+Fwd Packet Length Std` (sel_val 9.79x). The test-fold evaluation of that pair over 10 baseline and 10 ablated seeds has not finished, so no test-fold number is reported here yet and Claim B is undecided for this setting.
 
 ## C4: Random Forest target

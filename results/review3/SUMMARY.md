@@ -127,6 +127,18 @@ shortlist-then-ablate procedure still finds a strong intervention, but it finds
 it by ablating and remeasuring, and the ranking that the shortlist step is built
 on contributes almost nothing to that.
 
+**This half is a replication, not a discovery, and should be credited as one.**
+Round 2 already established it on NSL-KDD and committed it to
+`results/paper_tables.md` line 302: `logged_in` carries 17.19% of the mass
+against `num_access_files` at 12.01%, and the higher-mass feature is the less
+reliable hardening target. What round 3 adds is that the effect reappears on a
+second dataset with a disjoint feature space, and in a sharper form. On NSL-KDD
+the ranking was at least right at the top, since `num_root` held 70.06% of the
+mass and gave the largest single-feature reduction at 13.45x. On CICIDS2017 even
+that fails: the top-mass feature gives 1.06x. So mass ranking is not merely a
+noisy predictor of ablation benefit, it can be wrong about its own first
+choice.
+
 **Problem two: the best pair is weaker than the best single.**
 
 | pair | sel_val conditional ASR | reduction |
@@ -146,6 +158,18 @@ the ablated model is a different model, not the same model with a feature
 masked: dropping a second column changes what the retrained MLP learns, and on
 CICIDS2017 it appears to retrain into a shape JSMA finds easier. That is a
 hypothesis, not a measured claim, and nothing here tests it.
+
+**This half is genuinely new, but the precedent is narrower than it looks.**
+That *some* pair can be worse than a single was already visible on NSL-KDD in
+`results/paper_tables.md`: pair A (`num_root + logged_in`) gives 8.81x where
+`num_root` alone gives 13.45x. What was not visible is the *best* pair losing.
+On NSL-KDD the procedure still found pair B at 740.74x, fifty-five times better
+than any single, so the prescription to use a pair was richly vindicated there
+and the pair-A regression looked like a bad second choice. On CICIDS2017 there is
+no pair B. Every pair loses to the best single, so the step itself, not the
+choice within it, is what fails. The claim this round can support is that
+pairing is dataset-dependent and was validated on exactly one dataset; it is
+not that pairing never helps.
 
 What this does *not* license is switching the reported intervention to the
 single. PLAN.md fixes the rule as best-pair-on-sel_val, the rule selected

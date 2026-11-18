@@ -359,6 +359,16 @@ def main() -> int:
                 A("would have been the better design, and that is a recommendation")
                 A("for the next round, not a change to this one.")
                 A("")
+                A("The scope of that criticism is narrow, and overstating it would")
+                A("be as wrong as ignoring it. On NSL-KDD the prescription worked:")
+                A("`results/paper_tables.md` records `num_root` alone at 13.45x and")
+                A("the pair `num_root + num_access_files` at 740.74x, fifty-five")
+                A("times better than any single feature. A pair being worse than a")
+                A("single was already visible there too (`num_root + logged_in` at")
+                A("8.81x), but the procedure still had a pair worth prescribing. The")
+                A("supported conclusion is that pairing is dataset-dependent and was")
+                A("validated on one dataset, not that pairing never helps.")
+                A("")
     red = get("c3_reduction.csv")
     if red is None:
         # Distinguish the two reasons this can be pending. Once selection
