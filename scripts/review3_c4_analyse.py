@@ -49,6 +49,16 @@ SPARSE = ["jsma", "zoo", "rl_dqn"]    # from results/paper_tables.md
 TIER1 = {"nslkdd": 16, "cicids": 22}
 TIER12 = {"nslkdd": 28, "cicids": 38}
 EXPECTED_CELLS = {"nslkdd": 105, "cicids": 120}
+# One bootstrap stream per dataset, keyed on the dataset name and not on loop
+# position. A single shared RNG made the CICIDS2017 intervals depend on how
+# many NSL-KDD cells existed, because every NSL-KDD draw advanced the same
+# stream first: a CICIDS diagnostic was a function of an unrelated dataset's
+# completeness. Keying on the name also makes the output independent of the
+# loop order, so analysing one dataset alone gives the same numbers as
+# analysing both. Point estimates (rho, means, consecutive-size differences)
+# never used the RNG and are unaffected either way; only the resampled
+# interval endpoints and bootstrap standard errors move.
+DATASET_STREAM = {"nslkdd": 0, "cicids": 1}
 LABEL = {"nslkdd": "NSL-KDD random split, Random Forest",
          "cicids": "CICIDS2017 corrected, Random Forest"}
 
@@ -59,14 +69,26 @@ def density(attack: str) -> str:
 
 
 def main() -> int:
-    rng = np.random.default_rng(BOOTSTRAP_SEED)
     summ_rows, tier_rows, rho_rows, mono_rows, sat_rows, vrows = [], [], [], [], [], []
 
     for which in ("nslkdd", "cicids"):
+        rng = np.random.default_rng([BOOTSTRAP_SEED, DATASET_STREAM[which]])
         p = OUT / f"c4_sweep_{which}_merged.csv"
         if not p.exists():
             print(f"  {which}: no merged sweep yet, skipped", flush=True)
             continue
+        # Deliberately the default parser, NOT review3_common.read_results_csv.
+        # This script reads the merged sweep and never rewrites it, so the
+        # resume-path hazard that helper exists for does not arise here, and the
+        # parse is the same on every run and therefore self-consistent. The
+        # exact-parse variant was checked: asr_conditional, which drives every
+        # rho, mean, monotonicity and verdict in this file, is bit-identical
+        # under both parsers. Only normalised_entropy, gini and linf_mean differ,
+        # by one unit in the last place, which would move
+        # mean_normalised_entropy and mean_gini in c4_cells_summary.csv without
+        # changing any reported finding. Switching it is therefore all cost and
+        # no benefit, and this round forbids moving a committed number for no
+        # reason.
         df = pd.read_csv(p)
         df = df[df.arm == "nested"]
         complete = len(df) == EXPECTED_CELLS[which]

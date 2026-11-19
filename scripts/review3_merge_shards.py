@@ -16,7 +16,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from scripts.review3_common import OUT, write_csv  # noqa: E402
+from scripts.review3_common import OUT, read_results_csv, write_csv  # noqa: E402
 
 
 def merge_c1(which: str) -> None:
@@ -24,8 +24,8 @@ def merge_c1(which: str) -> None:
     shards = sorted(glob.glob(str(OUT / f"c1_baseline_{which}_rf*.csv")))
     if not main.exists() or not shards:
         return
-    base = pd.read_csv(main)
-    parts = [base] + [pd.read_csv(s) for s in shards]
+    base = read_results_csv(main)
+    parts = [base] + [read_results_csv(s) for s in shards]
     d = pd.concat(parts, ignore_index=True)
     d = d.drop_duplicates(subset=["target", "training_seed", "n_attack_flows"],
                           keep="first").sort_values(["target", "training_seed"])
@@ -55,7 +55,7 @@ def merge_c4(which: str) -> None:
     shards = sorted(glob.glob(str(OUT / f"c4_sweep_{which}_shard*.csv")))
     if not shards:
         return
-    d = pd.concat([pd.read_csv(s) for s in shards], ignore_index=True)
+    d = pd.concat([read_results_csv(s) for s in shards], ignore_index=True)
     d = d.drop_duplicates(subset=["model_seed", "subset_seed", "size"],
                           keep="first").sort_values(["model_seed", "subset_seed", "size"])
     d.to_csv(OUT / f"c4_sweep_{which}_merged.csv", index=False)

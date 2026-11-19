@@ -35,8 +35,8 @@ sys.path.insert(0, str(ROOT))
 
 from scripts.review3_common import (  # noqa: E402
     OUT, SUBSET_SEEDS, attack_sample, conditional_asr, load_dataset,
-    mass_concentration, quiet, set_all_seeds, tier_pools_for, train_rf,
-    write_csv,
+    mass_concentration, quiet, read_results_csv, set_all_seeds, tier_pools_for,
+    train_rf, write_csv,
 )
 from scripts.run_ratio_sweep import nested_ordering, nested_subset  # noqa: E402
 
@@ -99,7 +99,7 @@ def main() -> int:
         out_name = f"c4_sweep_{which}_shard{shard}.csv"
         rows, done = [], set()
         if (OUT / out_name).exists():
-            prev = pd.read_csv(OUT / out_name)
+            prev = read_results_csv(OUT / out_name)
             rows = prev.to_dict("records")
             done = {(int(r["model_seed"]), int(r["subset_seed"]), int(r["size"]))
                     for r in rows}
@@ -208,12 +208,12 @@ def main() -> int:
         # discard all of it.
         sel_csv = OUT / f"c4_selection_{which}.csv"
         sl_csv = OUT / f"c4_shortlist_{which}.csv"
-        prev = pd.read_csv(sel_csv) if sel_csv.exists() else None
+        prev = read_results_csv(sel_csv) if sel_csv.exists() else None
         rows = prev.to_dict("records") if prev is not None and len(prev) else []
         done = {str(r["dropped"]): r for r in rows}
         shortlist, base = None, None
         if rows and sl_csv.exists():
-            w_prev = pd.read_csv(sl_csv)
+            w_prev = read_results_csv(sl_csv)
             shortlist = w_prev.feature.tolist()[:4]
             base = np.array([float(rows[0]["sel_val_baseline_pct"])])
             print(f"[C4/select/{which}] resuming: {len(rows)} ablation(s) on "
@@ -304,8 +304,8 @@ def main() -> int:
         if which == "nslkdd":
             mlp_pair = ["num_root", "num_access_files"]
         else:
-            mlp_pair = pd.read_csv(OUT / "c3_selection_outcome.csv").chosen_pair.iloc[0].split("+")
-        native = pd.read_csv(OUT / f"c4_native_pair_{which}.csv").native_pair.iloc[0].split("+")
+            mlp_pair = read_results_csv(OUT / "c3_selection_outcome.csv").chosen_pair.iloc[0].split("+")
+        native = read_results_csv(OUT / f"c4_native_pair_{which}.csv").native_pair.iloc[0].split("+")
         print(f"[C4/evaluate/{which}] MLP-selected {mlp_pair}, native {native}", flush=True)
 
         # C1's Random Forest arm is EXACTLY this baseline: same forests
@@ -316,7 +316,7 @@ def main() -> int:
         c1 = OUT / f"c1_baseline_{which}.csv"
         base = None
         if c1.exists():
-            d = pd.read_csv(c1)
+            d = read_results_csv(c1)
             d = d[(d.target == "rf") & (d.n_attack_flows == RF_N_SAMPLES)]
             if len(d) == len(SEEDS):
                 base = [{"seed": int(r.training_seed),

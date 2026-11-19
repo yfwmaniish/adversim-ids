@@ -34,8 +34,8 @@ sys.path.insert(0, str(ROOT))
 from scripts.review3_common import (  # noqa: E402
     BOOTSTRAP_SEED, N_BOOT, N_SAMPLES, OUT, SEEDS, attack_sample,
     boot_ratio_ci, cliffs_delta, conditional_asr, feature_weights, fpr,
-    full_classification_metrics, jsma_on, load_dataset, quiet, set_all_seeds,
-    tier_pools_for, train_mlp, write_csv,
+    full_classification_metrics, jsma_on, load_dataset, quiet, read_results_csv,
+    set_all_seeds, tier_pools_for, train_mlp, write_csv,
 )
 
 PARTITION_SEED = 1337
@@ -171,12 +171,12 @@ def main() -> int:
         # ablation and recomputes forty CICIDS MLP trainings.
         sel_csv = OUT / "c3_selection_phase.csv"
         sl_csv = OUT / "c3_shortlist_weights.csv"
-        prev = pd.read_csv(sel_csv) if sel_csv.exists() else None
+        prev = read_results_csv(sel_csv) if sel_csv.exists() else None
         rows = prev.to_dict("records") if prev is not None and len(prev) else []
         done = {str(r["dropped"]): r for r in rows}
         shortlist, base = None, None
         if rows and sl_csv.exists():
-            shortlist = pd.read_csv(sl_csv).feature.tolist()[:N_SHORTLIST]
+            shortlist = read_results_csv(sl_csv).feature.tolist()[:N_SHORTLIST]
             # The baseline mean is all abl() consumes; it was written by the
             # same run that produced these rows, off the same partition and the
             # same five training seeds.
@@ -261,7 +261,7 @@ def main() -> int:
         return 0
 
     # ------------------------------------------------------- evaluate/control
-    out = pd.read_csv(OUT / "c3_selection_outcome.csv")
+    out = read_results_csv(OUT / "c3_selection_outcome.csv")
     chosen = out.chosen_pair.iloc[0].split("+")
     X_attack = attack_sample(ds.X_test, ds.y_test, N_SAMPLES)
     mask = ds.feature_mask
@@ -372,7 +372,7 @@ def main() -> int:
                 for j in range(i + 1, len(tier1))]
         pick = rs.choice(len(allp), size=N_CONTROL_PAIRS, replace=False)
         chosen_set = set(chosen)
-        base = pd.read_csv(OUT / "c3_per_seed.csv")
+        base = read_results_csv(OUT / "c3_per_seed.csv")
         b = base[base.arm == "baseline"].cond_pct.values
         rows = []
         for n, k in enumerate(pick):

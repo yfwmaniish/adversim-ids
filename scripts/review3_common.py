@@ -45,6 +45,25 @@ N_BOOT = 10_000
 DATASETS = ("nslkdd", "cicids")
 
 
+def read_results_csv(path) -> pd.DataFrame:
+    """Read a results CSV back without losing the last bit of any float.
+
+    pandas' default CSV float parser is fast but not correctly rounded, so
+    reading a committed value like 0.16141258565043426 and writing it out
+    again yields 0.1614125856504342, one unit in the last place away. That
+    matters here only because the resume paths read their own committed
+    output back and rewrite it: a reused row would come back 1 ULP off and
+    the committed file would change, which this round forbids. Every
+    read-back of a results file goes through this, and
+    float_precision="round_trip" makes the parse exact.
+
+    This is deliberately NOT used for reading the raw datasets. Those are
+    parsed the same way on every run, so they are self-consistent, and
+    switching their parser would move real numbers.
+    """
+    return pd.read_csv(path, float_precision="round_trip")
+
+
 def write_csv(rows, name: str) -> pd.DataFrame:
     OUT.mkdir(parents=True, exist_ok=True)
     df = pd.DataFrame(rows)
