@@ -304,15 +304,53 @@ too wide to support any claim.
 
 ### Random-pair control
 
-> **Running.** 20 randomly chosen Tier 1 pairs at 5 training seeds
-> each, reusing the committed baseline from `c3_per_seed.csv` rather
-> than retraining it. 100 ablated runs at a measured 423.1 s per run
-> (sd 49.2, min 356.0, max 517.0, from the `secs` column of
-> `c3_per_seed.csv`), so about 11.75 h. This is Family C-exploratory
-> under Benjamini-Hochberg: it is a reference distribution for what an
-> arbitrary pair achieves, and no replicate or does-not-replicate
-> decision rests on it. Every verdict in this document is final without
-> it. Output will land in `c3_random_pair_control.csv`.
+Source CSVs: `c3_random_pair_control.csv` (the run), plus
+`c3_control_pairs.csv` and `c3_control_summary.csv` from
+`scripts/review3_c3_control_analyse.py`.
+
+Family C-exploratory. Benjamini-Hochberg is applied within the
+setting and no replicate or does-not-replicate decision rests on
+any number in this subsection. Every verdict elsewhere in this
+document is final without it.
+
+20 randomly chosen Tier 1 pairs at 5 training seeds each, against the same 10-seed baseline. Reduction distribution: min 0.94x, median 1.41x, 95th percentile 2.17x, max 4.58x.
+
+The chosen pair achieves 3.39x. Per PLAN.md it counts as
+clearly above an arbitrary pair only if it exceeds the 95th percentile
+of this distribution: **True**.
+
+Counts out of 20 control pairs: 2 at BH q < 0.05 within the setting, 1 above the chosen pair's point reduction, and 0 clearing the Claim B bound of a bootstrap lower bound above 3. The chosen pair does not clear that bound either (2.09), which is why Claim B does not replicate on this setting whatever the control shows.
+
+Welch here is computed from the persisted group summaries, which
+is exact rather than approximate. Mann-Whitney is absent by
+choice: it needs the per-seed control values and the control
+phase persists only aggregates, and this family is not
+decision-bearing, so a second test would buy nothing.
+
+| # | Pair | Ablated % | sd pp | Reduction x | 95% CI | Welch p | BH q | Beats chosen |
+|--:|---|--:|--:|--:|---|--:|--:|:-:|
+| 17 | Flow IAT Min+Fwd IAT Std | 6.08 | 5.80 | **4.58** | [2.50, 15.18] | 9.17e-05 | 1.83e-03 | yes |
+| 15 | Bwd Packet Length Max+Bwd Packet Length Min | 13.65 | 10.31 | **2.04** | [1.24, 4.98] | 3.26e-02 | 1.33e-01 | no |
+| 14 | Bwd Packet Length Std+Flow IAT Mean | 14.28 | 7.55 | **1.95** | [1.34, 3.49] | 1.11e-02 | 7.41e-02 | no |
+| 2 | Flow Bytes/s+Fwd IAT Mean | 14.87 | 3.72 | **1.87** | [1.46, 2.47] | 8.15e-04 | 8.15e-03 | no |
+| 13 | Bwd Packet Length Std+Fwd IAT Mean | 15.15 | 9.71 | **1.84** | [1.15, 3.45] | 3.98e-02 | 1.33e-01 | no |
+| 6 | Total Backward Packets+Fwd Packet Length Mean | 15.98 | 9.72 | **1.74** | [1.14, 3.45] | 5.07e-02 | 1.45e-01 | no |
+| 10 | Total Fwd Packets+Fwd Packet Length Std | 16.39 | 8.24 | **1.70** | [1.17, 2.90] | 3.34e-02 | 1.33e-01 | no |
+| 12 | Flow Duration+Total Backward Packets | 16.80 | 14.01 | **1.66** | [0.95, 4.27] | 1.58e-01 | 2.77e-01 | no |
+| 19 | Bwd Packet Length Mean+Flow Bytes/s | 18.58 | 11.87 | **1.50** | [0.92, 2.50] | 1.66e-01 | 2.77e-01 | no |
+| 9 | Total Length of Fwd Packets+Flow IAT Max | 19.71 | 8.00 | **1.41** | [1.01, 2.14] | 9.82e-02 | 2.13e-01 | no |
+| 3 | Total Fwd Packets+Fwd IAT Std | 19.96 | 7.97 | **1.40** | [1.01, 2.10] | 1.06e-01 | 2.13e-01 | no |
+| 4 | Total Length of Fwd Packets+Flow IAT Std | 20.84 | 5.61 | **1.34** | [1.03, 1.76] | 7.26e-02 | 1.81e-01 | no |
+| 0 | Total Fwd Packets+Fwd Packet Length Max | 21.61 | 14.79 | **1.29** | [0.81, 2.76] | 4.15e-01 | 5.93e-01 | no |
+| 5 | Fwd Packet Length Max+Flow Packets/s | 22.83 | 7.87 | **1.22** | [0.89, 1.65] | 2.76e-01 | 4.25e-01 | no |
+| 1 | Fwd IAT Total+Fwd IAT Mean | 23.67 | 11.26 | **1.18** | [0.83, 1.93] | 4.83e-01 | 6.44e-01 | no |
+| 16 | Fwd Packet Length Max+Bwd Packet Length Std | 24.78 | 8.93 | **1.12** | [0.83, 1.59] | 5.32e-01 | 6.64e-01 | no |
+| 7 | Total Fwd Packets+Fwd Packet Length Mean | 25.19 | 8.26 | **1.11** | [0.83, 1.56] | 5.64e-01 | 6.64e-01 | no |
+| 18 | Flow Packets/s+Fwd IAT Mean | 26.09 | 7.62 | **1.07** | [0.81, 1.45] | 6.85e-01 | 7.61e-01 | no |
+| 8 | Bwd Packet Length Max+Flow Packets/s | 27.76 | 6.29 | **1.00** | [0.80, 1.30] | 9.78e-01 | 9.78e-01 | no |
+| 11 | Fwd Packet Length Max+Bwd Packet Length Mean | 29.68 | 15.91 | **0.94** | [0.67, 1.83] | 8.20e-01 | 8.63e-01 | no |
+
+Exactly one of the 20 random pairs contains `Flow IAT Min`, the stronger half of the chosen pair, and that pair ranks 1 of 20 at 4.58x. It is the only control pair to beat the chosen pair. Read with the selection phase, where `Flow IAT Min` alone scores 13.54x on sel_val against 9.79x for the chosen pair and 1.79x for `Fwd Packet Length Std` alone, the reduction looks like the work of one feature rather than of a pair. The selection numbers are excluded from every family by PLAN.md and cannot carry an inference; the control is held out and not selection, but it is exploratory. So this is a direction for the next round, not a result of this one.
 
 ## C4: Random Forest target
 

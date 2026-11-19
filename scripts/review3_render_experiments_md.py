@@ -431,10 +431,24 @@ def main() -> int:
         A("")
     ctl = get("c3_random_pair_control.csv")
     if ctl is not None:
+        cs = get("c3_control_summary.csv")
+        cp = get("c3_control_pairs.csv")
         A("### Random-pair control")
         A("")
+        A("Source CSVs: `c3_random_pair_control.csv` (the run), plus")
+        A("`c3_control_pairs.csv` and `c3_control_summary.csv` from")
+        A("`scripts/review3_c3_control_analyse.py`.")
+        A("")
+        A("Family C-exploratory. Benjamini-Hochberg is applied within the")
+        A("setting and no replicate or does-not-replicate decision rests on")
+        A("any number in this subsection. Every verdict elsewhere in this")
+        A("document is final without it.")
+        A("")
         v = ctl.point_reduction_x.replace([np.inf], np.nan).dropna()
-        A(f"{len(ctl)} randomly chosen Tier 1 pairs. Reduction distribution: "
+        A(f"{len(ctl)} randomly chosen Tier 1 pairs at "
+          f"{int(ctl.n_seeds.iloc[0])} training seeds each, against the same "
+          f"{0 if cs is None else int(cs.n_baseline_seeds.iloc[0])}-seed "
+          f"baseline. Reduction distribution: min {f(v.min())}x, "
           f"median {f(v.median())}x, 95th percentile {f(v.quantile(0.95))}x, "
           f"max {f(v.max())}x.")
         A("")
@@ -444,6 +458,59 @@ def main() -> int:
             A("clearly above an arbitrary pair only if it exceeds the 95th percentile")
             A(f"of this distribution: **{chosen > v.quantile(0.95)}**.")
             A("")
+        if cs is not None:
+            r = cs.iloc[0]
+            n = int(r.n_control_pairs)
+            A(f"Counts out of {n} control pairs: "
+              f"{int(r.n_control_pairs_bh_significant)} at BH q < 0.05 within "
+              f"the setting, {int(r.n_control_pairs_beating_chosen)} above the "
+              f"chosen pair's point reduction, and "
+              f"{int(r.n_control_pairs_boot_lo_above_3)} clearing the Claim B "
+              f"bound of a bootstrap lower bound above 3. The chosen pair does "
+              f"not clear that bound either "
+              f"({f(r.chosen_boot_lo_x)}), which is why Claim B does not "
+              f"replicate on this setting whatever the control shows.")
+            A("")
+            A("Welch here is computed from the persisted group summaries, which")
+            A("is exact rather than approximate. Mann-Whitney is absent by")
+            A("choice: it needs the per-seed control values and the control")
+            A("phase persists only aggregates, and this family is not")
+            A("decision-bearing, so a second test would buy nothing.")
+            A("")
+        if cp is not None:
+            A("| # | Pair | Ablated % | sd pp | Reduction x | 95% CI | Welch p | BH q | Beats chosen |")
+            A("|--:|---|--:|--:|--:|---|--:|--:|:-:|")
+            for r in cp.sort_values("point_reduction_x",
+                                    ascending=False).itertuples():
+                A(f"| {int(r.control_index)} | {r.pair} | "
+                  f"{f(r.ablated_mean_pct)} | {f(r.sd_pp)} | "
+                  f"**{f(r.point_reduction_x)}** | "
+                  f"[{f(r.boot_lo_x)}, {f(r.boot_hi_x)}] | "
+                  f"{r.welch_p:.2e} | {r.bh_q_within_setting:.2e} | "
+                  f"{'yes' if r.beats_chosen_pair else 'no'} |")
+            A("")
+            # The one observation in this subsection that is worth more than the
+            # reference distribution it was built for, so it is stated rather
+            # than left for a reader to notice in the table.
+            fim = cp[cp.contains_flow_iat_min]
+            if len(fim) == 1:
+                g = fim.iloc[0]
+                rank = int((cp.point_reduction_x
+                            > g.point_reduction_x).sum()) + 1
+                A(f"Exactly one of the {len(cp)} random pairs contains "
+                  f"`Flow IAT Min`, the stronger half of the chosen pair, and "
+                  f"that pair ranks {rank} of {len(cp)} at "
+                  f"{f(g.point_reduction_x)}x. It is the only control pair to "
+                  f"beat the chosen pair. Read with the selection phase, where "
+                  f"`Flow IAT Min` alone scores 13.54x on sel_val against "
+                  f"9.79x for the chosen pair and 1.79x for "
+                  f"`Fwd Packet Length Std` alone, the reduction looks like the "
+                  f"work of one feature rather than of a pair. The selection "
+                  f"numbers are excluded from every family by PLAN.md and "
+                  f"cannot carry an inference; the control is held out and not "
+                  f"selection, but it is exploratory. So this is a direction "
+                  f"for the next round, not a result of this one.")
+                A("")
     else:
         # Registered in PLAN.md, so its absence is stated rather than left as a
         # gap in the document. It is Family C-exploratory under Benjamini-
