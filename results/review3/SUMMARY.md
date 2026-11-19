@@ -1,14 +1,16 @@
 # Round 3 summary: replicating the sweep and the hardening on CICIDS2017 and Random Forest
 
-Status: **in progress.** C0, C1, C2, both forest sweeps, the C3 selection and
-evaluation, and the CICIDS2017 forest evaluation are complete. Only the NSL-KDD
-forest selection and evaluation remain, plus the random-pair control, which is
-awaiting a scope decision. Section 6 lists exactly what is outstanding.
+Status: **all measurement complete.** C0, C1, C2, C3 and C4 are fully measured:
+both forest sweeps, both selections, and all three hardening evaluations. What
+remains is not measurement. The random-pair control awaits a scope decision, the
+C4 analysis tables await a decision recorded in section 5, and the C5 table
+needs two claim definitions the repository does not contain (section 7).
 
 **Claim A replicates in its dense half on both new architectures and both
-datasets. Claim B does not replicate anywhere it has been tested outside the
-original NSL-KDD MLP setting.** The headline table in section 1 gives the
-deciding number for each. Every number below
+datasets. Claim B does not replicate in any of the five settings tested, the
+only setting in which it holds being the one it was derived in.** The headline
+table in section 1 gives the deciding number for each, and section 1.10 gives
+the full Claim B picture in one table. Every number below
 names the CSV it comes from, under `results/review3/`.
 
 The design was fixed in `PLAN.md` and committed before any number was seen.
@@ -32,7 +34,8 @@ outweigh the positive results.
 | B | CICIDS2017 MLP | **does not replicate** (1.7) | 3.39x, CI lower bound 2.09, rule needs 3 |
 | B | CICIDS2017 RF, MLP pair | **does not replicate** (1.8) | 1.0015x, CI [0.9985, 1.0045], contains 1 |
 | B | CICIDS2017 RF, native pair | **does not replicate** (1.8) | 1.0289x, CI [1.012, 1.049] |
-| B | NSL-KDD RF | pool is a null, evaluation running (4.1) | best candidate 1.50x on a 3.0% baseline |
+| B | NSL-KDD RF, MLP pair | **does not replicate** (1.9) | 1.11x, CI [0.96, 1.26], contains 1 |
+| B | NSL-KDD RF, native pair | **does not replicate** (1.9) | 1.85x, CI [1.55, 2.21], rule needs 3 |
 
 Claim A survives on both architectures and both datasets in its dense half and
 fails only in the saturated tail. Claim B, the hardening claim, does not
@@ -351,6 +354,62 @@ forest. There is almost no headroom for an ablation to take away. The finding
 there is how defenceless the CICIDS2017 forest is against a query attack, which
 section 4 takes up.
 
+### 1.9 On the NSL-KDD forest, the paper's own headline pair does not transfer, and the forest's own pair falls short on magnitude
+
+`c4_reduction_nslkdd.csv`, 10 forests per arm, NES on 200 flows, baseline reused
+from C1 which is the identical arm.
+
+| arm | pair | reduction | 95% CI | Welch p | Cliff's delta |
+|---|---|--:|---|--:|--:|
+| MLP-selected | `num_root + num_access_files` | 1.11x | [0.96, 1.26] | 0.16 | -0.43 |
+| RF-native | `duration + dst_bytes` | **1.85x** | [1.55, 2.21] | 2.4e-06 | -0.93 |
+
+**The MLP-selected pair does not transfer, and this is the sharpest version of
+that finding in the round.** The pair is `num_root + num_access_files`, the
+paper's pair B, which reaches 740.74x against the MLP on this same dataset
+(`results/paper_tables.md`). Against a forest trained on the same data it gives
+1.11x with an interval containing 1 and p = 0.16. In counts: 50 successful
+evasions out of 2000 become 45. A hardening pair selected for one architecture
+carries essentially nothing to another on the same data.
+
+**The forest's own pair is the strongest forest result in the round and still
+fails.** 1.85x with the interval excluding 1, Welch p = 2.4e-06, Cliff's delta
+-0.93, at a cost of 0.00022 in accuracy. B1 requires a bootstrap lower bound
+above 3 and the whole interval sits below 2.21, so Claim B does not replicate
+here. But unlike the CICIDS2017 forest arms, this one fails with a real effect
+rather than with the absence of one: 50 evasions become 27, and the per-seed
+counts of 3, 2, 3, 2, 4, 2, 3, 3, 2, 3 against a 2.5% baseline separate almost
+perfectly because between-forest variance is very small.
+
+One observation that cuts against the tidy story, recorded because it does.
+Selection measured 1.50x for this pair on sel_val and the test fold gives 1.85x,
+so the held-out estimate came out *larger*. On the CICIDS2017 MLP it went the
+other way, 9.79x down to 3.39x. That is one case in each direction from a single
+pair each, so it supports no claim about the direction of selection bias, and it
+is not evidence that selection is unbiased either.
+
+### 1.10 The full Claim B picture: five settings, no replications
+
+All five are now measured. None satisfies B1.
+
+| setting | pair | reduction | 95% CI | why it fails |
+|---|---|--:|---|---|
+| CICIDS2017 MLP | `Flow IAT Min + Fwd Packet Length Std` | 3.39x | [2.09, 6.55] | lower bound 2.09, rule needs 3 |
+| CICIDS2017 RF | MLP-selected | 1.0015x | [0.9985, 1.0045] | interval contains 1 |
+| CICIDS2017 RF | native | 1.0289x | [1.012, 1.049] | significant, worth 2.9% of the attack |
+| NSL-KDD RF | MLP-selected (paper's pair B) | 1.11x | [0.96, 1.26] | interval contains 1 |
+| NSL-KDD RF | native | 1.85x | [1.55, 2.21] | significant, upper bound 2.21 |
+
+The original setting, NSL-KDD with an MLP, is the only one in which the claim
+holds, and it is the setting the claim was derived in. That is the single most
+important sentence in this document.
+
+Three distinct failure modes are visible and they should not be conflated. On
+the CICIDS2017 MLP the mechanism works and the magnitude is a third of what is
+claimed. On both forests the premise fails for the headroom reasons in section
+4.1. And across architectures the selected feature pair does not transfer at
+all, which is a separate finding from either.
+
 ## 2. What replicated
 
 ### 2.1 Claim A, dense half, on both forests: the cleanest evidence in the round
@@ -557,7 +616,7 @@ recorded as an amendment rather than an edit:
 | C4 CICIDS2017 forest evaluation | **done: both arms null** (section 1.8) | complete |
 | C4 NSL-KDD forest sweep | **done: 105 of 105, rho 1.000 CI [1.000, 1.000]** | complete |
 | C4 NSL-KDD forest selection | **done: whole pool a null, best 1.50x** (section 4.1) | complete |
-| C4 NSL-KDD forest evaluation | running: does the paper's own 740.74x pair transfer? | about 7 h |
+| C4 NSL-KDD forest evaluation | **done: 1.11x MLP pair, 1.85x native** (section 1.9) | complete |
 | C5 table | runs; Claim A columns filled, Claim B columns pending | minutes |
 
 The forest estimates are not guesses. NES against an NSL-KDD forest costs a
