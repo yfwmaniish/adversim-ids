@@ -2,11 +2,11 @@
 
 Status: **complete.** C0 through C5 are measured, analysed and committed: both
 forest sweeps, both selections, all three hardening evaluations, the C5
-reconciliation table and `EXPERIMENTS.md`. One job is still running, the
-random-pair control, and it is Family C-exploratory under Benjamini-Hochberg:
-a reference distribution for what an arbitrary Tier 1 pair achieves. No verdict
-in this document waits on it, and section 6 records what it costs and when it
-lands.
+reconciliation table and `EXPERIMENTS.md`. The last job, the random-pair
+control, has now landed: 20 pairs at 5 seeds, Family C-exploratory under
+Benjamini-Hochberg, a reference distribution for what an arbitrary Tier 1 pair
+achieves. No verdict in this document rested on it and none changed when it
+arrived. Section 1.11 reports what it found and section 6 records its cost.
 
 **Claim A replicates in its dense half on both new architectures and both
 datasets. Claim B does not replicate in any of the five settings tested, the
@@ -412,6 +412,51 @@ claimed. On both forests the premise fails for the headroom reasons in section
 4.1. And across architectures the selected feature pair does not transfer at
 all, which is a separate finding from either.
 
+### 1.11 The random-pair control clears the selection procedure of arbitrariness, and points at one feature rather than a pair
+
+Family C-exploratory under Benjamini-Hochberg by `PLAN.md`. No verdict above or
+below depends on it. Sources: `c3_random_pair_control.csv` for the run, and
+`c3_control_pairs.csv` and `c3_control_summary.csv` from
+`scripts/review3_c3_control_analyse.py`.
+
+Twenty randomly chosen Tier 1 pairs at 5 training seeds each, against the same
+10-seed baseline the C3 evaluation used. The reduction distribution runs from
+0.94x to 4.58x, median 1.41x, 95th percentile 2.17x.
+
+**The one pre-registered question it was built to answer comes back positive.**
+`PLAN.md` says the chosen pair counts as clearly above an arbitrary pair only
+if it exceeds the 95th percentile of this distribution. It does: 3.39x against
+2.17x, beaten by 1 of 20 random pairs. So the shortlist-then-ablate procedure
+is finding something real rather than drawing a pair out of a hat. That matters
+because section 1.4 criticises the procedure on two other grounds, and this is
+the one test it passes.
+
+**It cannot rescue Claim B, and was never able to.** None of the 20 control
+pairs clears B1's bound of a bootstrap lower bound above 3, and neither does
+the chosen pair at 2.09. Two control pairs reach BH q < 0.05 within the
+setting, which only confirms that a significant but small reduction is easy to
+come by on this dataset. The verdict in section 1.7 stands unchanged.
+
+**The result worth carrying forward is one the control was not designed to
+find.** Exactly one of the 20 random pairs contains `Flow IAT Min`, the
+stronger half of the chosen pair, and that pair ranks 1 of 20 at 4.58x
+[2.50, 15.18]. It is the only control pair to beat the chosen pair, and it
+pairs `Flow IAT Min` with `Fwd IAT Std`, which the selection phase measured at
+0.86x on its own, which is to say worse than useless. Set beside the selection
+phase in `c3_selection_phase.csv`, where `Flow IAT Min` alone scores 13.54x
+against 9.79x for the chosen pair and 1.79x for `Fwd Packet Length Std` alone,
+the reduction looks like the work of a single feature that a second feature
+does nothing to improve and may dilute.
+
+Three reasons that is a direction and not a finding. The control is 5 seeds per
+pair, below this round's 10-seed bar for anything resting on a significance
+test. The selection-phase numbers are excluded from every family by `PLAN.md`
+and cannot carry an inference. And the family is exploratory by prior
+registration, fixed before any of this was seen. The honest statement is that
+two independent lines of evidence, one of them inadmissible, point the same
+way, and that a 10-seed single-feature arm would settle it. That arm was not
+pre-registered, so it belongs to a next round.
+
 ## 2. What replicated
 
 ### 2.1 Claim A, dense half, on both forests: the cleanest evidence in the round
@@ -685,6 +730,20 @@ The derivation is in section 6 and rests on the `secs` column of
 `c3_per_seed.csv`. An estimate is not a result, but it was committed, so the
 correction is recorded here rather than quietly applied.
 
+The control has since finished and the corrected estimate held. Measured cost
+over all 100 real runs is 11.81 h at a mean of 425.2 s per run, against the
+committed 11.75 h at 423.1 s: an error of 0.5%. Source
+`c3_control_runtime_summary.csv`, lifted from the run log by
+`scripts/review3_c3_control_runtime.py`, because the control phase persists only
+aggregates per pair and never a `secs` column, and a rerun cannot recover the
+timings now that every checkpoint is cached. Two cautions for anyone reusing
+the figure. The per-run distribution is far wider than the evaluation's: sd
+326.6 s against 49.2, median 311.5 s, min 186 s, max 3102 s, so the close
+agreement of the totals is the law of large numbers over 100 runs and not a
+tight per-run prediction. And the total is compute, not wall clock: the job
+needed three launches after two process deaths, which cost no compute because
+cached checkpoints replay in about 1 s, but did stretch the elapsed time.
+
 ### 5.4 What did not move
 
 Beyond the three above, no committed number changed. The shard merge was
@@ -715,20 +774,20 @@ recorded as an amendment rather than an edit:
   Wilson intervals are about 2.2x wider, and RF and MLP cells are not comparable
   on precision.
 
-## 6. State of every job, and the one still running
+## 6. State of every job
 
 | item | state | cost |
 |---|---|---|
 | C3 selection on CICIDS2017 MLP | **done**, all 6 singles and 6 pairs (section 1.4) | complete |
 | C3 test-fold evaluation, 10 + 10 seeds | **done: 3.39x, B1 fails** (section 1.7) | complete |
-| C3 random-pair control, 20 pairs at 5 seeds | **running**, exploratory, no verdict waits on it | 11.75 h measured |
+| C3 random-pair control, 20 pairs at 5 seeds | **done: chosen pair clears the 95th percentile, 3.39x against 2.17x** (section 1.11), exploratory, no verdict rested on it | 11.81 h actual against 11.75 h estimated |
 | C4 CICIDS2017 forest selection | **done, and a null** (section 1.5) | complete |
 | C4 CICIDS2017 forest evaluation | **done: both arms null** (section 1.8) | complete |
 | C4 NSL-KDD forest sweep | **done: 105 of 105, rho 1.000 CI [1.000, 1.000]** | complete |
 | C4 NSL-KDD forest selection | **done: whole pool a null, best 1.50x** (section 4.1) | complete |
 | C4 NSL-KDD forest evaluation | **done: 1.11x MLP pair, 1.85x native** (section 1.9) | complete |
 | C5 reconciliation table | **done: 6 rows, no blank cell** (`c5_reconciliation.csv`) | complete |
-| `EXPERIMENTS.md` | **done: 512 lines, no pending block** | complete |
+| `EXPERIMENTS.md` | **done: 550 lines, no pending block** | complete |
 
 The control's cost is measured, not estimated. The C3 evaluation recorded per
 seed wall clock in the `secs` column of `c3_per_seed.csv`: the ablated arm
@@ -740,14 +799,27 @@ transfers to arbitrary pairs. The control is 20 pairs at 5 seeds, 100 ablated
 runs, reusing the committed baseline rather than refitting it: 11.75 h, with
 9.9 to 14.4 h at the observed per-run minimum and maximum.
 
-Two notes on how the control will be read when it lands. It is Family
-C-exploratory under Benjamini-Hochberg by `PLAN.md`, so no replicate or
-does-not-replicate decision rests on it; it supplies the reference distribution
-for `PLAN.md`'s question of whether the chosen pair clears the 95th percentile
-of an arbitrary pair. And its baseline is the 10 same-machine models from the
+Two notes on how the control is to be read, written before it landed and
+unchanged by what it found. It is Family C-exploratory under Benjamini-Hochberg
+by `PLAN.md`, so no replicate or does-not-replicate decision rests on it; it
+supplies the reference distribution for `PLAN.md`'s question of whether the
+chosen pair clears the 95th percentile of an arbitrary pair, and section 1.11
+reports that it does. And its baseline is the 10 same-machine models from the
 C3 evaluation in this session, not a committed cross-machine checkpoint, so it
 is consistent with this round's rule that every comparison is between arms
 trained on one machine.
+
+The control needed three launches to finish, which is an operational note
+rather than a result but is recorded because it affected nothing and could
+easily be mistaken for something that did. The first two worker processes were
+killed by console control events delivered when the harness session that
+spawned them tore down, after 3 and 9 of 20 pairs. Neither loss cost compute:
+`arm()` reuses the per-seed checkpoints under `models/saved/`, so a restart
+replays finished runs at about 1 s each, and pairs recomputed after a restart
+came back bit-identical on all 9 columns. The third launch, detached through
+`cmd /c start /B` so the child ignores those events, ran to completion with
+exit code 0. The 100 real runs and their timings are in
+`c3_control_runtime.csv`.
 
 The forest estimates are not guesses. NES against an NSL-KDD forest costs a
 measured mean of 1217 s per cell over all 105 cells (min 820, max 2419),
