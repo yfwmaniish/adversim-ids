@@ -27,6 +27,16 @@ All runs use `.venv-pinned/Scripts/python.exe`, which holds the exact versions
 | numpy | 2.4.6 |
 | scikit-learn | 1.9.0 |
 | scipy | 1.17.1 |
+| pandas | 3.0.5 |
+
+pandas is listed because its CSV float parser turned out to matter. The default
+parser is not correctly rounded, so a resume path that reads its own committed
+output and writes it back degrades every reused row by one unit in the last
+place. Round 3 reads every results file through
+`review3_common.read_results_csv`, which passes `float_precision="round_trip"`
+and parses exactly. A reader reproducing these tables on another pandas version
+should expect the last bit of `normalised_entropy`, `gini` and `linf_mean` to
+depend on that choice, and nothing else to.
 
 ## BLAS backends, and why there are two
 

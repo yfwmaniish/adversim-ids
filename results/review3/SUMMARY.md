@@ -1,10 +1,12 @@
 # Round 3 summary: replicating the sweep and the hardening on CICIDS2017 and Random Forest
 
-Status: **all measurement complete.** C0, C1, C2, C3 and C4 are fully measured:
-both forest sweeps, both selections, and all three hardening evaluations. What
-remains is not measurement. The random-pair control awaits a scope decision, the
-C4 analysis tables await a decision recorded in section 5, and the C5 table
-needs two claim definitions the repository does not contain (section 7).
+Status: **complete.** C0 through C5 are measured, analysed and committed: both
+forest sweeps, both selections, all three hardening evaluations, the C5
+reconciliation table and `EXPERIMENTS.md`. One job is still running, the
+random-pair control, and it is Family C-exploratory under Benjamini-Hochberg:
+a reference distribution for what an arbitrary Tier 1 pair achieves. No verdict
+in this document waits on it, and section 6 records what it costs and when it
+lands.
 
 **Claim A replicates in its dense half on both new architectures and both
 datasets. Claim B does not replicate in any of the five settings tested, the
@@ -503,6 +505,49 @@ ablation ran. The null is explained rather than excused, and it is weak evidence
 against Claim B for the reason given in 1.6: the precondition Claim B assumes
 does not hold for the only attack a forest permits.
 
+### 2.5 Finding 8 replicates on new ground, and it is the only claim that does
+
+Finding 8 states that single-target-model adversarial evaluation is not
+reproducible for sparse attacks: hold architecture, hyperparameters, data and
+code constant, vary only the training seed, and conditional ASR moves a long
+way. On NSL-KDD with an MLP the paper reports 14.87 / 26.51 / 40.82% across
+three seeds at size 16, a 2.75x range
+(`results/MULTI_MODEL_SWEEP.md` line 183).
+
+It replicates on CICIDS2017, on a different dataset, with more seeds, and it
+replicates in the direction that makes evaluation harder rather than easier.
+JSMA conditional ASR on the full feature set, 10 training seeds, everything
+else held fixed (`c3_per_seed.csv`, baseline arm):
+
+| statistic | value |
+|---|--:|
+| lowest seed | 17.70% |
+| highest seed | 43.49% |
+| span | 25.79 pp |
+| ratio | 2.46x |
+
+The ten values are 17.70, 20.52, 22.80, 24.52, 24.92, 26.25, 28.90, 32.10,
+37.50 and 43.49%. This is the same phenomenon at the same magnitude on a
+dataset the finding was not derived from, and it is worth stating that it is
+the one claim in this round that strengthens rather than weakens on
+replication. It is also the reason this round uses 10 training seeds per arm
+and reports the retrained model as the unit of analysis: a single-model number
+in this setting carries a 2.5x ambiguity before any attack is run.
+
+On both forests the sparse half is untestable, for the same structural reason
+that caps Claim A at its dense half: no sparse attack applies to a forest, so
+there is nothing in scope to vary. The dense substitute is reported in
+`c5_reconciliation.csv` and labelled as a substitute. It splits in a way that
+matters. The forest baseline arms barely move, 1.50 to 3.00% on NSL-KDD and
+99.00 to 100.00% on CICIDS2017 (`c4_per_seed_{nslkdd,cicids}.csv`), because
+both are pinned against the floor and the ceiling of section 4.1 and seed
+variation has nowhere to go. Where the forest does have headroom, mid-sweep,
+seed choice moves NES by up to 22.5 pp on NSL-KDD and 32.0 pp on CICIDS2017 at
+an identical feature subset, on 5 of 35 and 9 of 40 subsets respectively
+(`c4_sweep_{nslkdd,cicids}_merged.csv`, three model seeds per subset). So the
+instability is not an MLP artefact; it appears wherever there is room for it to
+appear.
+
 ---
 
 ## 3. The central methodological finding, which is new in this round
@@ -577,9 +622,74 @@ measuring a suppression factor requires a baseline with room to fall. Section
 
 ## 5. Anything that moved a committed number
 
-**No committed number changed in this round.** The shard merge was verified not
-to alter the committed C1 CSVs (`git diff` on `c1_baseline_{nslkdd,cicids}.csv`
-and both summaries is empty).
+Three things moved one. All three were shown in both forms and authorised
+before being applied, none is a result, and none changes a verdict. They are
+listed first; what did not move follows.
+
+### 5.1 Each dataset now has its own bootstrap stream, which moved 13 CICIDS cells
+
+`review3_c4_analyse.py` used one RNG across both datasets, so every NSL-KDD
+draw advanced the stream before CICIDS2017 was reached. That made the
+CICIDS2017 interval endpoints a function of how many NSL-KDD cells existed,
+which is not reproducible: analysing one dataset alone gave different CICIDS
+numbers than analysing both. The stream is now keyed on the dataset name, so
+the output is independent of the other dataset and of the loop order.
+
+Four bootstrap diagnostics moved, 13 cells in all, every one inside resampling
+noise:
+
+| file | column | cells | largest move |
+|---|---|--:|--:|
+| `c4_cells_summary.csv` | `boot_lo_pct` | 3 | +0.167 pp |
+| `c4_cells_summary.csv` | `boot_hi_pct` | 2 | -0.200 pp |
+| `c4_rho.csv` | `share_rho_exactly_1` | 2 | +0.0043 |
+| `c4_monotonicity.csv` | `boot_se_pp` | 6 | -0.101 pp |
+
+Nothing decision-bearing moved. The CICIDS2017 `rho`, `boot_lo` and `boot_hi`
+columns of `c4_rho.csv` are bit-identical to the committed values, `meets_A1`
+is unchanged on all 3 of its CICIDS rows, `ok_non_decreasing` is unchanged on
+all 7 CICIDS rows of `c4_monotonicity.csv`, and the CICIDS2017 row of
+`c4_claimA_verdict.csv` is identical on all 17 columns. Point estimates never
+used the RNG at all.
+
+The NSL-KDD rows of the same six tables also changed, for a different and
+already reported reason: that sweep went from 39 to 105 cells. Its verdict
+moves from "pending (sweep incomplete)" to partial, and its NES rho interval
+tightens from [0.991, 1.000] to [1.000, 1.000] on an unchanged point estimate
+of 1.000.
+
+### 5.2 The float-precision repair, which moved 327 values and no finding
+
+pandas' default CSV float parser is fast but not correctly rounded. The resume
+paths in C3 and C4 read their own committed output and wrote it back, so every
+reused row was degraded by one unit in the last place each time. The fix is an
+exact reader (`review3_common.read_results_csv`,
+`float_precision="round_trip"`) at all 13 read-back sites.
+
+Re-merging with it repaired 254 values in `c4_sweep_cicids_merged.csv` and 73
+in the 39 shared rows of `c4_sweep_nslkdd_merged.csv`, all in
+`normalised_entropy`, `gini` and `linf_mean`, none above 1.2e-16 relative. Both
+merged files now agree with their committed shards on every value under an
+exact parse. `asr_conditional` was never affected, so no rho, mean,
+consecutive-size difference or verdict ever depended on the repair. The raw
+dataset loaders keep the default parser deliberately: they are parsed the same
+way on every run and so are self-consistent, and switching them would move real
+numbers.
+
+### 5.3 One estimate was corrected, which is not a measurement
+
+Section 6 previously estimated the random-pair control at about 21 h. That
+figure was written a priori, before the C3 evaluation had been timed. The
+measured cost is 11.75 h, so the a-priori estimate was 1.8x too pessimistic.
+The derivation is in section 6 and rests on the `secs` column of
+`c3_per_seed.csv`. An estimate is not a result, but it was committed, so the
+correction is recorded here rather than quietly applied.
+
+### 5.4 What did not move
+
+Beyond the three above, no committed number changed. The shard merge was
+verified not to alter the committed C1 CSVs (`git diff` on
+`c1_baseline_{nslkdd,cicids}.csv` and both summaries is empty).
 
 One *description* of a committed number was wrong and is corrected, which is a
 different thing and is recorded here rather than quietly fixed. Commit
@@ -605,19 +715,39 @@ recorded as an amendment rather than an edit:
   Wilson intervals are about 2.2x wider, and RF and MLP cells are not comparable
   on precision.
 
-## 6. Still being measured
+## 6. State of every job, and the one still running
 
-| item | state | measured estimate |
+| item | state | cost |
 |---|---|---|
 | C3 selection on CICIDS2017 MLP | **done**, all 6 singles and 6 pairs (section 1.4) | complete |
 | C3 test-fold evaluation, 10 + 10 seeds | **done: 3.39x, B1 fails** (section 1.7) | complete |
-| C3 random-pair control, 20 pairs at 5 seeds | not started, non-decision-bearing, awaiting a scope decision | about 21 h |
+| C3 random-pair control, 20 pairs at 5 seeds | **running**, exploratory, no verdict waits on it | 11.75 h measured |
 | C4 CICIDS2017 forest selection | **done, and a null** (section 1.5) | complete |
 | C4 CICIDS2017 forest evaluation | **done: both arms null** (section 1.8) | complete |
 | C4 NSL-KDD forest sweep | **done: 105 of 105, rho 1.000 CI [1.000, 1.000]** | complete |
 | C4 NSL-KDD forest selection | **done: whole pool a null, best 1.50x** (section 4.1) | complete |
 | C4 NSL-KDD forest evaluation | **done: 1.11x MLP pair, 1.85x native** (section 1.9) | complete |
-| C5 table | runs; Claim A columns filled, Claim B columns pending | minutes |
+| C5 reconciliation table | **done: 6 rows, no blank cell** (`c5_reconciliation.csv`) | complete |
+| `EXPERIMENTS.md` | **done: 512 lines, no pending block** | complete |
+
+The control's cost is measured, not estimated. The C3 evaluation recorded per
+seed wall clock in the `secs` column of `c3_per_seed.csv`: the ablated arm
+costs 423.1 s per seed (sd 49.2, min 356.0, max 517.0, n = 10) and the
+full-feature arm 1.5 s. The 280x gap is not the attack, it is training. The
+baseline arm reuses the C1 checkpoints and the ablated arm has to fit a fresh
+model, and that cost does not depend on which pair is dropped, so the figure
+transfers to arbitrary pairs. The control is 20 pairs at 5 seeds, 100 ablated
+runs, reusing the committed baseline rather than refitting it: 11.75 h, with
+9.9 to 14.4 h at the observed per-run minimum and maximum.
+
+Two notes on how the control will be read when it lands. It is Family
+C-exploratory under Benjamini-Hochberg by `PLAN.md`, so no replicate or
+does-not-replicate decision rests on it; it supplies the reference distribution
+for `PLAN.md`'s question of whether the chosen pair clears the 95th percentile
+of an arbitrary pair. And its baseline is the 10 same-machine models from the
+C3 evaluation in this session, not a committed cross-machine checkpoint, so it
+is consistent with this round's rule that every comparison is between arms
+trained on one machine.
 
 The forest estimates are not guesses. NES against an NSL-KDD forest costs a
 measured mean of 1217 s per cell over all 105 cells (min 820, max 2419),
@@ -631,14 +761,47 @@ seven sizes: 0.47%, 1.53%, 2.33%, 2.60%, 5.10%, 8.93%, 22.03%
 (`c4_cells_summary.csv`). Its verdict was withheld until all 105 cells existed
 and is reported in section 2.1.
 
-## 7. Two things the repository cannot supply
+## 7. Two things the repository could not supply
 
-- **Finding 5 and Finding 8.** The repository has no enumerated findings list.
-  Finding 5 is inferred from `results/paper_tables.md` lines 294 to 299;
-  **Finding 8 appears nowhere in the repository at all.** Its C5 row is emitted
-  blank, with `definition_source = NOT IN REPO`, rather than guessed. Exact
-  statements of both are needed before that row can be filled.
-- The content-feature objection. The brief notes that CICIDS2017 features are
-  flow statistics rather than host-audit content features, and asks for that to
-  be said *only if the data supports it*. It is not asserted here yet: the C3
-  evaluation that would support or undercut it has not run.
+**Finding 5 and Finding 8, now supplied.** The repository has no enumerated
+findings list. Finding 5 was recoverable only in part from
+`results/paper_tables.md` lines 294 to 299, and the string "Finding 8" appears
+nowhere in it. Both statements were supplied verbatim as part of the round-3
+decisions, and `c5_reconciliation.csv` records for each row whether it came
+from the repository or from that decision, and which repository text does and
+does not corroborate a supplied number.
+
+One supplied number could not be checked. Finding 8's first span, 14.87 to
+40.82%, is corroborated at `results/MULTI_MODEL_SWEEP.md` line 183 and
+`results/HARDENING_MULTIMODEL.md` lines 24 to 26. Its second-platform span,
+13.15 to 31.12% across five seeds, appears nowhere in the repository. It is
+recorded in the table as unchecked rather than as evidence, and nothing in this
+document rests on it.
+
+Finding 5 turned out to be two claims in one sentence pair, so it is reported
+as two rows: the suppression claim, and the claim that one fixed prescription
+carries to models it was not derived from. They do not land the same way. The
+second is also exactly the brief's C4 transfer question, so the two are
+reported together rather than twice.
+
+**The content-feature objection, which the data supports only in its weak
+form.** The brief notes that CICIDS2017 features are flow statistics rather
+than host-audit content features, and asks for that to be said only if the data
+supports it. The C3 evaluation has now run, so it can be answered rather than
+deferred, and the answer is split.
+
+The weak form holds. JSMA's perturbation mass on CICIDS2017 is less
+concentrated than on NSL-KDD: the top feature holds 42.79% of it here
+(`c_concentration.csv`) against `num_root`'s 70.06% there
+(`results/HARDENING_MULTIMODEL.md` line 24), and the achievable reduction is
+correspondingly smaller, 3.39x against 740.74x. Less mass on one feature, less
+to gain by removing it.
+
+The strong form does not. It is not true that flow statistics lack a small
+dependent set. On CICIDS2017, 2 features hold half of JSMA's mass, only 5 carry
+any mass at all, normalised entropy is 0.370 and Gini 0.882, and the
+pre-registered Claim B precondition is met (`c_concentration.csv`,
+`claimB_precondition_met = True`). The best single feature reaches 13.54x on
+sel_val (`c3_selection_phase.csv`). So the objection explains part of the
+magnitude gap, but it cannot be used to argue that the dataset was unsuited to
+the test. The test was feasible here and the claim fell short on its own terms.
