@@ -3,14 +3,20 @@
 Columns are the four settings; cells carry replicate / partial / does not
 replicate plus the numbers behind the call.
 
-Finding definitions are taken from the repository's own text where it states
-them. The repository has no enumerated findings list: Findings 2, 3 and 4 are
-referenced in results/paper_tables.md and their content is recoverable from
-that text, Finding 5 is recoverable only in part, and "Finding 8" does not
-appear anywhere in the repository. Rows whose definition cannot be evidenced
-from the repo are emitted with a definition_source of "NOT IN REPO" and a blank
-verdict rather than being guessed, because this is the table the manuscript
-will cite.
+Finding definitions come from the repository's own text where it states them,
+and from the round-3 decision where it does not. The repository has no
+enumerated findings list: Findings 2, 3 and 4 are referenced in
+results/paper_tables.md and their content is recoverable from that text, while
+Findings 5 and 8 were supplied verbatim as part of the round-3 decisions
+because the repo states only parts of 5 and never names 8 at all. Every row
+records in definition_source which of the two it came from, and for a supplied
+definition, which repository text does and does not corroborate it. Nothing is
+guessed, because this is the table the manuscript will cite.
+
+Finding 5 is two claims in one sentence pair, so it is emitted as two rows: the
+suppression claim, and the claim that one fixed prescription carries to models
+it was not derived from. The second is also exactly the round-3 brief's C4
+transfer question, so the two are reported together rather than twice.
 """
 from __future__ import annotations
 
@@ -23,7 +29,9 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from scripts.review3_common import OUT, write_csv  # noqa: E402
+from scripts.review3_common import (  # noqa: E402
+    OUT, read_results_csv, write_csv,
+)
 
 SETTINGS = ["NSL-KDD MLP (paper)", "CICIDS2017 MLP", "NSL-KDD RF", "CICIDS2017 RF"]
 
@@ -46,17 +54,45 @@ FINDINGS = {
         "definition_source": "results/paper_tables.md line 234",
     },
     "Finding 5": {
-        "statement": ("Removing the few features a sparse attack depends on "
-                      "suppresses it by a large factor at negligible detection "
-                      "cost (pair-level synergy and num_root's necessity). "
-                      "PARTIAL DEFINITION: the repo states 5b (the logged_in "
-                      "backfire, since retracted) but not the full wording of 5."),
-        "definition_source": "results/paper_tables.md lines 294-299, partial",
+        "statement": ("Targeted feature removal suppresses sparse attacks with "
+                      "negligible change in aggregate detection metrics, and "
+                      "replicates across independently trained models."),
+        "definition_source": ("round-3 decision, supplied verbatim (first clause). "
+                              "Corroborated in part at results/paper_tables.md "
+                              "lines 294 to 299; the repo never states the full "
+                              "wording."),
     },
     "Finding 8": {
-        "statement": "NOT RECOVERABLE: no occurrence of 'Finding 8' in the repository.",
-        "definition_source": "NOT IN REPO",
+        "statement": ("Single-target-model adversarial evaluation is not "
+                      "reproducible for sparse attacks. Holding architecture, "
+                      "hyperparameters, data and code constant and varying only "
+                      "the training seed, conditional ASR spans 14.87% to 40.82% "
+                      "on identical feature subsets on the original platform, and "
+                      "13.15% to 31.12% across five seeds on a rerun on a second "
+                      "platform."),
+        "definition_source": ("round-3 decision, supplied verbatim. The 14.87 to "
+                              "40.82% span is corroborated at "
+                              "results/MULTI_MODEL_SWEEP.md line 183 and "
+                              "results/HARDENING_MULTIMODEL.md lines 24 to 26. The "
+                              "second-platform span 13.15 to 31.12% appears nowhere "
+                              "in the repository and could not be checked here."),
     },
+}
+
+# Second clause of Finding 5, carried as its own row. Reported separately
+# because round 3 can test it independently and it does not land the same way.
+F5_SECOND = {
+    "statement": ("A single fixed prescription works: both candidate pairs tested "
+                  "produce substantial reduction on every model, including models "
+                  "from which they were not derived. As published this ranges over "
+                  "training seeds within one architecture; round 3 extends it to a "
+                  "second architecture, which is also the brief's C4 transfer "
+                  "question."),
+    "definition_source": ("round-3 decision, supplied verbatim (second clause). "
+                          "The within-architecture evidence is at "
+                          "results/HARDENING_MULTIMODEL.md lines 78 to 80, where "
+                          "pair A and pair B each hold on all three models. No "
+                          "cross-architecture test existed before round 3."),
 }
 
 
@@ -65,7 +101,7 @@ def get(name):
     if not p.exists():
         return None
     try:
-        d = pd.read_csv(p)
+        d = read_results_csv(p)
     except Exception:
         return None
     return d if len(d) else None
@@ -123,11 +159,61 @@ def claimB_cell(red_csv, comparison=None):
             return "not measured"
     r = d.iloc[0]
     lo, hi = r.boot_lo_x, r.boot_hi_x
+    # Finding 5's first clause is two conditions, not one: suppression by a
+    # large factor AND negligible change in aggregate detection. Report which
+    # of the two failed, because in every round-3 setting it is the same one.
     b1 = bool(lo > 3)
-    verdict = "replicate" if b1 else "does not replicate"
-    return (f"{verdict}: {r.point_reduction_x:.1f}x "
-            f"[{lo:.1f}, {hi:.1f}], "
-            f"{int(r.ablated_total_evasions)} evasions in ablated arm")
+    cost_ok = bool(abs(r.delta_accuracy) < 0.01 and abs(r.delta_f1) < 0.01)
+    verdict = "replicate" if (b1 and cost_ok) else "does not replicate"
+    sup = (f"suppression half {'passes' if b1 else 'FAILS'} "
+           f"(lower bound {lo:.2f}, rule needs 3)")
+    cst = (f"cost half {'passes' if cost_ok else 'FAILS'} "
+           f"(delta accuracy {r.delta_accuracy:+.2e}, "
+           f"delta F1 {r.delta_f1:+.2e})")
+    return (f"{verdict}: {r.point_reduction_x:.2f}x [{lo:.2f}, {hi:.2f}], "
+            f"{int(r.ablated_total_evasions)} evasions in the ablated arm; "
+            f"{sup}; {cst}")
+
+
+def seed_spread(df, label, attack, density):
+    """Min to max conditional ASR over training seeds at a fixed feature set.
+
+    This is Finding 8's own design: architecture, hyperparameters, data and code
+    are held constant and only the training seed moves, so the spread is
+    attributable to the seed alone. Reported as a span in percentage points and
+    as a ratio, because a ratio alone is misleading when the level is pinned
+    near a floor or a ceiling.
+    """
+    v = df.cond_pct.values
+    lo, hi = float(v.min()), float(v.max())
+    ratio = (hi / lo) if lo > 0 else float("inf")
+    return (f"{lo:.2f}% to {hi:.2f}% over {len(v)} training seeds "
+            f"({hi - lo:.2f} pp span, {ratio:.2f}x) on {attack} ({density}), "
+            f"{label}")
+
+
+def finding8_cell(which):
+    """Finding 8 for a forest arm, from the committed per-seed evaluation and
+    from the sweep's three model seeds per feature subset."""
+    bits = []
+    d = get(f"c4_per_seed_{which}.csv")
+    if d is not None:
+        b = d[d.arm == "baseline"]
+        if len(b):
+            bits.append(seed_spread(b, f"c4_per_seed_{which}.csv baseline arm",
+                                    "NES", "dense"))
+    sw = get(f"c4_sweep_{which}_merged.csv")
+    if sw is not None:
+        g = sw.groupby(["size", "subset_seed"]).asr_conditional
+        sp = (g.max() - g.min()) * 100
+        n_over = int((sp > 5).sum())
+        bits.append(f"across the sweep, {n_over} of {len(sp)} feature subsets "
+                    f"move by more than 5 pp between model seeds "
+                    f"(max {sp.max():.1f} pp, median {sp.median():.1f} pp)")
+    if not bits:
+        return "not measured"
+    return ("untestable for sparse attacks (no sparse attack applies to a "
+            "forest); for NES: " + "; ".join(bits))
 
 
 def main() -> int:
@@ -146,11 +232,31 @@ def main() -> int:
         "CICIDS2017 RF": claimB_cell("c4_reduction_cicids.csv", "RF-native pair"),
     }
     transfer_cells = {
-        "NSL-KDD MLP (paper)": "n/a (this is the source setting)",
-        "CICIDS2017 MLP": "n/a",
+        "NSL-KDD MLP (paper)": ("replicate (as published, within architecture): "
+                                "pair A 8.8x and pair B 740.7x on model 0, both "
+                                "holding on all three seeds "
+                                "(results/HARDENING_MULTIMODEL.md lines 78 to 80)"),
+        "CICIDS2017 MLP": ("not tested: the pair was selected and evaluated on "
+                           "one architecture, separated by data fold (sel_val "
+                           "versus the untouched test fold) rather than by model"),
         "NSL-KDD RF": claimB_cell("c4_reduction_nslkdd.csv", "MLP-selected pair"),
         "CICIDS2017 RF": claimB_cell("c4_reduction_cicids.csv", "MLP-selected pair"),
     }
+    f8_cells = {
+        "NSL-KDD MLP (paper)": ("replicate (as published): JSMA conditional ASR "
+                                "14.87 / 26.51 / 40.82% across three training "
+                                "seeds at size 16, a 2.75x range "
+                                "(results/MULTI_MODEL_SWEEP.md line 183)"),
+        "CICIDS2017 MLP": "not measured",
+        "NSL-KDD RF": finding8_cell("nslkdd"),
+        "CICIDS2017 RF": finding8_cell("cicids"),
+    }
+    c3ps = get("c3_per_seed.csv")
+    if c3ps is not None:
+        b = c3ps[c3ps.arm == "baseline"]
+        if len(b):
+            f8_cells["CICIDS2017 MLP"] = "replicate: " + seed_spread(
+                b, "c3_per_seed.csv baseline arm", "JSMA", "sparse")
 
     for fid, meta in FINDINGS.items():
         if fid == "Finding 2":
@@ -185,6 +291,8 @@ def main() -> int:
                             f"is partly tier dilution")
         elif fid == "Finding 5":
             cells = b_cells
+        elif fid == "Finding 8":
+            cells = f8_cells
         else:
             cells = {k: "" for k in SETTINGS}
 
@@ -193,15 +301,13 @@ def main() -> int:
             "definition_source": meta["definition_source"],
             **{s: cells.get(s, "") for s in SETTINGS},
         })
-
-    rows.append({
-        "finding": "Transfer of the MLP-selected pair to the forest",
-        "statement": ("Does the pair selected against the MLP also harden a "
-                      "Random Forest? Asked by the round-3 brief, not a "
-                      "numbered paper finding."),
-        "definition_source": "round-3 brief, part C4",
-        **transfer_cells,
-    })
+        if fid == "Finding 5":
+            rows.append({
+                "finding": "Finding 5, second clause",
+                "statement": F5_SECOND["statement"],
+                "definition_source": F5_SECOND["definition_source"],
+                **transfer_cells,
+            })
 
     df = write_csv(rows, "c5_reconciliation.csv")
     pd.set_option("display.max_colwidth", 48)
