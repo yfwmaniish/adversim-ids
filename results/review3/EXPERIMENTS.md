@@ -248,7 +248,71 @@ single was already visible there too (`num_root + logged_in` at
 supported conclusion is that pairing is dataset-dependent and was
 validated on one dataset, not that pairing never helps.
 
-> **C3 evaluation is still running.** Selection is complete and chose `Flow IAT Min+Fwd Packet Length Std` (sel_val 9.79x). The test-fold evaluation of that pair over 10 baseline and 10 ablated seeds has not finished, so no test-fold number is reported here yet and Claim B is undecided for this setting.
+### Chosen pair on the untouched test fold, 10 seeds per arm
+
+| Quantity | Value |
+|---|--:|
+| pair | `Flow IAT Min+Fwd Packet Length Std` |
+| baseline conditional ASR | 27.87% |
+| ablated conditional ASR | 8.227% |
+| reduction | 3.39x |
+| bootstrap 95% CI | [2.09x, 6.55x] |
+| Welch p | 0.00002 |
+| Mann-Whitney p | 0.00077 |
+| Cliff's delta | -0.90 |
+| evasions behind the ablated rate | 821 (249;77;54;89;150;23;8;25;24;122) |
+| change in accuracy | 0.00001 |
+| change in F1 | 0.00003 |
+| B1 lower bound above 3 | False |
+| B3 cost under 0.01 | True |
+
+### Per-class recall on the test fold
+
+Classes with fewer than 100 test flows are flagged; 10 of
+27 classes fall below that and their intervals are
+too wide to support any claim.
+
+| Class | Flows | Baseline % | Ablated % | Change pp | Wilson width pp | Under 100 flows |
+|---|--:|--:|--:|--:|--:|:-:|
+| BENIGN | 316514 | 0.05 | 0.05 | 0.00 | 0.0 | no |
+| Botnet | 143 | 99.30 | 99.44 | 0.14 | 3.7 | no |
+| Botnet - Attempted | 848 | 100.00 | 100.00 | 0.00 | 0.5 | no |
+| DDoS | 19004 | 99.99 | 99.98 | -0.00 | 0.0 | no |
+| DoS GoldenEye | 1468 | 99.82 | 99.88 | 0.06 | 0.5 | no |
+| DoS GoldenEye - Attempted | 17 | 90.00 | 100.00 | 10.00 | 31.0 | yes |
+| DoS Hulk | 31557 | 100.00 | 100.00 | 0.00 | 0.0 | no |
+| DoS Hulk - Attempted | 120 | 94.58 | 97.50 | 2.92 | 8.2 | no |
+| DoS Slowhttptest | 365 | 98.77 | 98.71 | -0.05 | 2.6 | no |
+| DoS Slowhttptest - Attempted | 657 | 99.98 | 100.00 | 0.02 | 0.6 | no |
+| DoS Slowloris | 800 | 99.67 | 99.76 | 0.09 | 1.0 | no |
+| DoS Slowloris - Attempted | 360 | 99.08 | 99.11 | 0.03 | 2.1 | no |
+| FTP-Patator | 811 | 99.94 | 99.94 | 0.00 | 0.7 | no |
+| FTP-Patator - Attempted | 1 | 80.00 | 90.00 | 10.00 | 79.3 | yes |
+| Heartbleed | 2 | 100.00 | 100.00 | 0.00 | 65.8 | yes |
+| Infiltration | 8 | 40.00 | 50.00 | 10.00 | 55.7 | yes |
+| Infiltration - Attempted | 11 | 40.91 | 16.36 | -24.55 | 49.5 | yes |
+| Infiltration - Portscan | 14488 | 99.75 | 99.76 | 0.01 | 0.2 | no |
+| Portscan | 31855 | 99.91 | 99.91 | 0.00 | 0.1 | no |
+| SSH-Patator | 551 | 98.46 | 98.57 | 0.11 | 2.2 | no |
+| SSH-Patator - Attempted | 9 | 15.56 | 21.11 | 5.56 | 41.5 | yes |
+| Web Attack - Brute Force | 11 | 100.00 | 100.00 | 0.00 | 25.9 | yes |
+| Web Attack - Brute Force - Attempted | 253 | 78.30 | 78.38 | 0.08 | 10.1 | no |
+| Web Attack - SQL Injection | 2 | 0.00 | 0.00 | 0.00 | 65.8 | yes |
+| Web Attack - SQL Injection - Attempted | 1 | 0.00 | 0.00 | 0.00 | 79.3 | yes |
+| Web Attack - XSS | 2 | 100.00 | 100.00 | 0.00 | 65.8 | yes |
+| Web Attack - XSS - Attempted | 138 | 82.75 | 83.04 | 0.29 | 12.6 | no |
+
+### Random-pair control
+
+> **Running.** 20 randomly chosen Tier 1 pairs at 5 training seeds
+> each, reusing the committed baseline from `c3_per_seed.csv` rather
+> than retraining it. 100 ablated runs at a measured 423.1 s per run
+> (sd 49.2, min 356.0, max 517.0, from the `secs` column of
+> `c3_per_seed.csv`), so about 11.75 h. This is Family C-exploratory
+> under Benjamini-Hochberg: it is a reference distribution for what an
+> arbitrary pair achieves, and no replicate or does-not-replicate
+> decision rests on it. Every verdict in this document is final without
+> it. Output will land in `c3_random_pair_control.csv`.
 
 ## C4: Random Forest target
 
@@ -268,22 +332,22 @@ already states, so NES is the attack throughout.
 
 | size | mean conditional ASR % | SD pp | Tier 1 retention | cells |
 |--:|--:|--:|--:|--:|
-| 4 | 0.67 | 0.68 | 1.00 | 6 |
-| 8 | 1.50 | 0.45 | 1.00 | 6 |
-| 12 | 2.17 | 0.41 | 1.00 | 6 |
-| 16 | 2.50 | 0.00 | 1.00 | 6 |
-| 24 | 6.60 | 2.33 | 0.67 | 5 |
-| 32 | 13.10 | 5.65 | 0.50 | 5 |
-| 48 | 27.20 | 9.24 | 0.33 | 5 |
+| 4 | 0.47 | 0.58 | 1.00 | 15 |
+| 8 | 1.53 | 0.52 | 1.00 | 15 |
+| 12 | 2.33 | 0.45 | 1.00 | 15 |
+| 16 | 2.60 | 0.21 | 1.00 | 15 |
+| 24 | 5.10 | 1.73 | 0.67 | 15 |
+| 32 | 8.93 | 4.84 | 0.50 | 15 |
+| 48 | 22.03 | 8.09 | 0.33 | 15 |
 
 Claim A, dense half, decision range (all sizes). Rule from
 `PLAN.md`: rho >= 0.9 with a bootstrap 95% lower bound above 0.5.
 
 | attack | rho | 95% CI | subset seeds | meets A1 |
 |---|--:|---|--:|:-:|
-| nes | 1.000 | [0.991, 1.000] | 5 | yes |
+| nes | 1.000 | [1.000, 1.000] | 5 | yes |
 
-**Claim A verdict, NSL-KDD random split, Random Forest: pending (sweep incomplete).** 39 of 105 cells.
+**Claim A verdict, NSL-KDD random split, Random Forest: partial (dense half only; no sparse attack applies to a forest).** 105 of 105 cells.
 
 A2 is not failed here, it is untestable. There is no sparse attack in this setting: JSMA needs input gradients and does not apply to a forest, ZOO was not affordable at this sample size. A2 is untestable here, not passed.
 
@@ -293,19 +357,20 @@ A2 is not failed here, it is untestable. There is no sparse attack in this setti
 |---|---|--:|--:|--:|
 | single | `duration` | 3.000 | 2.333 | 1.29x |
 | single | `dst_bytes` | 3.000 | 2.500 | 1.20x |
+| single | `num_file_creations` | 3.000 | 2.833 | 1.06x |
+| single | `src_bytes` | 3.000 | 2.667 | 1.12x |
+| pair | `duration+dst_bytes` | 3.000 | 2.000 | 1.50x |
+| pair | `duration+src_bytes` | 3.000 | 2.000 | 1.50x |
+| pair | `dst_bytes+src_bytes` | 3.000 | 2.167 | 1.38x |
 
-Best reduction anywhere in this pool: **1.29x** (0 of 2 candidates exceed 1.5x).
+Best reduction anywhere in this pool: **1.50x** (0 of 7 candidates exceed 1.5x).
 
-**Reading note, and it governs how the evaluation below should be
-read.** Nothing in the candidate pool meaningfully reduces NES on
-sel_val. The pair the procedure selects is therefore the best of a
-set of nulls, not a promising intervention, and the test-fold
-result below should be read as the procedure finding nothing in
-this setting rather than as a specific pair being tried and
-failing. The threshold here is the 1.5x fixed for the C3 section
-before any ablation was measured, carried over unchanged; this
-copy of the guard was added after seeing the pool, which is
-disclosed rather than glossed.
+### nslkdd: hardening
+
+| Comparison | Pair | Same as MLP pair | Ablated % | Reduction | 95% CI | Welch p |
+|---|---|:-:|--:|--:|---|--:|
+| MLP-selected pair | `num_root+num_access_files` | True | 2.250 | 1.11x | [0.96x, 1.26x] | 0.16083 |
+| RF-native pair | `duration+dst_bytes` | False | 1.350 | 1.85x | [1.55x, 2.21x] | 0.00000 |
 
 ### cicids: nested sweep, NES
 
@@ -362,6 +427,13 @@ before any ablation was measured, carried over unchanged; this
 copy of the guard was added after seeing the pool, which is
 disclosed rather than glossed.
 
+### cicids: hardening
+
+| Comparison | Pair | Same as MLP pair | Ablated % | Reduction | 95% CI | Welch p |
+|---|---|:-:|--:|--:|---|--:|
+| MLP-selected pair | `Flow IAT Min+Fwd Packet Length Std` | True | 99.450 | 1.00x | [1.00x, 1.00x] | 0.34221 |
+| RF-native pair | `Total Length of Bwd Packets+Fwd Packet Length Max` | False | 96.800 | 1.03x | [1.01x, 1.05x] | 0.01463 |
+
 ## Concentration: a precondition check on Claim B
 
 Source CSV: `c_concentration.csv`, from `scripts/review3_concentration.py`.
@@ -394,19 +466,47 @@ not hold for the only attack those arms can use.
 
 Source CSV: `c5_reconciliation.csv`.
 
-| Finding | Definition source | NSL-KDD MLP (paper) | CICIDS2017 MLP | NSL-KDD RF | CICIDS2017 RF |
-|---|---|---|---|---|---|
-| Finding 2 | results/paper_tables.md line 216 | replicate (as published, rho = +1.000 all four attacks) | partial (A1=False, A2=True) | pending (sweep incomplete); NES rho=1.000 CI[0.991,1.000]; 39/105 cells; A2 untestable (no sparse attack applies to a forest) | partial (dense half only; no sparse attack applies to a forest); NES rho=0.994 CI[0.976,0.994]; 120/120 cells; A2 untestable (no sparse attack applies to a forest) |
-| Finding 3 | results/paper_tables.md line 234 (referenced as Finding 3/4) | replicate (as published) | partial: sparse half confirmed (JSMA best/worst 17.7/0.0%, flat in size), dense half contradicted (FGSM ratio 55x at size 4) | not measured | not measured |
-| Finding 4 | results/paper_tables.md line 234 | replicate (as published) | replicate with caveat: random Tier1 retention 0.24 vs nested 0.46 at size 48, so divergence is partly tier dilution | not measured | not measured |
-| Finding 5 | results/paper_tables.md lines 294-299, partial | replicate (as published; round 2 B1 gives 183.7x [89.6, 828.0] leak-free) | not measured | not measured | not measured |
-| Finding 8 | NOT IN REPO | nan | nan | nan | nan |
-| Transfer of the MLP-selected pair to the forest | round-3 brief, part C4 | n/a (this is the source setting) | nan | not measured | not measured |
+| Finding | NSL-KDD MLP (paper) | CICIDS2017 MLP | NSL-KDD RF | CICIDS2017 RF |
+|---|---|---|---|---|
+| Finding 2 | replicate (as published, rho = +1.000 all four attacks) | partial (A1=False, A2=True) | partial (dense half only; no sparse attack applies to a forest); NES rho=1.000 CI[1.000,1.000]; 105/105 cells; A2 untestable (no sparse attack applies to a forest) | partial (dense half only; no sparse attack applies to a forest); NES rho=0.994 CI[0.976,0.994]; 120/120 cells; A2 untestable (no sparse attack applies to a forest) |
+| Finding 3 | replicate (as published) | partial: sparse half confirmed (JSMA best/worst 17.7/0.0%, flat in size), dense half contradicted (FGSM ratio 55x at size 4) | not measured | not measured |
+| Finding 4 | replicate (as published) | replicate with caveat: random Tier1 retention 0.24 vs nested 0.46 at size 48, so divergence is partly tier dilution | not measured | not measured |
+| Finding 5 | replicate (as published; round 2 B1 gives 183.7x [89.6, 828.0] leak-free) | does not replicate: 3.39x [2.09, 6.55], 821 evasions in the ablated arm; suppression half FAILS (lower bound 2.09, rule needs 3); cost half passes (delta accuracy +1.33e-05, delta F1 +2.73e-05) | does not replicate: 1.85x [1.55, 2.21], 27 evasions in the ablated arm; suppression half FAILS (lower bound 1.55, rule needs 3); cost half passes (delta accuracy -2.22e-04, delta F1 -2.39e-04) | does not replicate: 1.03x [1.01, 1.05], 1936 evasions in the ablated arm; suppression half FAILS (lower bound 1.01, rule needs 3); cost half passes (delta accuracy -1.19e-06, delta F1 -2.42e-06) |
+| Finding 5, second clause | replicate (as published, within architecture): pair A 8.8x and pair B 740.7x on model 0, both holding on all three seeds (results/HARDENING_MULTIMODEL.md lines 78 to 80) | not tested: the pair was selected and evaluated on one architecture, separated by data fold (sel_val versus the untouched test fold) rather than by model | does not replicate: 1.11x [0.96, 1.26], 45 evasions in the ablated arm; suppression half FAILS (lower bound 0.96, rule needs 3); cost half passes (delta accuracy -5.95e-05, delta F1 -6.44e-05) | does not replicate: 1.00x [1.00, 1.00], 1989 evasions in the ablated arm; suppression half FAILS (lower bound 1.00, rule needs 3); cost half passes (delta accuracy -1.67e-06, delta F1 -3.38e-06) |
+| Finding 8 | replicate (as published): JSMA conditional ASR 14.87 / 26.51 / 40.82% across three training seeds at size 16, a 2.75x range (results/MULTI_MODEL_SWEEP.md line 183) | replicate: 17.70% to 43.49% over 10 training seeds (25.79 pp span, 2.46x) on JSMA (sparse), c3_per_seed.csv baseline arm | untestable for sparse attacks (no sparse attack applies to a forest); for NES: 1.50% to 3.00% over 10 training seeds (1.50 pp span, 2.00x) on NES (dense), c4_per_seed_nslkdd.csv baseline arm; across the sweep, 5 of 35 feature subsets move by more than 5 pp between model seeds (max 22.5 pp, median 0.5 pp) | untestable for sparse attacks (no sparse attack applies to a forest); for NES: 99.00% to 100.00% over 10 training seeds (1.00 pp span, 1.01x) on NES (dense), c4_per_seed_cicids.csv baseline arm; across the sweep, 9 of 40 feature subsets move by more than 5 pp between model seeds (max 32.0 pp, median 0.0 pp) |
 
-**1 finding(s) could not be defined from the repository**
-and are left blank rather than guessed: Finding 8. The repository has no enumerated
-findings list; Findings 2, 3 and 4 are recoverable from
-`results/paper_tables.md`, Finding 5 only partially, and Finding 8 does
-not appear anywhere. Their exact statements are needed from the author
-before those rows can be filled.
+### What each finding states, and where the statement comes from
+
+**Finding 2.** Under nested feature orderings, vulnerability rises monotonically with the controllable ratio (all four attacks rho = +1.000).
+
+*Definition source:* results/paper_tables.md line 216
+
+**Finding 3.** Dense attacks scale with how many features are controllable; sparse attacks scale with which.
+
+*Definition source:* results/paper_tables.md line 234 (referenced as Finding 3/4)
+
+**Finding 4.** The nested arm diverges increasingly from the random arm with size (bounding comparison, 1.94x / 3.22x / 4.74x at sizes 24 / 32 / 48 on NSL-KDD).
+
+*Definition source:* results/paper_tables.md line 234
+
+**Finding 5.** Targeted feature removal suppresses sparse attacks with negligible change in aggregate detection metrics, and replicates across independently trained models.
+
+*Definition source:* round-3 decision, supplied verbatim (first clause). Corroborated in part at results/paper_tables.md lines 294 to 299; the repo never states the full wording.
+
+**Finding 5, second clause.** A single fixed prescription works: both candidate pairs tested produce substantial reduction on every model, including models from which they were not derived. As published this ranges over training seeds within one architecture; round 3 extends it to a second architecture, which is also the brief's C4 transfer question.
+
+*Definition source:* round-3 decision, supplied verbatim (second clause). The within-architecture evidence is at results/HARDENING_MULTIMODEL.md lines 78 to 80, where pair A and pair B each hold on all three models. No cross-architecture test existed before round 3.
+
+**Finding 8.** Single-target-model adversarial evaluation is not reproducible for sparse attacks. Holding architecture, hyperparameters, data and code constant and varying only the training seed, conditional ASR spans 14.87% to 40.82% on identical feature subsets on the original platform, and 13.15% to 31.12% across five seeds on a rerun on a second platform.
+
+*Definition source:* round-3 decision, supplied verbatim. The 14.87 to 40.82% span is corroborated at results/MULTI_MODEL_SWEEP.md line 183 and results/HARDENING_MULTIMODEL.md lines 24 to 26. The second-platform span 13.15 to 31.12% appears nowhere in the repository and could not be checked here.
+
+No row is blank. Findings 2, 3 and 4 are recoverable from
+`results/paper_tables.md`; Findings 5 and 8 were supplied verbatim
+as part of the round-3 decisions, because the repository states only
+parts of 5 and never names 8. Where a supplied statement cites a
+number, the definition source records whether the repository
+corroborates it. One does not: the second-platform span in Finding 8,
+13.15 to 31.12% across five seeds, appears nowhere in the repository
+and is recorded as unchecked rather than as evidence.
 

@@ -444,6 +444,22 @@ def main() -> int:
             A("clearly above an arbitrary pair only if it exceeds the 95th percentile")
             A(f"of this distribution: **{chosen > v.quantile(0.95)}**.")
             A("")
+    else:
+        # Registered in PLAN.md, so its absence is stated rather than left as a
+        # gap in the document. It is Family C-exploratory under Benjamini-
+        # Hochberg and no replicate decision rests on it.
+        A("### Random-pair control")
+        A("")
+        A("> **Running.** 20 randomly chosen Tier 1 pairs at 5 training seeds")
+        A("> each, reusing the committed baseline from `c3_per_seed.csv` rather")
+        A("> than retraining it. 100 ablated runs at a measured 423.1 s per run")
+        A("> (sd 49.2, min 356.0, max 517.0, from the `secs` column of")
+        A("> `c3_per_seed.csv`), so about 11.75 h. This is Family C-exploratory")
+        A("> under Benjamini-Hochberg: it is a reference distribution for what an")
+        A("> arbitrary pair achieves, and no replicate or does-not-replicate")
+        A("> decision rests on it. Every verdict in this document is final without")
+        A("> it. Output will land in `c3_random_pair_control.csv`.")
+        A("")
 
     # ---------------- C4 ----------------
     A("## C4: Random Forest target")
@@ -625,21 +641,39 @@ def main() -> int:
         A("")
         cols = [c for c in rec.columns if c not in
                 ("finding", "statement", "definition_source")]
-        A("| Finding | Definition source | " + " | ".join(cols) + " |")
-        A("|---|---|" + "---|" * len(cols))
+        # The verdict grid first, then the definitions. Keeping the statement
+        # and the definition source out of the table is what makes the table
+        # readable: each cell already carries its own numbers and the row is
+        # wide enough without a paragraph in column two.
+        A("| Finding | " + " | ".join(cols) + " |")
+        A("|---|" + "---|" * len(cols))
         for _, r in rec.iterrows():
-            A(f"| {r.finding} | {r.definition_source} | "
+            A(f"| {r.finding} | "
               + " | ".join(str(r[c]) for c in cols) + " |")
         A("")
+        A("### What each finding states, and where the statement comes from")
+        A("")
+        for _, r in rec.iterrows():
+            A(f"**{r.finding}.** {r.statement}")
+            A("")
+            A(f"*Definition source:* {r.definition_source}")
+            A("")
         miss = rec[rec.definition_source == "NOT IN REPO"]
         if len(miss):
             A(f"**{len(miss)} finding(s) could not be defined from the repository**")
             A("and are left blank rather than guessed: "
-              + ", ".join(miss.finding) + ". The repository has no enumerated")
-            A("findings list; Findings 2, 3 and 4 are recoverable from")
-            A("`results/paper_tables.md`, Finding 5 only partially, and Finding 8 does")
-            A("not appear anywhere. Their exact statements are needed from the author")
-            A("before those rows can be filled.")
+              + ", ".join(miss.finding) + ". Their exact statements are needed")
+            A("from the author before those rows can be filled.")
+            A("")
+        else:
+            A("No row is blank. Findings 2, 3 and 4 are recoverable from")
+            A("`results/paper_tables.md`; Findings 5 and 8 were supplied verbatim")
+            A("as part of the round-3 decisions, because the repository states only")
+            A("parts of 5 and never names 8. Where a supplied statement cites a")
+            A("number, the definition source records whether the repository")
+            A("corroborates it. One does not: the second-platform span in Finding 8,")
+            A("13.15 to 31.12% across five seeds, appears nowhere in the repository")
+            A("and is recorded as unchecked rather than as evidence.")
             A("")
 
     (OUT / "EXPERIMENTS.md").write_text("\n".join(L) + "\n", encoding="utf-8")
