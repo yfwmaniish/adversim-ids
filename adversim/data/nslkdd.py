@@ -14,11 +14,16 @@ Two evaluation protocols are supported, selected with ``split``:
     be far lower (the literature reports roughly 70-85%); that drop is the
     point of the protocol, not a defect.
 
-In both protocols the one-hot encoder and the MinMaxScaler are fitted on the
-training partition only. Categorical values that appear in KDDTest+ but not
-in KDDTrain+ are encoded as all-zero across that categorical block -- rows are
-never dropped -- and every such value is recorded in the diagnostics record so
-the effect is visible rather than silent.
+The MinMaxScaler is fitted on the training partition only in both protocols.
+The one-hot encoder is fitted on the training partition only in the *official*
+protocol. In the *random* protocol it is fitted on all of KDDTrain+ before the
+split, preserved from the original pipeline, so the held-out fold contributes
+its categorical levels to the encoder vocabulary. Categorical values that
+appear in the test partition but not in the training partition are encoded as
+all-zero across that categorical block -- rows are never dropped -- and every
+such value is recorded in the diagnostics record so the effect is visible
+rather than silent. scripts/encoder_counterfactual.py measures the consequence
+for the random protocol: one level on one row, no change to any prediction.
 """
 
 import json
@@ -166,6 +171,30 @@ class NSLKDDDataset(BaseDataset):
         X_train = self._scaler.fit_transform(X_train_raw).astype(np.float32)
         X_test = self._scaler.transform(X_test_raw).astype(np.float32)
 
+        # The encoder was fitted before the split, so levels the training fold
+        # never sees still have a column; it is simply all-zero in train.
+        unseen: dict[str, dict] = {}
+        cols = self._processed_feature_names
+        for col in CATEGORICAL_COLS:
+            block = [k for k, n in enumerate(cols) if n.startswith(f"{col}_")]
+            tr = X_train_raw[:, block].sum(axis=0)
+            te = X_test_raw[:, block].sum(axis=0)
+            hit = [k for k in range(len(block)) if tr[k] == 0 and te[k] > 0]
+            affected = (
+                int((X_test_raw[:, [block[k] for k in hit]] > 0).any(axis=1).sum())
+                if hit else 0
+            )
+            unseen[col] = {
+                "values_in_test_not_in_train": sorted(
+                    cols[block[k]][len(col) + 1:] for k in hit
+                ),
+                "n_rows_affected": affected,
+                "pct_rows_affected": round(100 * affected / len(X_test_raw), 4),
+                "n_levels_train": int((tr > 0).sum()),
+                "n_levels_test": int((te > 0).sum()),
+                "levels_in_train_not_in_test": int(((tr > 0) & (te == 0)).sum()),
+            }
+
         self._finalise(X_train, X_test, y_train, y_test)
         self._diagnostics = {
             "dataset": "nsl-kdd",
@@ -177,7 +206,7 @@ class NSLKDDDataset(BaseDataset):
                 "original pipeline; note the held-out fold contributes its "
                 "categorical levels to the encoder vocabulary"
             ),
-            "unseen_categoricals": {},
+            "unseen_categoricals": unseen,
             **self._common_diagnostics(),
         }
 
