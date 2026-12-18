@@ -1,8 +1,10 @@
 # Reproduction Results
 
 This document records an independent, from-scratch reproduction of every numerical claim in
-the paper ("What Actually Governs Adversarial Vulnerability in ML-Based Network Intrusion
-Detection") that this repository's code can regenerate. Every number in the "Reproduced"
+the paper ("Adversarial Vulnerability in Machine-Learning-Based Network Intrusion Detection:
+The Role of Feature Controllability and Identity"; an earlier draft was titled "What Actually
+Governs Adversarial Vulnerability in ML-Based Network Intrusion Detection") that this
+repository's code can regenerate. Every number in the "Reproduced"
 column below comes from a script executed on this machine during this reproduction pass —
 none are copied from the paper, none are estimated. Raw output CSVs live in `results/repro/`
 in this repo for anyone who wants to check the aggregation themselves.
