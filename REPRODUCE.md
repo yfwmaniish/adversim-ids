@@ -5,7 +5,7 @@ This is a step-by-step path from a fresh `git clone` to reproducing the results 
 
 - **Tier 1 (a few hours):** environment setup, dataset acquisition, baseline model
   training, and the core attack suite. This reproduces the headline numbers
-  (Tables I-II, the mask ablation, a single-model ratio-sweep pass).
+  (Table II, the mask ablation, a single-model ratio-sweep pass).
 - **Tier 2 (multiple days of compute):** the full set of experiments behind every
   table in `results/paper_tables.md` — the 560-cell ratio sweep, the 420-cell
   three-model sweep, hardening replication, single-feature ablations, query-budget
@@ -24,7 +24,7 @@ that matter for reproduction are shown; run any script with `--help` for the res
 ## 1. Clone and environment setup
 
 ```bash
-git clone https://github.com/vasskam/adversim-ids
+git clone https://github.com/yfwmaniish/adversim-ids
 cd adversim-ids
 python -m venv .venv
 # Windows:
@@ -93,9 +93,9 @@ the default), appends per-seed rows to `results/baselines_seeds.csv`, and writes
 seed-0 checkpoint to `models/saved/` — that fixed seed-0 checkpoint is the target
 every attack script below runs against by default (`--target-seed 0`), matching this
 project's convention of holding the IDS constant and varying only attack
-randomness. This reproduces Table I/II (clean accuracy/F1 per dataset/protocol).
+randomness. This reproduces Table II (clean accuracy/F1 per dataset/protocol).
 
-To reproduce the **3-model sweep** (Table C, Section V-F) you additionally
+To reproduce the **3-model sweep** (Section V-F, Fig. 2) you additionally
 need two more independently-trained target checkpoints per dataset/split
 (`--save-seed 1`, `--save-seed 2`) — see Section 6.
 
@@ -127,7 +127,7 @@ Repeat for `--split official`, `--dataset cicids2017`/`cicids2017-corrected`, an
 for every committed shard are visible in each `results/*.md` file's "source" /
 "provenance" citations.
 
-At this point you have reproduced: baseline accuracy (Table I/II), a single-model
+At this point you have reproduced: baseline accuracy (Table II), a single-model
 attack-effectiveness pass, and the raw material for conditional-ASR computation.
 
 ---
@@ -148,7 +148,9 @@ same seeds, same n-samples.
 
 ## 6. Full reproduction map (Tier 2)
 
-The table below maps every table in `results/paper_tables.md` to the script(s) that
+Roman numerals (Table II, Fig. 2) refer to the manuscript; letters (Table D) refer to
+`results/paper_tables.md`, which keeps the labels of an earlier draft. The table below maps
+each result to the script(s) that
 produced it, with realistic time estimates based on what this project actually
 observed. **A literal from-scratch re-run of everything below is a multi-day
 undertaking** — RL training cost dominates, and several sweeps are hundreds of
@@ -167,13 +169,15 @@ cells. Two honest paths, in order of recommendation:
 
 | Table / finding | Script(s) | Approx. scope | Notes |
 |---|---|---|---|
-| Table I/II — baselines | `run_baselines.py` | 4 dataset/split combos x 5 seeds | Minutes per combo |
+| Table II — baselines | `run_baselines.py` | 4 dataset/split combos x 5 seeds | Minutes per combo |
 | Table V — mask ablation | `run_mask_ablation.py` | 2 combos x 5 seeds x 1000 samples | ~Tier 1, see Section 5 |
 | Tables VI/VII, A — ratio sweep (560 cells) | `run_attack_suite.py` swept over mutable-set sizes | 560 cells, 4 attacks each | The largest single sweep in this project; see `RATIO_SWEEP.md` for exact size grid and seed protocol |
-| Table C, Section V-F — 3-model sweep (420 cells) | `run_baselines.py --save-seed {0,1,2}` then `run_attack_suite.py --target-seed {0,1,2}` | 3 independently-trained targets x sweep | `results/HARDENING_MULTIMODEL.md` documents the exact per-model breakdown and labels which seed is the target-training seed vs. attack seed |
-| Table D — hardening + single-feature ablations | `scripts/ablation_mask.py`-style retraining with individual features removed from the mutable mask, then `run_attack_suite.py` against each retrained target | 6 conditions x 2 protocols x 5 seeds, retrained from scratch each time (never inference-time masking) | Compare against the 5-seed full-feature baseline, not a single checkpoint — see `results/SELECTION_CRITERION.md` and `scripts/compare_table_d_vs_5seed_baseline.py` for the significance-testing methodology |
-| Table E — query budget | `scripts/measure_queries.py` / `measure_capped.py` (PPO retrained under capped training-query budgets) | Several capped-budget RL retrains | RL training-heavy |
-| Table F — transferability matrix | `scripts/measure_transfer.py`, `scripts/compute_target_conditional_asr.py` | Cross-target evaluation over already-persisted per-sample arrays where available | `compute_target_conditional_asr.py` is pure inference over persisted arrays — no retraining — see `results/TRANSFERABILITY.md` |
+| Section V-F, Fig. 2 — 3-model sweep (420 cells) | `run_baselines.py --save-seed {0,1,2}` then `run_attack_suite.py --target-seed {0,1,2}` | 3 independently-trained targets x sweep | `results/MULTI_MODEL_SWEEP.md` gives the per-model breakdown; `results/HARDENING_MULTIMODEL.md` covers the hardening replication on the same three models and labels which seed is the target-training seed vs. attack seed |
+| Table VIII, Fig. 4 (`paper_tables.md` Table D) — hardening + single-feature ablations | `scripts/ablation_mask.py`-style retraining with individual features removed from the mutable mask, then `run_attack_suite.py` against each retrained target | 6 conditions x 2 protocols x 5 seeds, retrained from scratch each time (never inference-time masking) | Compare against the 5-seed full-feature baseline, not a single checkpoint — see `results/SELECTION_CRITERION.md` and `scripts/compare_table_d_vs_5seed_baseline.py` for the significance-testing methodology |
+| Section VII-B, Fig. 5 (`paper_tables.md` Table E) — query budget | `scripts/measure_queries.py` / `measure_capped.py` (PPO retrained under capped training-query budgets) | Several capped-budget RL retrains | RL training-heavy |
+| Table XI, Fig. 6 (`paper_tables.md` Table F) — transferability matrix | `scripts/measure_transfer.py`, `scripts/compute_target_conditional_asr.py` | Cross-target evaluation over already-persisted per-sample arrays where available | `compute_target_conditional_asr.py` is pure inference over persisted arrays — no retraining — see `results/TRANSFERABILITY.md` |
+| Table X; Sections VI-B and IX — held-out selection, transport-feature pool, per-family recall, realisability projection, matched comparison | `scripts/review2_*.py` | Experiments B1–B5 plus the statistics pass | Results and the reason they use a re-derived baseline are in `results/review2/EXPERIMENTS.md` and `results/review2/STATS.md` |
+| Sections V-G and VI-D, Table IX — CICIDS2017 and Random Forest replication | `scripts/review3_*.py` | Sweep and hardening on CICIDS2017 (MLP and Random Forest) and NSL-KDD (Random Forest), ten training seeds per arm for the hardening test | The analysis plan is `results/review3/PLAN.md`, committed before any measurement; results are in `results/review3/SUMMARY.md` |
 
 For the RL/PPO-transfer-anomaly investigation (NSL-KDD vs. CICIDS2017) and
 the perturbation-magnitude/sparsity analysis behind it, `scripts/compare_perturbation_magnitude.py`
